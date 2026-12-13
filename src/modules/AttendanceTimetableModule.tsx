@@ -7,6 +7,7 @@ import { formatDate, generateId, nowIso, todayDateStr } from '../utils/format';
 import { exportToCsv } from '../utils/csv';
 import {
   ConfirmDialog,
+  CsvExportButton,
   EmptyState,
   FormField,
   MetricRing,
@@ -748,6 +749,26 @@ export function AttendanceTimetableModule() {
           />
         ) : (
           <div className="ec-card overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-3 no-print">
+              <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                {attendance.length} attendance {attendance.length === 1 ? 'record' : 'records'}
+              </span>
+              <CsvExportButton
+                onClick={() =>
+                  exportToCsv(
+                    'my_attendance_records',
+                    ['Date', 'Student', 'Subject', 'Status', 'Remarks'],
+                    attendance.map((a) => [
+                      a.date,
+                      a.targetName || '—',
+                      subjectMap.get(a.subjectId || '') || 'Daily',
+                      a.status,
+                      a.remarks || '',
+                    ]),
+                  )
+                }
+              />
+            </div>
             <div className="overflow-x-auto">
               <table className="ec-table">
                 <thead className="ec-thead">
@@ -1014,6 +1035,36 @@ export function AttendanceTimetableModule() {
         />
       ) : (
         <div className="ec-card overflow-hidden print-surface">
+          <div className="px-4 sm:px-5 py-3 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex flex-wrap items-center justify-between gap-3 no-print">
+            <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+              {attMode === 'student' ? 'Student Roster' : 'Faculty & Staff Roster'} · {rowsToMark.length}{' '}
+              {rowsToMark.length === 1 ? 'entry' : 'entries'} ({formatDate(attDate)})
+            </span>
+            {canExport && (
+              <CsvExportButton
+                onClick={() =>
+                  exportToCsv(
+                    `attendance_${attMode}_${attDate}`,
+                    ['ID / Code', 'Name', 'Date', 'Subject', 'Status', 'Remarks'],
+                    rowsToMark.map((item) => {
+                      const existing = existingDayMap.get(item.id);
+                      const currentStatus = draftStatuses[item.id] || existing?.status || 'present';
+                      const currentRemarks = draftRemarks[item.id] ?? existing?.remarks ?? '';
+                      const code = 'studentCode' in item ? item.studentCode : item.employeeCode;
+                      return [
+                        code,
+                        `${item.firstName} ${item.lastName}`,
+                        attDate,
+                        attMode === 'student' ? subjectMap.get(attSubjectId) || 'Daily / Homeroom' : 'Staff Shift',
+                        currentStatus,
+                        currentRemarks,
+                      ];
+                    }),
+                  )
+                }
+              />
+            )}
+          </div>
           <div className="overflow-x-auto">
             <table className="ec-table">
               <thead className="ec-thead">

@@ -50,6 +50,7 @@ import { ACCENT_TOKENS, MODULE_ACCENTS, ModuleAccentProvider } from '../config/t
 import { formatDateTime } from '../utils/format';
 import { upsertInstDoc } from '../lib/db';
 import { Avatar, Dropdown, Modal } from './ui/Primitives';
+import { FloatingQuickActions } from './FloatingQuickActions';
 import type { ModuleKey } from '../types';
 
 interface NavItem {
@@ -1152,6 +1153,9 @@ export function Layout({
           </div>
         </div>
       </Modal>
+
+      {/* Bottom-Right Floating Quick Actions Command Menu */}
+      <FloatingQuickActions onOpenSearch={() => setSearchOpen(true)} />
     </div>
   );
 }

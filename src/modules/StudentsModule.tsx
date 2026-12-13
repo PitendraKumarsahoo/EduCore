@@ -27,6 +27,7 @@ import {
   ActionMenu,
   Avatar,
   ConfirmDialog,
+  CsvExportButton,
   DataTable,
   EmptyState,
   FormField,
@@ -1345,10 +1346,28 @@ export function StudentsModule() {
 
             {profileTab === 'attendance' && (
               <div className="space-y-4">
-                <div className="text-[14.5px] text-[var(--ec-text-secondary)]">
-                  Total Attendance Records: <span className="font-semibold text-[var(--ec-text-primary)] tabular-nums">{profileAtt.length}</span> · Present:{' '}
-                  <span className="font-semibold text-[var(--ec-success-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'present').length}</span> · Absent:{' '}
-                  <span className="font-semibold text-[var(--ec-danger-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'absent').length}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[14.5px] text-[var(--ec-text-secondary)]">
+                    Total Attendance Records: <span className="font-semibold text-[var(--ec-text-primary)] tabular-nums">{profileAtt.length}</span> · Present:{' '}
+                    <span className="font-semibold text-[var(--ec-success-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'present').length}</span> · Absent:{' '}
+                    <span className="font-semibold text-[var(--ec-danger-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'absent').length}</span>
+                  </div>
+                  {canExport && profileAtt.length > 0 && (
+                    <CsvExportButton
+                      onClick={() =>
+                        exportToCsv(
+                          `${profileStudent.studentCode}_attendance`,
+                          ['Date', 'Subject', 'Status', 'Remarks'],
+                          profileAtt.map((a) => [
+                            a.date,
+                            subjectMap.get(a.subjectId || '') || 'Daily Attendance',
+                            a.status,
+                            a.remarks || '',
+                          ]),
+                        )
+                      }
+                    />
+                  )}
                 </div>
                 {profileAtt.length === 0 ? (
                   <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No attendance records marked for this student yet.</p>
@@ -1405,7 +1424,31 @@ export function StudentsModule() {
             )}
 
             {profileTab === 'examinations' && (
-              <div>
+              <div className="space-y-3">
+                {canExport && profileMarks.length > 0 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                      {profileMarks.length} exam score{profileMarks.length === 1 ? '' : 's'}
+                    </span>
+                    <CsvExportButton
+                      onClick={() =>
+                        exportToCsv(
+                          `${profileStudent.studentCode}_marks`,
+                          ['Examination', 'Subject', 'Marks', 'Max Marks', 'Absent', 'Grade', 'Status'],
+                          profileMarks.map((m) => [
+                            examMap.get(m.examId) || m.examId,
+                            subjectMap.get(m.subjectId) || m.subjectId,
+                            m.isAbsent ? 0 : m.marksObtained,
+                            m.maxMarks,
+                            m.isAbsent ? 'Yes' : 'No',
+                            m.grade || '',
+                            m.isPublished ? 'Published' : 'Draft',
+                          ]),
+                        )
+                      }
+                    />
+                  </div>
+                )}
                 {profileMarks.length === 0 ? (
                   <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No examination marks recorded for this student yet.</p>
                 ) : (
@@ -1444,7 +1487,27 @@ export function StudentsModule() {
             {profileTab === 'fees' && (
               <div className="space-y-5">
                 <div>
-                  <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)] mb-2.5">Fee Invoices</h4>
+                  <div className="flex items-center justify-between gap-2 mb-2.5">
+                    <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)]">Fee Invoices</h4>
+                    {canExport && profileFees.length > 0 && (
+                      <CsvExportButton
+                        onClick={() =>
+                          exportToCsv(
+                            `${profileStudent.studentCode}_fee_invoices`,
+                            ['Invoice', 'Title', 'Amount', 'Balance', 'Due Date', 'Status'],
+                            profileFees.map((f) => [
+                              f.invoiceNumber,
+                              f.title,
+                              f.amount,
+                              f.balanceAmount,
+                              f.dueDate || '',
+                              f.status,
+                            ]),
+                          )
+                        }
+                      />
+                    )}
+                  </div>
                   {profileFees.length === 0 ? (
                     <p className="text-[15px] text-[var(--ec-text-secondary)]">No fee invoices assigned yet.</p>
                   ) : (
@@ -1476,7 +1539,26 @@ export function StudentsModule() {
                 </div>
                 {profilePayments.length > 0 && (
                   <div>
-                    <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)] mb-2.5">Payment Receipts</h4>
+                    <div className="flex items-center justify-between gap-2 mb-2.5">
+                      <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)]">Payment Receipts</h4>
+                      {canExport && (
+                        <CsvExportButton
+                          onClick={() =>
+                            exportToCsv(
+                              `${profileStudent.studentCode}_payments`,
+                              ['Receipt', 'Date', 'Method', 'Amount', 'Status'],
+                              profilePayments.map((p) => [
+                                p.receiptNumber,
+                                p.paidAt,
+                                p.paymentMethod.replace(/_/g, ' '),
+                                p.amount,
+                                p.gatewayStatus,
+                              ]),
+                            )
+                          }
+                        />
+                      )}
+                    </div>
                     <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                       <table className="ec-table">
                         <thead className="ec-thead">
@@ -1584,7 +1666,28 @@ export function StudentsModule() {
             )}
 
             {profileTab === 'library' && (
-              <div>
+              <div className="space-y-3">
+                {canExport && profileLibrary.length > 0 && (
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                      {profileLibrary.length} library transaction{profileLibrary.length === 1 ? '' : 's'}
+                    </span>
+                    <CsvExportButton
+                      onClick={() =>
+                        exportToCsv(
+                          `${profileStudent.studentCode}_library`,
+                          ['Book', 'Issued Date', 'Due Date', 'Status'],
+                          profileLibrary.map((tx) => [
+                            tx.bookTitle || tx.bookId,
+                            tx.issueDate,
+                            tx.dueDate,
+                            tx.status,
+                          ]),
+                        )
+                      }
+                    />
+                  </div>
+                )}
                 {profileLibrary.length === 0 ? (
                   <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No library transactions for this student.</p>
                 ) : (

@@ -37,6 +37,7 @@ import {
 } from '../utils/format';
 import { exportToCsv } from '../utils/csv';
 import {
+  CsvExportButton,
   DataTable,
   EmptyState,
   FormField,
@@ -417,7 +418,18 @@ export function AdminReportsSettingsModule() {
           icon={BarChart3}
           noPadding
           className="print-surface"
-          action={<div className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] tabular-nums">{rows.length} rows</div>}
+          action={
+            <div className="flex items-center gap-3">
+              <span className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                {rows.length} rows
+              </span>
+              {rows.length > 0 && (
+                <CsvExportButton
+                  onClick={() => exportToCsv(`report_${reportType}`, headers, rows)}
+                />
+              )}
+            </div>
+          }
         >
           {rows.length === 0 ? (
             <div className="p-12 text-center text-[15px] text-[var(--ec-text-secondary)]">

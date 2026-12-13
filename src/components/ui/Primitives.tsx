@@ -1564,6 +1564,70 @@ function compareSortValues(
   return dir === 'asc' ? cmp : -cmp;
 }
 
+export function CsvExportButton({
+  onClick,
+  label = 'Export CSV',
+  size = 'sm',
+  disabled = false,
+  title = 'Export table data to CSV',
+  className = '',
+}: {
+  onClick: () => void;
+  label?: string;
+  size?: 'sm' | 'md';
+  disabled?: boolean;
+  title?: string;
+  className?: string;
+}) {
+  const [exported, setExported] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const handleClick = () => {
+    if (disabled) return;
+    onClick();
+    setExported(true);
+    if (timerRef.current) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setExported(false), 1800);
+  };
+
+  const sizeClasses =
+    size === 'md'
+      ? 'px-3.5 py-2 text-[13.5px] rounded-[10px]'
+      : 'px-3 py-1.5 text-[12.5px] rounded-[8px]';
+
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={handleClick}
+      title={title}
+      className={`no-print inline-flex items-center justify-center gap-1.5 font-medium border transition-all duration-150 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed ${
+        exported
+          ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+          : 'bg-emerald-500/10 hover:bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 hover:border-emerald-500/50'
+      } ${sizeClasses} ${className}`}
+    >
+      {exported ? (
+        <>
+          <Check className="w-3.5 h-3.5 shrink-0" />
+          <span>Exported</span>
+        </>
+      ) : (
+        <>
+          <Download className="w-3.5 h-3.5 shrink-0" />
+          <span>{label}</span>
+        </>
+      )}
+    </button>
+  );
+}
+
 export function DataTable<T extends { id: string }>({
   rows,
   columns,
@@ -2011,14 +2075,12 @@ export function DataTable<T extends { id: string }>({
             )}
           </div>
           {onExport && (
-            <button
-              type="button"
+            <CsvExportButton
+              size="md"
               onClick={() => onExport(sorted)}
-              className="ec-btn-secondary !px-3.5 !py-2 !text-[13.5px]"
-            >
-              <Download className="w-4 h-4 text-[var(--ec-text-muted)]" />
-              Export CSV
-            </button>
+              disabled={sorted.length === 0}
+              title={`Export ${sorted.length} visible row${sorted.length === 1 ? '' : 's'} to CSV`}
+            />
           )}
         </div>
       </div>

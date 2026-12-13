@@ -9,6 +9,7 @@ import {
   ActionMenu,
   Avatar,
   ConfirmDialog,
+  CsvExportButton,
   DataTable,
   EmptyState,
   FormField,
@@ -1329,6 +1330,24 @@ export function PeopleModule() {
                   <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No attendance records marked for this employee.</p>
                 ) : (
                   <div className="ec-card overflow-hidden">
+                    <div className="px-4 py-2.5 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2 no-print">
+                      <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                        {attendance.filter((a) => a.targetId === profileEmp.id).length} attendance records
+                      </span>
+                      {canExport && (
+                        <CsvExportButton
+                          onClick={() =>
+                            exportToCsv(
+                              `${profileEmp.employeeCode}_attendance`,
+                              ['Date', 'Status', 'Remarks'],
+                              attendance
+                                .filter((a) => a.targetId === profileEmp.id)
+                                .map((a) => [a.date, a.status, a.remarks || '']),
+                            )
+                          }
+                        />
+                      )}
+                    </div>
                     <table className="ec-table">
                       <thead className="ec-thead">
                         <tr>
@@ -1360,6 +1379,31 @@ export function PeopleModule() {
                   <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No timetable slots assigned.</p>
                 ) : (
                   <div className="ec-card overflow-hidden">
+                    <div className="px-4 py-2.5 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2 no-print">
+                      <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                        {timetables.filter((t) => t.facultyId === profileEmp.id).length} weekly classes
+                      </span>
+                      {canExport && (
+                        <CsvExportButton
+                          onClick={() =>
+                            exportToCsv(
+                              `${profileEmp.employeeCode}_timetable`,
+                              ['Day', 'Start Time', 'End Time', 'Class', 'Subject', 'Room'],
+                              timetables
+                                .filter((t) => t.facultyId === profileEmp.id)
+                                .map((t) => [
+                                  t.dayOfWeek,
+                                  t.startTime,
+                                  t.endTime,
+                                  classMap.get(t.classId) || t.classId,
+                                  t.subjectName || subjectMap.get(t.subjectId) || t.subjectId,
+                                  t.room || '',
+                                ]),
+                            )
+                          }
+                        />
+                      )}
+                    </div>
                     <table className="ec-table">
                       <thead className="ec-thead">
                         <tr>

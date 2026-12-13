@@ -29,7 +29,7 @@ import {
   todayDateStr,
 } from '../utils/format';
 import { exportToCsv } from '../utils/csv';
-import { EmptyState, FormField, LoadingState, MetricRing, Modal, PageHeader, StatusBadge } from '../components/ui/Primitives';
+import { CsvExportButton, EmptyState, FormField, LoadingState, MetricRing, Modal, PageHeader, StatusBadge } from '../components/ui/Primitives';
 import type { CalendarEvent, DocumentRecord, MessageItem, Notice } from '../types';
 
 export function EngagementModule() {
@@ -653,6 +653,30 @@ export function EngagementModule() {
           />
         ) : (
           <div className="ec-card overflow-hidden">
+            <div className="px-4 sm:px-5 py-3 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-3 no-print">
+              <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                {documents.length} institutional {documents.length === 1 ? 'document' : 'documents'}
+              </span>
+              {canExport && (
+                <CsvExportButton
+                  onClick={() =>
+                    exportToCsv(
+                      'documents',
+                      ['Title', 'File Name', 'Document Type', 'Owner Type', 'Owner', 'Verified', 'Uploaded At'],
+                      documents.map((d) => [
+                        d.title,
+                        d.fileName,
+                        d.documentType,
+                        d.ownerType,
+                        d.ownerName || d.ownerId,
+                        d.verified ? 'Verified' : 'Pending',
+                        d.createdAt,
+                      ]),
+                    )
+                  }
+                />
+              )}
+            </div>
             <div className="overflow-x-auto">
               <table className="ec-table">
                 <thead className="ec-thead">

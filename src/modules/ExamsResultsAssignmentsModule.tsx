@@ -21,6 +21,7 @@ import {
 import { exportToCsv } from '../utils/csv';
 import {
   ConfirmDialog,
+  CsvExportButton,
   EmptyState,
   FormField,
   FormSection,
@@ -1031,6 +1032,40 @@ export function ExamsResultsAssignmentsModule() {
                   <p className="text-[14.5px] text-[var(--ec-text-secondary)]">No active students enrolled for this exam's class.</p>
                 ) : (
                   <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] tabular-nums">
+                        {eligibleStudentsForMarks.length} student{eligibleStudentsForMarks.length === 1 ? '' : 's'} · Max {activeMaxMarks} marks
+                      </span>
+                      <CsvExportButton
+                        onClick={() => {
+                          const subLabel =
+                            subjectMap.get(selectedSubjectId)?.name ||
+                            activeExam?.subjects?.find((s) => s.subjectId === selectedSubjectId)?.subjectName ||
+                            selectedSubjectId;
+                          exportToCsv(
+                            `marks_${activeExam?.name || 'exam'}_${subLabel}`,
+                            ['Student', 'Roll No', 'Marks Obtained', 'Max Marks', 'Absent', 'Remarks'],
+                            eligibleStudentsForMarks.map((stu) => {
+                              const existing = marks.find(
+                                (m) => m.examId === selectedExamId && m.subjectId === selectedSubjectId && m.studentId === stu.id,
+                              );
+                              const draft = markDrafts[stu.id];
+                              const absent = draft ? draft.absent : existing?.isAbsent ?? false;
+                              const val = draft ? draft.marks : existing ? String(existing.marksObtained) : '';
+                              const rem = draft ? draft.remarks : existing?.remarks || '';
+                              return [
+                                `${stu.firstName} ${stu.lastName}`,
+                                stu.rollNumber || stu.studentCode,
+                                absent ? 0 : val,
+                                activeMaxMarks,
+                                absent ? 'Yes' : 'No',
+                                rem,
+                              ];
+                            }),
+                          );
+                        }}
+                      />
+                    </div>
                     <div className="overflow-x-auto border border-[var(--ec-border)] rounded-[10px]">
                       <table className="ec-table">
                         <thead className="ec-thead">
@@ -1163,21 +1198,46 @@ export function ExamsResultsAssignmentsModule() {
           title="Consolidated Result Summary"
           noPadding
           action={
-            <select
-              value={activeResExamId}
-              onChange={(e) => setResultExamId(e.target.value)}
-              className="ec-select !py-2 !w-auto min-w-[220px]"
-            >
-              {examinations.length === 0 ? (
-                <option value="">No examinations created</option>
-              ) : (
-                examinations.map((ex) => (
-                  <option key={ex.id} value={ex.id}>
-                    {ex.name}
-                  </option>
-                ))
+            <div className="flex flex-wrap items-center gap-2.5">
+              <select
+                value={activeResExamId}
+                onChange={(e) => setResultExamId(e.target.value)}
+                className="ec-select !py-2 !w-auto min-w-[220px]"
+              >
+                {examinations.length === 0 ? (
+                  <option value="">No examinations created</option>
+                ) : (
+                  examinations.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.name}
+                    </option>
+                  ))
+                )}
+              </select>
+              {canExport && studentSummaries.length > 0 && (
+                <CsvExportButton
+                  size="md"
+                  onClick={() =>
+                    exportToCsv(
+                      `results_${activeResExam?.name || 'exam'}`,
+                      ['Rank', 'Student', 'Roll No', 'Class', 'Obtained', 'Max Marks', 'Percentage', 'Grade', 'GPA', 'Outcome'],
+                      studentSummaries.map((r) => [
+                        activeResExam?.enableRanking ? `#${r.rank}` : '',
+                        r.studentName,
+                        r.rollNumber,
+                        r.className,
+                        r.totalObtained,
+                        r.totalMax,
+                        `${r.percentage}%`,
+                        r.grade,
+                        r.gpa > 0 ? r.gpa : '',
+                        r.resultStatus.toUpperCase(),
+                      ]),
+                    )
+                  }
+                />
               )}
-            </select>
+            </div>
           }
         >
           {studentSummaries.length === 0 ? (
@@ -1429,31 +1489,54 @@ export function ExamsResultsAssignmentsModule() {
                     {ex.startDate ? `${formatDate(ex.startDate)} – ${formatDate(ex.endDate)}` : 'Dates TBA'}
                   </div>
                 </div>
-                {isAcademicMgr && (
-                  <div className="flex items-center gap-2 no-print">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingExam(ex);
-                        setExamForm({ ...ex });
-                        setExamModalOpen(true);
-                      }}
-                      className="ec-btn-secondary !py-1.5 !px-3 !text-[13.5px]"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                      Edit
-                    </button>
-                    {canDelete && (
+                <div className="flex items-center gap-2 no-print">
+                  {canExport && ex.subjects && ex.subjects.length > 0 && (
+                    <CsvExportButton
+                      onClick={() =>
+                        exportToCsv(
+                          `exam_schedule_${ex.name}`,
+                          ['Exam', 'Subject', 'Date', 'Start Time', 'End Time', 'Room', 'Invigilator', 'Max Marks', 'Passing Marks'],
+                          (ex.subjects || []).map((sub) => [
+                            ex.name,
+                            sub.subjectName,
+                            sub.examDate,
+                            sub.startTime,
+                            sub.endTime,
+                            sub.room || '',
+                            sub.invigilatorName || '',
+                            sub.maxMarks,
+                            sub.passingMarks,
+                          ]),
+                        )
+                      }
+                    />
+                  )}
+                  {isAcademicMgr && (
+                    <>
                       <button
                         type="button"
-                        onClick={() => setDeleteExam(ex)}
-                        className="p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-danger-text)] rounded-[8px] hover:bg-[var(--ec-danger-soft)] transition-colors"
+                        onClick={() => {
+                          setEditingExam(ex);
+                          setExamForm({ ...ex });
+                          setExamModalOpen(true);
+                        }}
+                        className="ec-btn-secondary !py-1.5 !px-3 !text-[13.5px]"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
                       </button>
-                    )}
-                  </div>
-                )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteExam(ex)}
+                          className="p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-danger-text)] rounded-[8px] hover:bg-[var(--ec-danger-soft)] transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
               </div>
 
               {ex.subjects && ex.subjects.length > 0 ? (
