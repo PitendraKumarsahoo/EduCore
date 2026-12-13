@@ -64,14 +64,16 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Modal open={open} onClose={onClose} title="User Profile & Security" size="lg">
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="flex items-center gap-4 pb-5 border-b border-slate-200">
+        <div className="flex items-center gap-4 pb-5 border-b border-[var(--ec-border)]">
           <Avatar src={photoUrl || undefined} name={displayName || userAccount?.displayName} size="xl" />
           <div>
-            <div className="text-[16px] font-semibold text-slate-900">{userAccount?.email}</div>
-            <div className="text-[13.5px] text-slate-500 mt-0.5">
+            <div className="text-[16px] font-semibold text-[var(--ec-text-primary)]">
+              {userAccount?.email}
+            </div>
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
               Role: {member ? ROLE_LABELS[member.role] : '—'} · Verified Google Account
             </div>
-            <label className="inline-block mt-2.5 text-[13.5px] font-medium text-blue-800 hover:underline cursor-pointer">
+            <label className="inline-block mt-2.5 text-[13.5px] font-medium text-[var(--ec-primary)] dark:text-indigo-300 hover:underline cursor-pointer">
               Upload Profile Photo (max 200 KB)
               <input type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
             </label>
@@ -102,13 +104,13 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
         </FormSection>
 
         <FormSection title="Notification Preferences" withDivider>
-          <div className="space-y-2.5 text-[14.5px] text-slate-700">
+          <div className="space-y-2.5 text-[14.5px] text-[var(--ec-text-primary)]">
             <label className="flex items-center gap-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={inApp}
                 onChange={(e) => setInApp(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                className="w-4 h-4 rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
               />
               <span>In-app institutional notifications</span>
             </label>
@@ -117,7 +119,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 type="checkbox"
                 checked={feeAlerts}
                 onChange={(e) => setFeeAlerts(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                className="w-4 h-4 rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
               />
               <span>Fee due &amp; payment receipt alerts</span>
             </label>
@@ -126,19 +128,19 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 type="checkbox"
                 checked={examAlerts}
                 onChange={(e) => setExamAlerts(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                className="w-4 h-4 rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
               />
               <span>Examination schedule &amp; result alerts</span>
             </label>
           </div>
         </FormSection>
 
-        <div className="border-t border-slate-200 pt-4 bg-slate-50 p-4 rounded-[10px] border border-slate-200/80">
-          <div className="flex items-center gap-2 text-[14px] font-semibold text-slate-800">
-            <ShieldCheck className="w-4 h-4 text-emerald-700" />
+        <div className="ec-surface-subtle p-4">
+          <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--ec-text-primary)]">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             Authentication &amp; Session Status
           </div>
-          <div className="mt-2 text-[13.5px] text-slate-600 space-y-1">
+          <div className="mt-2 text-[13.5px] text-[var(--ec-text-secondary)] space-y-1">
             <div>Provider: Google OAuth 2.0 (Verified Email)</div>
             <div>Last Login: {formatDateTime(userAccount?.lastLoginAt)}</div>
             <div>

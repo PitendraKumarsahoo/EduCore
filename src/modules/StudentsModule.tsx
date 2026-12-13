@@ -24,11 +24,13 @@ import {
 } from '../utils/format';
 import { exportToCsv, parseCsvText } from '../utils/csv';
 import {
+  ActionMenu,
   Avatar,
   ConfirmDialog,
   DataTable,
   EmptyState,
   FormField,
+  MetricRing,
   Modal,
   PageHeader,
   QrCodeCanvas,
@@ -87,9 +89,6 @@ export function StudentsModule() {
   const canEdit = can('students', 'edit');
   const canDelete = can('students', 'delete');
   const canExport = can('students', 'export');
-
-  const [classFilter, setClassFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
 
   // Multi-step Add/Edit modal
   const [formOpen, setFormOpen] = useState(false);
@@ -241,14 +240,6 @@ export function StudentsModule() {
   const yearMap = useMemo(() => new Map(academicYears.map((y) => [y.id, y.name])), [academicYears]);
   const subjectMap = useMemo(() => new Map(subjects.map((s) => [s.id, s.name])), [subjects]);
   const examMap = useMemo(() => new Map(examinations.map((e) => [e.id, e.name])), [examinations]);
-
-  const filteredStudents = useMemo(() => {
-    return students.filter((s) => {
-      if (classFilter && s.classId !== classFilter) return false;
-      if (statusFilter && s.status !== statusFilter) return false;
-      return true;
-    });
-  }, [students, classFilter, statusFilter]);
 
   const openAdd = () => {
     setEditing(null);
@@ -547,9 +538,19 @@ export function StudentsModule() {
     [profileStudent, transportRoutes],
   );
 
+  const directorySummary = useMemo(() => {
+    const total = students.length;
+    const active = students.filter((s) => s.status === 'active').length;
+    const activePct = total > 0 ? Math.round((active / total) * 100) : 0;
+    const coveredClasses = new Set(students.map((s) => s.classId).filter(Boolean)).size;
+    const guardianLinked = students.filter((s) => Boolean(s.guardianName || s.guardianPhone)).length;
+    return { total, active, activePct, coveredClasses, guardianLinked };
+  }, [students]);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
+        eyebrow="Student Lifecycle"
         icon={GraduationCap}
         title="Students"
         subtitle="Manage student directory, enrollment profiles, ID cards, and bulk CSV imports."
@@ -579,8 +580,56 @@ export function StudentsModule() {
         }
       />
 
+      {/* Directory Overview Strip */}
+      <div className="ec-card ec-tint-blue p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
+          <MetricRing
+            percent={directorySummary.activePct}
+            size={64}
+            strokeWidth={6}
+            color="#3867F4"
+          />
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#2954D9] dark:text-[#7EB2FF]">
+              Directory Cohort
+            </div>
+            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+              {directorySummary.total} Students
+            </div>
+            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+              {directorySummary.active} active · {directorySummary.activePct}% active rate
+            </div>
+          </div>
+        </div>
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+            <div className="text-[12.5px] font-semibold text-[#059669] dark:text-[#34D399]">Active Roster</div>
+            <div className="text-[20px] font-bold font-display text-emerald-700 dark:text-emerald-300 tabular-nums mt-1">
+              {directorySummary.active}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">
+              {directorySummary.total - directorySummary.active} inactive or alumni
+            </div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+            <div className="text-[12.5px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">Class Coverage</div>
+            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+              {directorySummary.coveredClasses} / {classes.length}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Active classes populated</div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-purple border col-span-2 sm:col-span-1">
+            <div className="text-[12.5px] font-semibold text-[#6D28D9] dark:text-[#A78BFA]">Guardian Contacts</div>
+            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+              {directorySummary.guardianLinked}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Profiles with family info</div>
+          </div>
+        </div>
+      </div>
+
       <DataTable
-        rows={filteredStudents}
+        rows={students}
         loading={dataLoading}
         searchPlaceholder="Search by name, student ID, roll no, email..."
         searchFilter={(s, q) =>
@@ -588,48 +637,115 @@ export function StudentsModule() {
             .toLowerCase()
             .includes(q)
         }
-        filters={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <select
-              value={classFilter}
-              onChange={(e) => setClassFilter(e.target.value)}
-              className="ec-select w-auto min-w-[180px] py-2 text-[14px]"
-            >
-              <option value="">All Classes / Semesters</option>
-              {classes.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="ec-select w-auto min-w-[150px] py-2 text-[14px]"
-            >
-              <option value="">All Statuses</option>
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="graduated">Graduated</option>
-              <option value="transferred">Transferred</option>
-              <option value="suspended">Suspended</option>
-              <option value="withdrawn">Withdrawn</option>
-            </select>
-          </div>
-        }
+        columnFilters={[
+          {
+            key: 'academicYearId',
+            label: 'Academic Year',
+            type: 'select',
+            options: academicYears.map((y) => ({ value: y.id, label: y.name })),
+            getValue: (s) => s.academicYearId || '',
+          },
+          {
+            key: 'departmentId',
+            label: 'Department',
+            type: 'select',
+            options: departments.map((d) => ({ value: d.id, label: d.name })),
+            getValue: (s) => s.departmentId || '',
+          },
+          {
+            key: 'programId',
+            label: 'Program',
+            type: 'select',
+            options: programs.map((p) => ({ value: p.id, label: p.name })),
+            getValue: (s) => s.programId || '',
+          },
+          {
+            key: 'classId',
+            label: 'Class / Semester',
+            type: 'select',
+            options: classes.map((c) => ({ value: c.id, label: c.name })),
+            getValue: (s) => s.classId || '',
+          },
+          {
+            key: 'sectionId',
+            label: 'Section / Batch',
+            type: 'select',
+            options: sections.map((sec) => ({ value: sec.id, label: sec.name })),
+            getValue: (s) => s.sectionId || '',
+          },
+          {
+            key: 'gender',
+            label: 'Gender',
+            type: 'select',
+            options: [
+              { value: 'Female', label: 'Female' },
+              { value: 'Male', label: 'Male' },
+              { value: 'Other', label: 'Other' },
+            ],
+            getValue: (s) => s.gender || '',
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            type: 'select',
+            options: [
+              { value: 'active', label: 'Active' },
+              { value: 'inactive', label: 'Inactive' },
+              { value: 'graduated', label: 'Graduated' },
+              { value: 'transferred', label: 'Transferred' },
+              { value: 'suspended', label: 'Suspended' },
+              { value: 'withdrawn', label: 'Withdrawn' },
+            ],
+            getValue: (s) => s.status,
+          },
+          {
+            key: 'guardian',
+            label: 'Guardian / Phone',
+            type: 'text',
+            placeholder: 'Guardian name or phone...',
+            getValue: (s) => `${s.guardianName || ''} ${s.guardianPhone || ''} ${s.phone || ''}`,
+          },
+          {
+            key: 'admissionDate',
+            label: 'Admission Date',
+            type: 'date-range',
+            getValue: (s) => s.admissionDate || '',
+          },
+        ]}
         onExport={
           canExport
             ? (rows) =>
                 exportToCsv(
                   'students',
-                  ['Student ID', 'Roll No', 'First Name', 'Last Name', 'Class', 'Section', 'Guardian', 'Phone', 'Email', 'Status'],
+                  [
+                    'Student ID',
+                    'Roll No',
+                    'First Name',
+                    'Last Name',
+                    'Academic Year',
+                    'Department',
+                    'Program',
+                    'Class',
+                    'Section',
+                    'Gender',
+                    'Admission Date',
+                    'Guardian',
+                    'Phone',
+                    'Email',
+                    'Status',
+                  ],
                   rows.map((r) => [
                     r.studentCode,
                     r.rollNumber || '',
                     r.firstName,
                     r.lastName,
+                    yearMap.get(r.academicYearId || '') || '',
+                    deptMap.get(r.departmentId || '') || '',
+                    programMap.get(r.programId || '') || '',
                     classMap.get(r.classId || '') || '',
                     sectionMap.get(r.sectionId || '') || '',
+                    r.gender || '',
+                    r.admissionDate || '',
                     r.guardianName || '',
                     r.phone || r.guardianPhone || '',
                     r.email || '',
@@ -665,7 +781,7 @@ export function StudentsModule() {
             key: 'code',
             header: 'Student ID',
             sortValue: (s) => s.studentCode,
-            render: (s) => <span className="font-mono text-[13.5px] font-medium text-slate-700">{s.studentCode}</span>,
+            render: (s) => <span className="font-mono text-[13.5px] font-medium text-[var(--ec-primary-text)]">{s.studentCode}</span>,
           },
           {
             key: 'name',
@@ -681,11 +797,11 @@ export function StudentsModule() {
                       setProfileStudent(s);
                       setProfileTab('overview');
                     }}
-                    className="text-[15px] font-semibold text-slate-900 hover:text-blue-800 hover:underline text-left"
+                    className="text-[15px] font-semibold text-[var(--ec-text-primary)] hover:text-[var(--ec-primary-text)] hover:underline text-left"
                   >
                     {s.firstName} {s.lastName}
                   </button>
-                  {s.rollNumber && <div className="text-[13px] text-slate-500">Roll: {s.rollNumber}</div>}
+                  {s.rollNumber && <div className="text-[13px] text-[var(--ec-text-secondary)]">Roll: {s.rollNumber}</div>}
                 </div>
               </div>
             ),
@@ -693,21 +809,43 @@ export function StudentsModule() {
           {
             key: 'class',
             header: 'Class / Section',
-            sortValue: (s) => classMap.get(s.classId || '') || '',
+            sortValue: (s) => `${classMap.get(s.classId || '') || ''} ${sectionMap.get(s.sectionId || '') || ''}`,
             render: (s) => (
-              <span className="text-slate-700">
+              <span className="text-[var(--ec-text-secondary)]">
                 {classMap.get(s.classId || '') || 'Unassigned'}
                 {s.sectionId ? ` · ${sectionMap.get(s.sectionId) || ''}` : ''}
               </span>
             ),
           },
           {
+            key: 'program',
+            header: 'Program',
+            defaultHidden: true,
+            sortValue: (s) => programMap.get(s.programId || '') || '',
+            render: (s) => <span className="text-[var(--ec-text-secondary)]">{programMap.get(s.programId || '') || '—'}</span>,
+          },
+          {
+            key: 'gender',
+            header: 'Gender',
+            defaultHidden: true,
+            sortValue: (s) => s.gender || '',
+            render: (s) => <span className="text-[var(--ec-text-secondary)]">{s.gender || '—'}</span>,
+          },
+          {
+            key: 'admissionDate',
+            header: 'Admission Date',
+            defaultHidden: true,
+            sortValue: (s) => s.admissionDate || '',
+            render: (s) => <span className="text-[var(--ec-text-secondary)] tabular-nums">{formatDate(s.admissionDate)}</span>,
+          },
+          {
             key: 'guardian',
             header: 'Guardian / Contact',
+            sortValue: (s) => s.guardianName || '',
             render: (s) => (
               <div>
-                <div className="text-[14px] text-slate-800">{s.guardianName || '—'}</div>
-                <div className="text-[13px] text-slate-500">{s.guardianPhone || s.phone || '—'}</div>
+                <div className="text-[14px] text-[var(--ec-text-primary)]">{s.guardianName || '—'}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{s.guardianPhone || s.phone || '—'}</div>
               </div>
             ),
           },
@@ -722,47 +860,30 @@ export function StudentsModule() {
             header: 'Actions',
             align: 'right',
             render: (s) => (
-              <div className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileStudent(s);
-                    setProfileTab('overview');
-                  }}
-                  title="View 10-Tab Profile"
-                  className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIdCardStudent(s)}
-                  title="Generate ID Card"
-                  className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                >
-                  <CreditCard className="w-4 h-4" />
-                </button>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => openEdit(s)}
-                    title="Edit Student"
-                    className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                )}
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(s)}
-                    title="Archive Student"
-                    className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+              <ActionMenu
+                items={[
+                  {
+                    label: 'View 10-Tab Profile',
+                    icon: Eye,
+                    onClick: () => {
+                      setProfileStudent(s);
+                      setProfileTab('overview');
+                    },
+                  },
+                  { label: 'Generate ID Card', icon: CreditCard, onClick: () => setIdCardStudent(s) },
+                  ...(canEdit ? [{ label: 'Edit Student', icon: Pencil, onClick: () => openEdit(s) }] : []),
+                  ...(canDelete
+                    ? [
+                        {
+                          label: 'Archive Student',
+                          icon: Trash2,
+                          tone: 'danger' as const,
+                          onClick: () => setDeleteTarget(s),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
             ),
           },
         ]}
@@ -896,7 +1017,7 @@ export function StudentsModule() {
                   type="file"
                   accept="image/*"
                   onChange={handlePhotoUpload}
-                  className="w-full text-[13.5px] text-slate-600 py-2"
+                  className="w-full text-[13.5px] text-[var(--ec-text-secondary)] py-1.5 file:mr-3 file:py-1.5 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
                 />
               </FormField>
 
@@ -1088,7 +1209,7 @@ export function StudentsModule() {
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-4 border-t border-slate-200">
+          <div className="flex items-center justify-between pt-4 border-t border-[var(--ec-border)]">
             <div>
               {formStep > 1 && (
                 <button
@@ -1175,7 +1296,7 @@ export function StudentsModule() {
 
             {profileTab === 'overview' && (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <SectionCard variant="top-accent">
+                <SectionCard>
                   <div className="flex items-center gap-3.5 mb-4">
                     <Avatar
                       src={profileStudent.photoUrl}
@@ -1183,7 +1304,7 @@ export function StudentsModule() {
                       size="xl"
                     />
                     <div>
-                      <div className="text-[16px] font-semibold text-slate-900">
+                      <div className="text-[16px] font-semibold text-[var(--ec-text-primary)]">
                         {profileStudent.firstName} {profileStudent.middleName || ''} {profileStudent.lastName}
                       </div>
                       <div className="mt-1.5">
@@ -1192,31 +1313,31 @@ export function StudentsModule() {
                     </div>
                   </div>
                   <div className="space-y-2 text-[14px]">
-                    <div className="text-slate-500">DOB: <span className="text-slate-900 font-medium">{formatDate(profileStudent.dob)}</span></div>
-                    <div className="text-slate-500">Gender: <span className="text-slate-900 font-medium">{profileStudent.gender || '—'}</span></div>
-                    <div className="text-slate-500">Blood Group: <span className="text-slate-900 font-medium">{profileStudent.bloodGroup || '—'}</span></div>
-                    <div className="text-slate-500">Email: <span className="text-slate-900 font-medium">{profileStudent.email || '—'}</span></div>
-                    <div className="text-slate-500">Phone: <span className="text-slate-900 font-medium">{profileStudent.phone || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">DOB: <span className="text-[var(--ec-text-primary)] font-medium">{formatDate(profileStudent.dob)}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Gender: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.gender || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Blood Group: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.bloodGroup || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Email: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.email || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Phone: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.phone || '—'}</span></div>
                   </div>
                 </SectionCard>
                 <SectionCard variant="tinted-header" title="Academic Placement">
                   <div className="space-y-2 text-[14px]">
-                    <div className="text-slate-500">Academic Year: <span className="text-slate-900 font-medium">{yearMap.get(profileStudent.academicYearId || '') || '—'}</span></div>
-                    <div className="text-slate-500">Department: <span className="text-slate-900 font-medium">{deptMap.get(profileStudent.departmentId || '') || '—'}</span></div>
-                    <div className="text-slate-500">Program: <span className="text-slate-900 font-medium">{programMap.get(profileStudent.programId || '') || '—'}</span></div>
-                    <div className="text-slate-500">Class: <span className="text-slate-900 font-medium">{classMap.get(profileStudent.classId || '') || '—'}</span></div>
-                    <div className="text-slate-500">Section: <span className="text-slate-900 font-medium">{sectionMap.get(profileStudent.sectionId || '') || '—'}</span></div>
-                    <div className="text-slate-500">Roll No: <span className="text-slate-900 font-medium">{profileStudent.rollNumber || '—'}</span></div>
-                    <div className="text-slate-500">Admission Date: <span className="text-slate-900 font-medium">{formatDate(profileStudent.admissionDate)}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Academic Year: <span className="text-[var(--ec-text-primary)] font-medium">{yearMap.get(profileStudent.academicYearId || '') || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Department: <span className="text-[var(--ec-text-primary)] font-medium">{deptMap.get(profileStudent.departmentId || '') || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Program: <span className="text-[var(--ec-text-primary)] font-medium">{programMap.get(profileStudent.programId || '') || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Class: <span className="text-[var(--ec-text-primary)] font-medium">{classMap.get(profileStudent.classId || '') || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Section: <span className="text-[var(--ec-text-primary)] font-medium">{sectionMap.get(profileStudent.sectionId || '') || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Roll No: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.rollNumber || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Admission Date: <span className="text-[var(--ec-text-primary)] font-medium tabular-nums">{formatDate(profileStudent.admissionDate)}</span></div>
                   </div>
                 </SectionCard>
                 <SectionCard variant="tinted-header" title="Guardian & Address">
                   <div className="space-y-2 text-[14px]">
-                    <div className="text-slate-500">Guardian: <span className="text-slate-900 font-medium">{profileStudent.guardianName || '—'} ({profileStudent.guardianRelation || 'Guardian'})</span></div>
-                    <div className="text-slate-500">Guardian Phone: <span className="text-slate-900 font-medium">{profileStudent.guardianPhone || '—'}</span></div>
-                    <div className="text-slate-500">Guardian Email: <span className="text-slate-900 font-medium">{profileStudent.guardianEmail || '—'}</span></div>
-                    <div className="text-slate-500">Emergency: <span className="text-slate-900 font-medium">{profileStudent.emergencyContactName || '—'} · {profileStudent.emergencyContactPhone || ''}</span></div>
-                    <div className="text-slate-500">Address: <span className="text-slate-900 font-medium">{profileStudent.address || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Guardian: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.guardianName || '—'} ({profileStudent.guardianRelation || 'Guardian'})</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Guardian Phone: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.guardianPhone || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Guardian Email: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.guardianEmail || '—'}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Emergency: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.emergencyContactName || '—'} · {profileStudent.emergencyContactPhone || ''}</span></div>
+                    <div className="text-[var(--ec-text-secondary)]">Address: <span className="text-[var(--ec-text-primary)] font-medium">{profileStudent.address || '—'}</span></div>
                   </div>
                 </SectionCard>
               </div>
@@ -1224,15 +1345,15 @@ export function StudentsModule() {
 
             {profileTab === 'attendance' && (
               <div className="space-y-4">
-                <div className="text-[14.5px] text-slate-600">
-                  Total Attendance Records: <span className="font-semibold text-slate-900">{profileAtt.length}</span> · Present:{' '}
-                  <span className="font-semibold text-emerald-700">{profileAtt.filter((a) => a.status === 'present').length}</span> · Absent:{' '}
-                  <span className="font-semibold text-red-700">{profileAtt.filter((a) => a.status === 'absent').length}</span>
+                <div className="text-[14.5px] text-[var(--ec-text-secondary)]">
+                  Total Attendance Records: <span className="font-semibold text-[var(--ec-text-primary)] tabular-nums">{profileAtt.length}</span> · Present:{' '}
+                  <span className="font-semibold text-[var(--ec-success-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'present').length}</span> · Absent:{' '}
+                  <span className="font-semibold text-[var(--ec-danger-text)] tabular-nums">{profileAtt.filter((a) => a.status === 'absent').length}</span>
                 </div>
                 {profileAtt.length === 0 ? (
-                  <p className="text-[15px] text-slate-500 py-6">No attendance records marked for this student yet.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No attendance records marked for this student yet.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-[10px] overflow-hidden">
+                  <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                     <table className="ec-table">
                       <thead className="ec-thead">
                         <tr>
@@ -1245,10 +1366,10 @@ export function StudentsModule() {
                       <tbody className="ec-tbody">
                         {profileAtt.slice(0, 50).map((a) => (
                           <tr key={a.id} className="ec-tr">
-                            <td className="ec-td">{formatDate(a.date)}</td>
+                            <td className="ec-td tabular-nums">{formatDate(a.date)}</td>
                             <td className="ec-td">{subjectMap.get(a.subjectId || '') || 'Daily Attendance'}</td>
                             <td className="ec-td"><StatusBadge status={a.status} /></td>
-                            <td className="ec-td text-slate-500">{a.remarks || '—'}</td>
+                            <td className="ec-td text-[var(--ec-text-secondary)]">{a.remarks || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -1261,18 +1382,18 @@ export function StudentsModule() {
             {profileTab === 'academics' && (
               <SectionCard>
                 <div className="space-y-3 text-[15px]">
-                  <div>Previous Institution: <span className="font-semibold text-slate-900">{profileStudent.previousInstitution || '—'}</span></div>
-                  <div>Transfer / TC Details: <span className="font-semibold text-slate-900">{profileStudent.transferInfo || '—'}</span></div>
+                  <div className="text-[var(--ec-text-secondary)]">Previous Institution: <span className="font-semibold text-[var(--ec-text-primary)]">{profileStudent.previousInstitution || '—'}</span></div>
+                  <div className="text-[var(--ec-text-secondary)]">Transfer / TC Details: <span className="font-semibold text-[var(--ec-text-primary)]">{profileStudent.transferInfo || '—'}</span></div>
                   <div className="pt-2">
-                    <div className="text-[14px] font-medium text-slate-600 mb-2">Enrolled Subjects in Class:</div>
+                    <div className="text-[14px] font-medium text-[var(--ec-text-secondary)] mb-2">Enrolled Subjects in Class:</div>
                     <div className="flex flex-wrap gap-2">
                       {subjects.filter((sub) => sub.classId === profileStudent.classId).length === 0 ? (
-                        <span className="text-[14px] text-slate-500">No subjects mapped to this class yet.</span>
+                        <span className="text-[14px] text-[var(--ec-text-secondary)]">No subjects mapped to this class yet.</span>
                       ) : (
                         subjects
                           .filter((sub) => sub.classId === profileStudent.classId)
                           .map((sub) => (
-                            <span key={sub.id} className="px-3 py-1.5 text-[13.5px] font-medium bg-indigo-50/75 border border-indigo-200/80 rounded-[8px] text-indigo-900">
+                            <span key={sub.id} className="px-3 py-1.5 text-[13.5px] font-medium bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] text-[var(--ec-primary-text)]">
                               {sub.code} · {sub.name}
                             </span>
                           ))
@@ -1286,9 +1407,9 @@ export function StudentsModule() {
             {profileTab === 'examinations' && (
               <div>
                 {profileMarks.length === 0 ? (
-                  <p className="text-[15px] text-slate-500 py-6">No examination marks recorded for this student yet.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No examination marks recorded for this student yet.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-[10px] overflow-hidden">
+                  <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                     <table className="ec-table">
                       <thead className="ec-thead">
                         <tr>
@@ -1323,11 +1444,11 @@ export function StudentsModule() {
             {profileTab === 'fees' && (
               <div className="space-y-5">
                 <div>
-                  <h4 className="text-[14px] font-semibold text-slate-700 mb-2.5">Fee Invoices</h4>
+                  <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)] mb-2.5">Fee Invoices</h4>
                   {profileFees.length === 0 ? (
-                    <p className="text-[15px] text-slate-500">No fee invoices assigned yet.</p>
+                    <p className="text-[15px] text-[var(--ec-text-secondary)]">No fee invoices assigned yet.</p>
                   ) : (
-                    <div className="border border-slate-200 rounded-[10px] overflow-hidden">
+                    <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                       <table className="ec-table">
                         <thead className="ec-thead">
                           <tr>
@@ -1355,8 +1476,8 @@ export function StudentsModule() {
                 </div>
                 {profilePayments.length > 0 && (
                   <div>
-                    <h4 className="text-[14px] font-semibold text-slate-700 mb-2.5">Payment Receipts</h4>
-                    <div className="border border-slate-200 rounded-[10px] overflow-hidden">
+                    <h4 className="text-[14px] font-semibold text-[var(--ec-text-primary)] mb-2.5">Payment Receipts</h4>
+                    <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                       <table className="ec-table">
                         <thead className="ec-thead">
                           <tr>
@@ -1371,7 +1492,7 @@ export function StudentsModule() {
                           {profilePayments.map((p) => (
                             <tr key={p.id} className="ec-tr">
                               <td className="ec-td font-mono text-[13.5px]">{p.receiptNumber}</td>
-                              <td className="ec-td">{formatDate(p.paidAt)}</td>
+                              <td className="ec-td tabular-nums">{formatDate(p.paidAt)}</td>
                               <td className="ec-td capitalize">{p.paymentMethod.replace(/_/g, ' ')}</td>
                               <td className="ec-td text-right tabular-nums">{formatCurrency(p.amount, institution?.currency)}</td>
                               <td className="ec-td"><StatusBadge status={p.gatewayStatus} /></td>
@@ -1388,19 +1509,19 @@ export function StudentsModule() {
             {profileTab === 'documents' && (
               <div>
                 {profileDocs.length === 0 ? (
-                  <p className="text-[15px] text-slate-500 py-6">No documents uploaded for this student yet. Upload documents from the Documents module.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No documents uploaded for this student yet. Upload documents from the Documents module.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {profileDocs.map((d) => (
-                      <div key={d.id} className="flex items-center justify-between p-4 border border-slate-200 rounded-[10px] text-[15px]">
+                      <div key={d.id} className="flex items-center justify-between p-4 ec-surface-subtle text-[15px]">
                         <div>
-                          <div className="font-medium text-slate-900">{d.title}</div>
-                          <div className="text-[13.5px] text-slate-500 mt-0.5">{d.documentType} · {d.fileName}</div>
+                          <div className="font-medium text-[var(--ec-text-primary)]">{d.title}</div>
+                          <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">{d.documentType} · {d.fileName}</div>
                         </div>
                         <div className="flex items-center gap-3">
                           <StatusBadge status={d.verified ? 'verified' : 'pending'} />
                           {d.dataUrl && (
-                            <a href={d.dataUrl} download={d.fileName} className="text-[13.5px] font-medium text-blue-800 hover:underline">
+                            <a href={d.dataUrl} download={d.fileName} className="text-[13.5px] font-medium text-[var(--ec-primary-text)] hover:underline">
                               Download
                             </a>
                           )}
@@ -1415,24 +1536,24 @@ export function StudentsModule() {
             {profileTab === 'discipline' && (
               <div className="space-y-4">
                 {(profileStudent.disciplineRecords || []).length === 0 ? (
-                  <p className="text-[15px] text-slate-500">No discipline records logged.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)]">No discipline records logged.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {(profileStudent.disciplineRecords || []).map((rec, idx) => (
-                      <div key={idx} className="p-4 border border-slate-200 rounded-[10px] text-[15px]">
-                        <div className="flex justify-between text-[13px] text-slate-500 mb-1">
-                          <span className="font-semibold text-slate-700">{rec.category}</span>
-                          <span>{formatDate(rec.date)} · by {rec.recordedBy}</span>
+                      <div key={idx} className="p-4 ec-surface-subtle text-[15px]">
+                        <div className="flex justify-between text-[13px] text-[var(--ec-text-secondary)] mb-1">
+                          <span className="font-semibold text-[var(--ec-primary-text)]">{rec.category}</span>
+                          <span className="tabular-nums">{formatDate(rec.date)} · by {rec.recordedBy}</span>
                         </div>
-                        <div className="text-slate-900">{rec.description}</div>
-                        <div className="text-[13.5px] text-slate-600 mt-1">Action Taken: {rec.actionTaken}</div>
+                        <div className="text-[var(--ec-text-primary)]">{rec.description}</div>
+                        <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1">Action Taken: {rec.actionTaken}</div>
                       </div>
                     ))}
                   </div>
                 )}
                 {canEdit && (
-                  <form onSubmit={handleAddDiscipline} className="p-4 bg-slate-50 border border-slate-200 rounded-[10px] space-y-3 no-print">
-                    <div className="text-[14px] font-semibold text-slate-800">Log Discipline / Conduct Note</div>
+                  <form onSubmit={handleAddDiscipline} className="p-4 ec-surface-subtle space-y-3 no-print">
+                    <div className="text-[14px] font-semibold text-[var(--ec-text-primary)]">Log Discipline / Conduct Note</div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                       <input
                         value={discCat}
@@ -1465,9 +1586,9 @@ export function StudentsModule() {
             {profileTab === 'library' && (
               <div>
                 {profileLibrary.length === 0 ? (
-                  <p className="text-[15px] text-slate-500 py-6">No library transactions for this student.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No library transactions for this student.</p>
                 ) : (
-                  <div className="border border-slate-200 rounded-[10px] overflow-hidden">
+                  <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
                     <table className="ec-table">
                       <thead className="ec-thead">
                         <tr>
@@ -1481,8 +1602,8 @@ export function StudentsModule() {
                         {profileLibrary.map((tx) => (
                           <tr key={tx.id} className="ec-tr">
                             <td className="ec-td">{tx.bookTitle || tx.bookId}</td>
-                            <td className="ec-td">{formatDate(tx.issueDate)}</td>
-                            <td className="ec-td">{formatDate(tx.dueDate)}</td>
+                            <td className="ec-td tabular-nums">{formatDate(tx.issueDate)}</td>
+                            <td className="ec-td tabular-nums">{formatDate(tx.dueDate)}</td>
                             <td className="ec-td"><StatusBadge status={tx.status} /></td>
                           </tr>
                         ))}
@@ -1498,22 +1619,22 @@ export function StudentsModule() {
                 <SectionCard title="Transport Assignment">
                   {profileRoute ? (
                     <div className="space-y-1.5 text-[14.5px]">
-                      <div className="font-semibold text-slate-900">{profileRoute.routeName}</div>
-                      <div className="text-slate-600">Vehicle: {profileRoute.vehicleNumber}</div>
-                      <div className="text-slate-600">Driver: {profileRoute.driverName || '—'} ({profileRoute.driverPhone || '—'})</div>
+                      <div className="font-semibold text-[var(--ec-text-primary)]">{profileRoute.routeName}</div>
+                      <div className="text-[var(--ec-text-secondary)]">Vehicle: {profileRoute.vehicleNumber}</div>
+                      <div className="text-[var(--ec-text-secondary)]">Driver: {profileRoute.driverName || '—'} ({profileRoute.driverPhone || '—'})</div>
                     </div>
                   ) : (
-                    <p className="text-[15px] text-slate-500">No transport route assigned.</p>
+                    <p className="text-[15px] text-[var(--ec-text-secondary)]">No transport route assigned.</p>
                   )}
                 </SectionCard>
                 <SectionCard title="Hostel Allocation">
                   {hostelAllocs.length === 0 ? (
-                    <p className="text-[15px] text-slate-500">No hostel bed allocated.</p>
+                    <p className="text-[15px] text-[var(--ec-text-secondary)]">No hostel bed allocated.</p>
                   ) : (
                     hostelAllocs.map((h) => (
                       <div key={h.id} className="space-y-1.5 text-[14.5px]">
-                        <div className="font-semibold text-slate-900">{h.hostelName || h.hostelId}</div>
-                        <div className="text-slate-600">Room {h.roomNumber} · Bed {h.bedNumber}</div>
+                        <div className="font-semibold text-[var(--ec-text-primary)]">{h.hostelName || h.hostelId}</div>
+                        <div className="text-[var(--ec-text-secondary)]">Room {h.roomNumber} · Bed {h.bedNumber}</div>
                         <StatusBadge status={h.status} />
                       </div>
                     ))
@@ -1525,17 +1646,17 @@ export function StudentsModule() {
             {profileTab === 'communication' && (
               <div>
                 {profileMessages.length === 0 ? (
-                  <p className="text-[15px] text-slate-500 py-6">No direct messages recorded for this student user account.</p>
+                  <p className="text-[15px] text-[var(--ec-text-secondary)] py-6">No direct messages recorded for this student user account.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {profileMessages.map((m) => (
-                      <div key={m.id} className="p-4 border border-slate-200 rounded-[10px]">
-                        <div className="flex justify-between text-[13px] text-slate-500">
+                      <div key={m.id} className="p-4 ec-surface-subtle">
+                        <div className="flex justify-between text-[13px] text-[var(--ec-text-secondary)]">
                           <span>From: {m.senderName || 'Staff'}</span>
-                          <span>{formatDate(m.createdAt)}</span>
+                          <span className="tabular-nums">{formatDate(m.createdAt)}</span>
                         </div>
-                        <div className="text-[15px] font-semibold text-slate-900 mt-1">{m.subject}</div>
-                        <div className="text-slate-600 text-[14px] mt-1">{m.body}</div>
+                        <div className="text-[15px] font-semibold text-[var(--ec-text-primary)] mt-1">{m.subject}</div>
+                        <div className="text-[var(--ec-text-secondary)] text-[14px] mt-1">{m.body}</div>
                       </div>
                     ))}
                   </div>
@@ -1625,24 +1746,29 @@ export function StudentsModule() {
         size="lg"
       >
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 p-4 bg-slate-50 border border-slate-200 rounded-[10px]">
-            <div className="text-[13.5px] text-slate-600">
-              Required headers: <span className="font-mono font-semibold text-slate-800">studentCode, firstName, lastName</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4 ec-surface-subtle">
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)]">
+              Required headers: <span className="font-mono font-semibold text-[var(--ec-text-primary)]">studentCode, firstName, lastName</span>
             </div>
             <button
               type="button"
               onClick={downloadImportTemplate}
-              className="ec-btn-secondary px-3 py-1.5 text-[13.5px] text-blue-800"
+              className="ec-btn-secondary px-3 py-1.5 text-[13.5px] text-[var(--ec-primary-text)]"
             >
               <FileSpreadsheet className="w-4 h-4" />
               Download Template
             </button>
           </div>
 
-          <input type="file" accept=".csv,text/csv" onChange={handleCsvFile} className="text-[14.5px] text-slate-700" />
+          <input
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleCsvFile}
+            className="w-full text-[14px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
+          />
 
           {importErrors.length > 0 && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-[10px] text-[13.5px] text-red-800 space-y-1 max-h-40 overflow-y-auto">
+            <div className="p-3.5 bg-[var(--ec-danger-soft)] border border-[var(--ec-danger-border)] rounded-[10px] text-[13.5px] text-[var(--ec-danger-text)] space-y-1 max-h-40 overflow-y-auto">
               {importErrors.map((err, i) => (
                 <div key={i}>{err}</div>
               ))}
@@ -1650,8 +1776,8 @@ export function StudentsModule() {
           )}
 
           {importRows.length > 0 && importErrors.length === 0 && (
-            <div className="border border-slate-200 rounded-[10px] overflow-hidden">
-              <div className="px-4 py-2.5 bg-emerald-50 border-b border-emerald-200 text-[13.5px] font-medium text-emerald-900">
+            <div className="border border-[var(--ec-border)] rounded-[10px] overflow-hidden">
+              <div className="px-4 py-2.5 bg-[var(--ec-success-soft)] border-b border-[var(--ec-success-border)] text-[13.5px] font-medium text-[var(--ec-success-text)]">
                 Validated {importRows.length} rows ready to import.
               </div>
               <div className="max-h-52 overflow-y-auto">
@@ -1677,7 +1803,7 @@ export function StudentsModule() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setImportOpen(false)} className="ec-btn-secondary">
               Cancel
             </button>

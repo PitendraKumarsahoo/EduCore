@@ -9,6 +9,7 @@ import {
   ConfirmDialog,
   EmptyState,
   FormField,
+  MetricRing,
   Modal,
   PageHeader,
   SectionCard,
@@ -325,9 +326,16 @@ export function AttendanceTimetableModule() {
   );
 
   if (isTimetable) {
+    const activeSlotCount = filteredSlots.length;
+    const coveredClassesCount = new Set(filteredSlots.map((s) => s.classId).filter(Boolean)).size;
+    const assignedFacultyCount = new Set(filteredSlots.map((s) => s.facultyId).filter(Boolean)).size;
+    const activeRoomsCount = new Set(filteredSlots.map((s) => s.room?.trim()).filter(Boolean)).size;
+    const maxDaySlots = Math.max(1, ...DAYS.map((d) => filteredSlots.filter((s) => s.dayOfWeek === d).length));
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Daily Operations"
           icon={Clock}
           title="Timetable & Scheduling"
           subtitle="Weekly schedule across classes, faculty, and rooms with automated conflict detection."
@@ -388,6 +396,48 @@ export function AttendanceTimetableModule() {
             </>
           }
         />
+
+        <div className="ec-card ec-tint-cyan p-5 no-print">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-5 items-center">
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Scheduled Periods</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{activeSlotCount}</div>
+            </div>
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Classes Covered</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{coveredClassesCount}</div>
+            </div>
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Faculty Scheduled</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#059669] dark:text-[#34D399] tabular-nums mt-0.5">{assignedFacultyCount}</div>
+            </div>
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Rooms Active</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#D97706] dark:text-[#FBBF24] tabular-nums mt-0.5">{activeRoomsCount}</div>
+            </div>
+            <div className="col-span-2 lg:col-span-1">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)] mb-2">Weekly Load</div>
+              <div className="flex items-end gap-1.5 h-8">
+                {DAYS.map((day, idx) => {
+                  const count = filteredSlots.filter((s) => s.dayOfWeek === day).length;
+                  const hPct = count === 0 ? 12 : Math.max(20, Math.round((count / maxDaySlots) * 100));
+                  const barGrad = ['from-[#3867F4] to-[#38BDF8]', 'from-[#6554E8] to-[#8B5CF6]', 'from-[#06B6D4] to-[#0D9488]', 'from-[#10B981] to-[#38BDF8]', 'from-[#8B5CF6] to-[#EC4899]', 'from-[#F59E0B] to-[#F97370]', 'from-[#EC4899] to-[#F97370]'][idx % 7];
+                  return (
+                    <div key={day} className="flex-1 flex flex-col items-center gap-1" title={`${day}: ${count} periods`}>
+                      <div className="w-full bg-[var(--ec-surface-subtle)] rounded-sm h-5 flex items-end overflow-hidden">
+                        <div
+                          className={`w-full rounded-sm bg-gradient-to-t ${barGrad} transition-all`}
+                          style={{ height: `${hPct}%` }}
+                        />
+                      </div>
+                      <span className="text-[10px] font-mono text-[var(--ec-text-muted)]">{day.slice(0, 2)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
 
         {isStaff && (
           <SectionCard className="no-print">
@@ -450,45 +500,45 @@ export function AttendanceTimetableModule() {
             {DAYS.map((day) => {
               const daySlots = filteredSlots.filter((s) => s.dayOfWeek === day);
               return (
-                <div key={day} className="ec-card overflow-hidden border-t-2 border-t-emerald-600">
-                  <div className="px-5 py-3.5 bg-emerald-50/50 border-b border-emerald-200/75 flex items-center justify-between">
-                    <span className="text-[16px] font-semibold text-slate-900">{day}</span>
-                    <span className="text-[13px] font-medium text-emerald-800 tabular-nums">
+                <div key={day} className="ec-card overflow-hidden">
+                  <div className="px-5 py-3.5 bg-[var(--ec-surface-elevated)] border-b border-[var(--ec-border)] flex items-center justify-between">
+                    <span className="text-[16px] font-semibold text-[var(--ec-text-primary)]">{day}</span>
+                    <span className="text-[13px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
                       {daySlots.length} {daySlots.length === 1 ? 'period' : 'periods'}
                     </span>
                   </div>
                   <div className="p-4 space-y-3">
                     {daySlots.length === 0 ? (
-                      <div className="text-[14px] text-slate-400 py-5 text-center">No scheduled periods</div>
+                      <div className="text-[14px] text-[var(--ec-text-muted)] py-5 text-center">No scheduled periods</div>
                     ) : (
                       daySlots.map((slot) => (
                         <div
                           key={slot.id}
-                          className="p-3.5 border border-slate-200 rounded-[10px] hover:border-emerald-300 hover:bg-emerald-50/20 bg-white transition-colors"
+                          className="p-3.5 border border-[var(--ec-border)] rounded-[10px] hover:border-emerald-500/40 hover:bg-[var(--ec-surface-elevated)] bg-[var(--ec-surface-muted)] transition-colors"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[13px] font-semibold text-emerald-800">
+                            <span className="font-mono text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
                               {slot.startTime} – {slot.endTime}
                             </span>
                             {canDelete && (
                               <button
                                 type="button"
                                 onClick={() => setDeleteSlot(slot)}
-                                className="p-1 text-slate-400 hover:text-red-700 rounded hover:bg-red-50 transition-colors no-print"
+                                className="p-1 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-500/10 transition-colors no-print"
                                 title="Delete slot"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
                             )}
                           </div>
-                          <div className="font-semibold text-slate-900 text-[15px] mt-1.5">
+                          <div className="font-semibold text-[var(--ec-text-primary)] text-[15px] mt-1.5">
                             {slot.subjectName || subjectMap.get(slot.subjectId) || slot.subjectId}
                           </div>
-                          <div className="text-[13.5px] text-slate-600 mt-0.5">
+                          <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
                             {classMap.get(slot.classId) || slot.classId}
                             {slot.sectionId ? ` · ${sectionMap.get(slot.sectionId) || ''}` : ''}
                           </div>
-                          <div className="text-[13px] text-slate-500 flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100">
+                          <div className="text-[13px] text-[var(--ec-text-secondary)] flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--ec-border)]">
                             <span>{slot.facultyName || 'Faculty TBA'}</span>
                             {slot.room && <span className="font-mono">Room {slot.room}</span>}
                           </div>
@@ -605,7 +655,7 @@ export function AttendanceTimetableModule() {
                 ))}
               </select>
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button
                 type="button"
                 onClick={() => setSlotModalOpen(false)}
@@ -643,11 +693,52 @@ export function AttendanceTimetableModule() {
     const pct = attendance.length > 0 ? Math.round((presentCount / attendance.length) * 100) : 0;
     return (
       <div className="space-y-6">
-        <PageHeader icon={CalendarCheck} title="Attendance Record" subtitle="View daily and subject-wise attendance logs." />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <StatCard accent="emerald" label="Attendance Rate" value={`${pct}%`} icon={CheckCircle2} />
-          <StatCard accent="blue" label="Days Present" value={presentCount} icon={CalendarCheck} />
-          <StatCard accent="slate" label="Total Sessions Logged" value={attendance.length} icon={Clock} />
+        <PageHeader
+          eyebrow="Daily Operations"
+          icon={CalendarCheck}
+          title="Attendance Record"
+          subtitle="View daily and subject-wise attendance logs."
+          actions={
+            canExport &&
+            attendance.length > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  exportToCsv(
+                    'attendance_records',
+                    ['Date', 'Student', 'Subject', 'Status', 'Remarks'],
+                    attendance.map((a) => [
+                      a.date,
+                      a.targetName || a.targetId,
+                      subjectMap.get(a.subjectId || '') || 'Daily',
+                      a.status,
+                      a.remarks || '',
+                    ]),
+                  )
+                }
+                className="ec-btn-secondary"
+              >
+                <Download className="w-4 h-4" />
+                Export CSV
+              </button>
+            )
+          }
+        />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 ec-card ec-tint-emerald p-5 flex items-center gap-5">
+            <MetricRing percent={pct} size={68} strokeWidth={6} color="#10B981" />
+            <div>
+              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Attendance Rate</div>
+              <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{pct}%</div>
+              <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">
+                {presentCount} present out of {attendance.length} logged sessions
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <StatCard accent="blue" label="Days Present" value={presentCount} icon={CalendarCheck} />
+            <StatCard accent="purple" label="Total Sessions Logged" value={attendance.length} icon={Clock} />
+          </div>
         </div>
         {attendance.length === 0 ? (
           <EmptyState
@@ -672,10 +763,10 @@ export function AttendanceTimetableModule() {
                   {attendance.map((a) => (
                     <tr key={a.id} className="ec-tr">
                       <td className="ec-td">{formatDate(a.date)}</td>
-                      <td className="ec-td font-medium text-slate-900">{a.targetName || '—'}</td>
+                      <td className="ec-td font-medium text-[var(--ec-text-primary)]">{a.targetName || '—'}</td>
                       <td className="ec-td">{subjectMap.get(a.subjectId || '') || 'Daily'}</td>
                       <td className="ec-td"><StatusBadge status={a.status} /></td>
-                      <td className="ec-td text-slate-500">{a.remarks || '—'}</td>
+                      <td className="ec-td text-[var(--ec-text-secondary)]">{a.remarks || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -688,10 +779,24 @@ export function AttendanceTimetableModule() {
   }
 
   const rowsToMark = attMode === 'student' ? targetStudents : employees;
+  let livePresent = 0;
+  let liveAbsent = 0;
+  let liveLate = 0;
+  let liveOther = 0;
+  rowsToMark.forEach((item) => {
+    const existing = existingDayMap.get(item.id);
+    const st = draftStatuses[item.id] || existing?.status || 'present';
+    if (st === 'present') livePresent += 1;
+    else if (st === 'absent') liveAbsent += 1;
+    else if (st === 'late') liveLate += 1;
+    else liveOther += 1;
+  });
+  const livePresentPct = rowsToMark.length > 0 ? Math.round((livePresent / rowsToMark.length) * 100) : 0;
 
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Daily Operations"
         icon={CalendarCheck}
         title="Attendance Management"
         subtitle="Mark daily, class, subject, or employee attendance with bulk controls and exportable reports."
@@ -735,7 +840,48 @@ export function AttendanceTimetableModule() {
         }
       />
 
-      <SectionCard variant="top-accent" className="no-print">
+      {rowsToMark.length > 0 && (
+        <div className="ec-card ec-tint-emerald p-5 no-print">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="flex items-center gap-4">
+              <MetricRing percent={livePresentPct} size={60} strokeWidth={6} color="#10B981" />
+              <div>
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">
+                  Session Attendance Pulse · {formatDate(attDate)}
+                </div>
+                <div className="text-[20px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">
+                  {livePresent} of {rowsToMark.length} Present
+                </div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">
+                  {Object.keys(draftStatuses).length > 0
+                    ? `${Object.keys(draftStatuses).length} unsaved changes ready`
+                    : `${existingDayMap.size} saved records for selection`}
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t sm:border-t-0 sm:border-l border-[var(--ec-border)] pt-4 sm:pt-0 sm:pl-6">
+              <div className="px-3 py-2 rounded-[10px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold text-[#059669] dark:text-[#34D399]">Present</div>
+                <div className="text-[18px] font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{livePresent}</div>
+              </div>
+              <div className="px-3 py-2 rounded-[10px] ec-tint-coral border">
+                <div className="text-[11.5px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">Absent</div>
+                <div className="text-[18px] font-bold font-display text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">{liveAbsent}</div>
+              </div>
+              <div className="px-3 py-2 rounded-[10px] ec-tint-orange border">
+                <div className="text-[11.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Late</div>
+                <div className="text-[18px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{liveLate}</div>
+              </div>
+              <div className="px-3 py-2 rounded-[10px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">Leave / Off</div>
+                <div className="text-[18px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-0.5">{liveOther}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <SectionCard className="no-print">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             {isAdminMgr && (
@@ -820,20 +966,20 @@ export function AttendanceTimetableModule() {
           </div>
 
           {canCreate && rowsToMark.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--ec-border)]">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[13.5px] font-medium text-slate-600 mr-1">Bulk Mark:</span>
+                <span className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] mr-1">Bulk Mark:</span>
                 {(['present', 'absent', 'late', 'leave', 'holiday'] as const).map((st) => {
                   const bulkTone =
                     st === 'present'
-                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 dark:text-emerald-300 dark:border-emerald-500/30'
                       : st === 'absent'
-                        ? 'bg-red-50 hover:bg-red-100 text-red-800 border-red-200'
+                        ? 'bg-rose-50 hover:bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 dark:text-rose-300 dark:border-rose-500/30'
                         : st === 'late'
-                          ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
+                          ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-300 dark:border-amber-500/30'
                           : st === 'leave'
-                            ? 'bg-blue-50 hover:bg-blue-100 text-blue-800 border-blue-200'
-                            : 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200';
+                            ? 'bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 dark:border-indigo-500/30'
+                            : 'bg-[var(--ec-surface-elevated)] hover:bg-[var(--ec-surface-subtle)] text-[var(--ec-text-secondary)] border-[var(--ec-border-strong)]';
                   return (
                     <button
                       key={st}
@@ -886,8 +1032,8 @@ export function AttendanceTimetableModule() {
                   const code = 'studentCode' in item ? item.studentCode : item.employeeCode;
                   return (
                     <tr key={item.id} className="ec-tr">
-                      <td className="ec-td font-mono text-[13px] text-slate-600">{code}</td>
-                      <td className="ec-td font-medium text-slate-900">
+                      <td className="ec-td font-mono text-[13px] text-[var(--ec-text-secondary)]">{code}</td>
+                      <td className="ec-td font-medium text-[var(--ec-text-primary)]">
                         {item.firstName} {item.lastName}
                       </td>
                       <td className="ec-td">
@@ -901,15 +1047,15 @@ export function AttendanceTimetableModule() {
                               className={`px-3 py-1.5 text-[13px] font-medium capitalize rounded-[8px] border transition-colors ${
                                 currentStatus === st
                                   ? st === 'present'
-                                    ? 'bg-emerald-700 border-emerald-700 text-white'
+                                    ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
                                     : st === 'absent'
-                                      ? 'bg-red-700 border-red-700 text-white'
+                                      ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
                                       : st === 'late'
-                                        ? 'bg-amber-600 border-amber-600 text-white'
+                                        ? 'bg-amber-600 border-amber-600 text-white shadow-sm'
                                         : st === 'leave'
-                                          ? 'bg-blue-700 border-blue-700 text-white'
-                                          : 'bg-slate-700 border-slate-700 text-white'
-                                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                          ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+                                          : 'bg-slate-600 border-slate-600 text-white shadow-sm'
+                                  : 'bg-[var(--ec-surface-muted)] border-[var(--ec-border)] text-[var(--ec-text-secondary)] hover:bg-[var(--ec-surface-elevated)] hover:text-[var(--ec-text-primary)]'
                               }`}
                             >
                               {st}
@@ -924,7 +1070,7 @@ export function AttendanceTimetableModule() {
                           value={currentRemarks}
                           onChange={(e) => setDraftRemarks((p) => ({ ...p, [item.id]: e.target.value }))}
                           placeholder="Optional note..."
-                          className="w-full max-w-xs px-3 py-1.5 text-[14px] text-slate-900 bg-white border border-slate-300 rounded-[8px] focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-100"
+                          className="ec-input max-w-xs py-1.5 text-[14px]"
                         />
                       </td>
                     </tr>

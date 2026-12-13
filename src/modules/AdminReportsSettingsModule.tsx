@@ -300,11 +300,19 @@ export function AdminReportsSettingsModule() {
             .sort((a, b) => b[1] - a[1])
             .slice(0, 6)
         : [];
-    const distBarColors = ['bg-blue-700', 'bg-indigo-600', 'bg-teal-600', 'bg-emerald-600', 'bg-amber-600', 'bg-slate-600'];
+    const distBarColors = [
+      'bg-gradient-to-r from-[#3867F4] to-[#6554E8]',
+      'bg-gradient-to-r from-[#06B6D4] to-[#38BDF8]',
+      'bg-gradient-to-r from-[#10B981] to-[#0D9488]',
+      'bg-gradient-to-r from-[#F59E0B] to-[#F97370]',
+      'bg-gradient-to-r from-[#8B5CF6] to-[#EC4899]',
+      'bg-gradient-to-r from-[#EC4899] to-[#F97370]',
+    ];
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Reports & Analytics"
           icon={BarChart3}
           title="Reports Center"
           subtitle="Generate, filter, print, and export live reports from institutional database records."
@@ -330,7 +338,7 @@ export function AdminReportsSettingsModule() {
           }
         />
 
-        <SectionCard variant="top-accent" className="no-print">
+        <SectionCard className="no-print">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
             <FormField label="Report Type" className="lg:col-span-2">
               <select value={reportType} onChange={(e) => setReportType(e.target.value as ReportId)} className="ec-select">
@@ -364,7 +372,7 @@ export function AdminReportsSettingsModule() {
           </div>
           {filterStatus && (
             <div className="mt-3">
-              <button type="button" onClick={() => setFilterStatus('')} className="text-[13px] font-medium text-blue-800 hover:underline">
+              <button type="button" onClick={() => setFilterStatus('')} className="text-[13px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline">
                 Clear status filter ({filterStatus})
               </button>
             </div>
@@ -379,18 +387,18 @@ export function AdminReportsSettingsModule() {
             icon={BarChart3}
             className="no-print"
           >
-            <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-[10px] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="ec-surface-subtle p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {distEntries.map(([label, count], idx) => {
                 const pct = Math.round((count / rows.length) * 100);
                 return (
                   <div key={label} className="space-y-1.5">
                     <div className="flex items-center justify-between text-[13.5px]">
-                      <span className="font-medium text-slate-700 capitalize">{label}</span>
-                      <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                        {count} <span className="text-slate-500 font-normal">({pct}%)</span>
+                      <span className="font-medium text-[var(--ec-text-primary)] capitalize">{label}</span>
+                      <span className="font-mono font-semibold text-[var(--ec-text-primary)] tabular-nums">
+                        {count} <span className="text-[var(--ec-text-secondary)] font-normal">({pct}%)</span>
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-[var(--ec-border)] overflow-hidden">
                       <div
                         className={`h-full rounded-full ${distBarColors[idx % distBarColors.length]}`}
                         style={{ width: `${Math.max(4, pct)}%` }}
@@ -409,10 +417,10 @@ export function AdminReportsSettingsModule() {
           icon={BarChart3}
           noPadding
           className="print-surface"
-          action={<div className="text-[13.5px] font-medium text-slate-500 tabular-nums">{rows.length} rows</div>}
+          action={<div className="text-[13.5px] font-medium text-[var(--ec-text-secondary)] tabular-nums">{rows.length} rows</div>}
         >
           {rows.length === 0 ? (
-            <div className="p-12 text-center text-[15px] text-slate-500">
+            <div className="p-12 text-center text-[15px] text-[var(--ec-text-secondary)]">
               No records match the selected report and filters.
             </div>
           ) : (
@@ -458,9 +466,41 @@ export function AdminReportsSettingsModule() {
   // ===================== VIEW: AUDIT LOGS =====================
   if (activeModule === 'audit_logs') {
     const sortedLogs = [...auditLogs].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const distinctActors = new Set(sortedLogs.map((l) => l.userUid).filter(Boolean)).size;
+    const distinctModules = new Set(sortedLogs.map((l) => l.module).filter(Boolean)).size;
+
     return (
       <div className="space-y-6">
-        <PageHeader icon={ShieldAlert} title="Audit Logs" subtitle="Immutable, append-only activity log across all institutional operations." />
+        <PageHeader
+          eyebrow="System & Governance"
+          icon={ShieldAlert}
+          title="Audit Logs"
+          subtitle="Immutable, append-only activity log across all institutional operations."
+        />
+        {sortedLogs.length > 0 && (
+          <div className="ec-card ec-tint-coral p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="p-3.5 rounded-[12px] ec-tint-coral border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#DC2626] dark:text-[#FCA5A5]">Recorded Events</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{sortedLogs.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Active Users Logged</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{distinctActors}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Modules Audited</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{distinctModules}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Latest Activity</div>
+                <div className="text-[14px] font-semibold text-[var(--ec-text-primary)] mt-1.5 truncate">
+                  {formatDateTime(sortedLogs[0].createdAt)}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         <DataTable
           rows={sortedLogs}
           loading={logsLoading}
@@ -476,19 +516,19 @@ export function AdminReportsSettingsModule() {
             )
           }
           columns={[
-            { key: 'time', header: 'Timestamp', sortValue: (l) => l.createdAt, render: (l) => <span className="text-[13px] font-mono text-slate-600">{formatDateTime(l.createdAt)}</span> },
+            { key: 'time', header: 'Timestamp', sortValue: (l) => l.createdAt, render: (l) => <span className="text-[13px] font-mono text-[var(--ec-text-secondary)]">{formatDateTime(l.createdAt)}</span> },
             {
               key: 'user',
               header: 'User',
               render: (l) => (
                 <div>
-                  <div className="font-medium text-slate-900">{l.userName || l.userEmail || l.userUid}</div>
-                  <div className="text-[13px] text-slate-500">{l.userRole || '—'}</div>
+                  <div className="font-medium text-[var(--ec-text-primary)]">{l.userName || l.userEmail || l.userUid}</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)]">{l.userRole || '—'}</div>
                 </div>
               ),
             },
-            { key: 'mod', header: 'Module / Action', render: (l) => <span className="text-[13px] font-mono text-slate-700">{l.module}.{l.action}</span> },
-            { key: 'sum', header: 'Summary', render: (l) => <span className="text-[14.5px] text-slate-700">{l.summary}</span> },
+            { key: 'mod', header: 'Module / Action', render: (l) => <span className="text-[13px] font-mono text-indigo-700 dark:text-indigo-300">{l.module}.{l.action}</span> },
+            { key: 'sum', header: 'Summary', render: (l) => <span className="text-[14.5px] text-[var(--ec-text-secondary)]">{l.summary}</span> },
           ]}
           emptyState={<EmptyState icon={ShieldAlert} title="No audit logs yet" description="Actions performed by users will be logged automatically." />}
         />
@@ -524,9 +564,13 @@ export function AdminReportsSettingsModule() {
       }
     };
 
+    const activeMembersCount = membersList.filter((m) => m.status === 'active').length;
+    const pendingInvitesCount = invites.filter((i) => i.status === 'pending').length;
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="System & Governance"
           icon={Shield}
           title="Users, Invites & Role Permissions"
           subtitle="Invite faculty, staff, students, and parents; assign roles; and customize least-privilege module permissions."
@@ -541,6 +585,27 @@ export function AdminReportsSettingsModule() {
             </button>
           }
         />
+
+        <div className="ec-card ec-tint-blue p-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Active Members</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{activeMembersCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Total Accounts</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{membersList.length}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Pending Invites</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{pendingInvitesCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Custom Role Matrices</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{roleMatrices.length}</div>
+            </div>
+          </div>
+        </div>
 
         <Tabs
           value={urTab}
@@ -558,20 +623,29 @@ export function AdminReportsSettingsModule() {
             loading={membersLoading}
             searchPlaceholder="Search members by name, email, role..."
             searchFilter={(m, q) => `${m.displayName || ''} ${m.email} ${m.role}`.toLowerCase().includes(q)}
+            onExport={(rows) =>
+              exportToCsv(
+                'institution_members',
+                ['Display Name', 'Email', 'Role', 'Status', 'Created At'],
+                rows.map((m) => [m.displayName || '', m.email, ROLE_LABELS[m.role] || m.role, m.status, m.createdAt]),
+              )
+            }
             columns={[
               {
                 key: 'user',
                 header: 'Member',
+                sortValue: (m) => m.displayName || m.email,
                 render: (m) => (
                   <div>
-                    <div className="font-medium text-slate-900">{m.displayName || m.email}</div>
-                    <div className="text-[13px] text-slate-500">{m.email}</div>
+                    <div className="font-medium text-[var(--ec-text-primary)]">{m.displayName || m.email}</div>
+                    <div className="text-[13px] text-[var(--ec-text-secondary)]">{m.email}</div>
                   </div>
                 ),
               },
               {
                 key: 'role',
                 header: 'Role',
+                sortValue: (m) => m.role,
                 render: (m) => (
                   <select
                     value={m.role}
@@ -582,7 +656,7 @@ export function AdminReportsSettingsModule() {
                       await saveInstDoc(institution.id, 'members', m.uid, { ...m, role: nextRole, updatedAt: nowIso() }, false);
                       pushToast('success', `Updated role to ${ROLE_LABELS[nextRole]}.`);
                     }}
-                    className="px-3 py-1.5 text-[13.5px] border border-slate-300 rounded-[8px] bg-white disabled:bg-slate-100"
+                    className="ec-select !py-1.5 !w-auto min-w-[170px] !text-[13.5px] disabled:opacity-60"
                   >
                     {ALL_ROLES.filter((r) => r !== 'super_admin' || m.role === 'super_admin').map((r) => (
                       <option key={r} value={r}>{ROLE_LABELS[r]}</option>
@@ -590,7 +664,7 @@ export function AdminReportsSettingsModule() {
                   </select>
                 ),
               },
-              { key: 'status', header: 'Status', render: (m) => <StatusBadge status={m.status} /> },
+              { key: 'status', header: 'Status', sortValue: (m) => m.status, render: (m) => <StatusBadge status={m.status} /> },
               {
                 key: 'actions',
                 header: 'Actions',
@@ -605,12 +679,12 @@ export function AdminReportsSettingsModule() {
                         await saveInstDoc(institution.id, 'members', m.uid, { ...m, status: nextStatus, updatedAt: nowIso() }, false);
                         pushToast('success', `Member marked ${nextStatus}.`);
                       }}
-                      className="text-[13.5px] font-semibold text-blue-800 hover:underline"
+                      className="text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                     >
                       {m.status === 'active' ? 'Deactivate' : 'Activate'}
                     </button>
                   ) : (
-                    <span className="text-[13px] text-slate-400">Current User</span>
+                    <span className="text-[13px] text-[var(--ec-text-muted)]">Current User</span>
                   ),
               },
             ]}
@@ -622,11 +696,20 @@ export function AdminReportsSettingsModule() {
           <DataTable
             rows={invites}
             loading={invitesLoading}
+            searchPlaceholder="Search invitations by email or role..."
+            searchFilter={(inv, q) => `${inv.email} ${inv.role} ${inv.status}`.toLowerCase().includes(q)}
+            onExport={(rows) =>
+              exportToCsv(
+                'user_invitations',
+                ['Email', 'Display Name', 'Assigned Role', 'Status', 'Sent On'],
+                rows.map((inv) => [inv.email, inv.displayName || '', ROLE_LABELS[inv.role] || inv.role, inv.status, inv.createdAt]),
+              )
+            }
             columns={[
-              { key: 'email', header: 'Invited Email', render: (inv) => <span className="font-medium text-slate-900">{inv.email}</span> },
-              { key: 'role', header: 'Assigned Role', render: (inv) => ROLE_LABELS[inv.role] },
-              { key: 'status', header: 'Status', render: (inv) => <StatusBadge status={inv.status} /> },
-              { key: 'date', header: 'Sent On', render: (inv) => formatDate(inv.createdAt) },
+              { key: 'email', header: 'Invited Email', sortValue: (inv) => inv.email, render: (inv) => <span className="font-medium text-[var(--ec-text-primary)]">{inv.email}</span> },
+              { key: 'role', header: 'Assigned Role', sortValue: (inv) => inv.role, render: (inv) => ROLE_LABELS[inv.role] },
+              { key: 'status', header: 'Status', sortValue: (inv) => inv.status, render: (inv) => <StatusBadge status={inv.status} /> },
+              { key: 'date', header: 'Sent On', sortValue: (inv) => inv.createdAt, render: (inv) => formatDate(inv.createdAt) },
             ]}
             emptyState={
               <EmptyState
@@ -648,11 +731,38 @@ export function AdminReportsSettingsModule() {
             icon={Shield}
             noPadding
             action={
-              <select value={matrixRole} onChange={(e) => setMatrixRole(e.target.value as RoleKey)} className="ec-select !py-2 !w-auto min-w-[200px]">
-                {ALL_ROLES.filter((r) => r !== 'super_admin' && r !== 'institution_admin').map((r) => (
-                  <option key={r} value={r}>{ROLE_LABELS[r]}</option>
-                ))}
-              </select>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      `role_permissions_${matrixRole}`,
+                      ['Module', 'Group', 'View', 'Create', 'Edit', 'Delete', 'Export'],
+                      ALL_MODULES.map((m) => {
+                        const acts = effectiveMatrix[m.key] || [];
+                        return [
+                          m.label,
+                          m.group,
+                          acts.includes('view') ? 'Yes' : 'No',
+                          acts.includes('create') ? 'Yes' : 'No',
+                          acts.includes('edit') ? 'Yes' : 'No',
+                          acts.includes('delete') ? 'Yes' : 'No',
+                          acts.includes('export') ? 'Yes' : 'No',
+                        ];
+                      }),
+                    )
+                  }
+                  className="ec-btn-secondary !py-2 !text-[13.5px]"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+                <select value={matrixRole} onChange={(e) => setMatrixRole(e.target.value as RoleKey)} className="ec-select !py-2 !w-auto min-w-[200px]">
+                  {ALL_ROLES.filter((r) => r !== 'super_admin' && r !== 'institution_admin').map((r) => (
+                    <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                  ))}
+                </select>
+              </div>
             }
           >
             <div className="overflow-x-auto">
@@ -672,14 +782,14 @@ export function AdminReportsSettingsModule() {
                     const acts = effectiveMatrix[m.key] || [];
                     return (
                       <tr key={m.key} className="ec-tr">
-                        <td className="ec-td font-medium text-slate-800">{m.label}</td>
+                        <td className="ec-td font-medium text-[var(--ec-text-primary)]">{m.label}</td>
                         {(['view', 'create', 'edit', 'delete', 'export'] as PermissionAction[]).map((act) => (
                           <td key={act} className="ec-td text-center">
                             <input
                               type="checkbox"
                               checked={acts.includes(act)}
                               onChange={() => togglePermission(m.key, act)}
-                              className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                              className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                             />
                           </td>
                         ))}
@@ -756,9 +866,9 @@ export function AdminReportsSettingsModule() {
             )}
             {(invRole === 'student' || invRole === 'parent') && students.length > 0 && (
               <FormField label="Link Student(s) (optional)">
-                <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-[10px] p-3 space-y-2 bg-slate-50/40">
+                <div className="max-h-36 overflow-y-auto border border-[var(--ec-border)] rounded-[10px] p-3 space-y-2 bg-[var(--ec-surface-elevated)]">
                   {students.map((s) => (
-                    <label key={s.id} className="flex items-center gap-2.5 text-[14px] text-slate-700 cursor-pointer">
+                    <label key={s.id} className="flex items-center gap-2.5 text-[14px] text-[var(--ec-text-primary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={invLinkedStuIds.includes(s.id)}
@@ -767,7 +877,7 @@ export function AdminReportsSettingsModule() {
                             p.includes(s.id) ? p.filter((x) => x !== s.id) : [...p, s.id],
                           )
                         }
-                        className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                        className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                       />
                       <span>{s.studentCode} · {s.firstName} {s.lastName}</span>
                     </label>
@@ -775,7 +885,7 @@ export function AdminReportsSettingsModule() {
                 </div>
               </FormField>
             )}
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setInviteOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" disabled={saving} className="ec-btn-primary">Create Invite</button>
             </div>
@@ -814,6 +924,7 @@ export function AdminReportsSettingsModule() {
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="System & Governance"
         icon={Settings}
         title="Institution Settings"
         subtitle="Configure profile, logo, working days, grading scale, fee/attendance rules, and JSON data backup."
@@ -831,7 +942,7 @@ export function AdminReportsSettingsModule() {
               <button
                 type="button"
                 onClick={() => setNewInstOpen(true)}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white bg-slate-900 rounded-[10px] hover:bg-slate-800 transition-colors"
+                className="ec-btn-primary"
               >
                 <Building2 className="w-4 h-4" />
                 Create Institution
@@ -840,6 +951,27 @@ export function AdminReportsSettingsModule() {
           </>
         }
       />
+
+      <div className="ec-card ec-tint-purple p-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Academic Sessions</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{academicYears.length}</div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Grading Bands</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{gradingScale.length}</div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Working Days</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{workingDays.length} / wk</div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Min Attendance Rule</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{minAttPct || 75}%</div>
+          </div>
+        </div>
+      </div>
 
       <form
         onSubmit={async (e) => {
@@ -922,7 +1054,7 @@ export function AdminReportsSettingsModule() {
                     pushToast('error', formatUserFriendlyError(err, 'Logo too large.'));
                   }
                 }}
-                className="w-full text-[13.5px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-slate-300 file:text-[13px] file:font-medium file:bg-white file:text-slate-700 hover:file:bg-slate-50"
+                className="w-full text-[13.5px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
               />
             </FormField>
             <FormField label="Email">
@@ -949,12 +1081,12 @@ export function AdminReportsSettingsModule() {
               <FormField label="Fee Receipt Prefix">
                 <input value={receiptPrefix} onChange={(e) => setReceiptPrefix(e.target.value)} className="ec-input font-mono" />
               </FormField>
-              <label className="flex items-center gap-2.5 text-[14px] font-medium text-slate-700 pt-7 cursor-pointer">
+              <label className="flex items-center gap-2.5 text-[14px] font-medium text-[var(--ec-text-primary)] pt-7 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={allowPartial}
                   onChange={(e) => setAllowPartial(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                  className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                 />
                 Allow Partial Fee Payments
               </label>
@@ -966,21 +1098,21 @@ export function AdminReportsSettingsModule() {
               </FormField>
             </div>
 
-            <div className="pt-4 border-t border-slate-100">
+            <div className="pt-4 border-t border-[var(--ec-border)]">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[15px] font-semibold text-slate-900">Grading Scale Rules</span>
+                <span className="text-[15px] font-semibold text-[var(--ec-text-primary)]">Grading Scale Rules</span>
                 <button
                   type="button"
                   onClick={() =>
                     setGradingScale((p) => [...p, { grade: 'A', minPercent: 90, maxPercent: 100, gpaPoint: 4.0, remarks: 'Excellent' }])
                   }
-                  className="px-3.5 py-1.5 text-[13.5px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-[8px] hover:bg-blue-100 transition-colors"
+                  className="px-3.5 py-1.5 text-[13.5px] font-medium text-[var(--ec-primary-text)] bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] hover:opacity-90 transition-opacity"
                 >
                   + Add Grade Band
                 </button>
               </div>
               {gradingScale.length === 0 ? (
-                <p className="text-[14px] text-slate-500">No grading bands configured yet. Add bands to auto-compute grades & GPA on results.</p>
+                <p className="text-[14px] text-[var(--ec-text-secondary)]">No grading bands configured yet. Add bands to auto-compute grades & GPA on results.</p>
               ) : (
                 <div className="space-y-2.5">
                   {gradingScale.map((g, idx) => (
@@ -989,7 +1121,7 @@ export function AdminReportsSettingsModule() {
                       <input type="number" placeholder="Min %" value={g.minPercent} onChange={(e) => { const next = [...gradingScale]; next[idx] = { ...g, minPercent: Number(e.target.value) }; setGradingScale(next); }} className="ec-input !py-2" />
                       <input type="number" placeholder="Max %" value={g.maxPercent} onChange={(e) => { const next = [...gradingScale]; next[idx] = { ...g, maxPercent: Number(e.target.value) }; setGradingScale(next); }} className="ec-input !py-2" />
                       <input type="number" step="0.1" placeholder="GPA" value={g.gpaPoint} onChange={(e) => { const next = [...gradingScale]; next[idx] = { ...g, gpaPoint: Number(e.target.value) }; setGradingScale(next); }} className="ec-input !py-2" />
-                      <button type="button" onClick={() => setGradingScale((p) => p.filter((_, i) => i !== idx))} className="text-red-700 text-[13.5px] font-medium flex items-center gap-1.5 hover:underline px-2 py-1">
+                      <button type="button" onClick={() => setGradingScale((p) => p.filter((_, i) => i !== idx))} className="text-rose-600 dark:text-rose-400 text-[13.5px] font-medium flex items-center gap-1.5 hover:underline px-2 py-1">
                         <Trash2 className="w-4 h-4" /> Remove
                       </button>
                     </div>
@@ -1043,7 +1175,7 @@ export function AdminReportsSettingsModule() {
               <option value="k12_and_college">Combined K-12 & College</option>
             </select>
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setNewInstOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" className="ec-btn-primary">Create</button>
           </div>

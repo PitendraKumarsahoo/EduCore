@@ -424,9 +424,12 @@ export function SetupWizardModule() {
     }
   };
 
+  const progressPct = Math.round((step / SETUP_STEPS.length) * 100);
+
   return (
     <div>
       <PageHeader
+        eyebrow="Onboarding"
         icon={ListChecks}
         title="Institution Setup Wizard"
         subtitle="Configure your academic structure, working schedule, fee categories, and team roles."
@@ -434,9 +437,18 @@ export function SetupWizardModule() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Stepper Sidebar */}
-        <div className="lg:col-span-3 ec-card p-3.5 h-fit border-t-2 border-t-blue-700">
-          <div className="px-2.5 pb-2.5 mb-2 border-b border-slate-100 text-[12.5px] font-semibold text-slate-500">
-            Setup Steps ({step} of {SETUP_STEPS.length})
+        <div className="lg:col-span-3 ec-card p-3.5 h-fit">
+          <div className="px-2.5 pb-3 mb-2 border-b border-[var(--ec-border)]">
+            <div className="flex items-center justify-between text-[12.5px] font-semibold text-[var(--ec-text-secondary)]">
+              <span>Setup Progress</span>
+              <span className="font-mono text-[var(--ec-text-primary)] tabular-nums">{step} / {SETUP_STEPS.length}</span>
+            </div>
+            <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden mt-2">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#3867F4] via-[#6554E8] to-[#06B6D4] transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
           <div className="space-y-1">
             {SETUP_STEPS.map((label, idx) => {
@@ -450,17 +462,17 @@ export function SetupWizardModule() {
                   onClick={() => setStep(num)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 text-[14px] rounded-[10px] text-left transition-colors ${
                     isCurrent
-                      ? 'bg-blue-100/75 text-blue-950 font-semibold'
-                      : 'text-slate-700 hover:bg-blue-50/55 font-medium'
+                      ? 'bg-[var(--ec-primary-soft)] text-[var(--ec-primary-text)] font-semibold border border-[var(--ec-primary-border)]'
+                      : 'text-[var(--ec-text-secondary)] hover:bg-[var(--ec-surface-elevated)] hover:text-[var(--ec-text-primary)] font-medium border border-transparent'
                   }`}
                 >
                   <span
                     className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-mono shrink-0 ${
                       isCurrent
-                        ? 'bg-blue-800 text-white'
+                        ? 'bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white shadow-sm'
                         : isPast
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-slate-200/80 text-slate-700'
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                          : 'bg-[var(--ec-surface-muted)] text-[var(--ec-text-secondary)] border border-[var(--ec-border)]'
                     }`}
                   >
                     {isPast ? <Check className="w-3.5 h-3.5" /> : num}
@@ -473,12 +485,12 @@ export function SetupWizardModule() {
         </div>
 
         {/* Step Content */}
-        <SectionCard variant="top-accent" className="lg:col-span-9">
+        <SectionCard className="lg:col-span-9">
           {step === 1 && (
             <form onSubmit={handleSaveInstInfo} className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 1: Institution Information</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 1: Institution Information</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Verify your official school or college workspace profile and currency.
                 </p>
               </div>
@@ -558,8 +570,8 @@ export function SetupWizardModule() {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 2: Academic Year</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 2: Academic Year</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Define the active academic session (e.g. 2026-27).
                 </p>
               </div>
@@ -596,15 +608,15 @@ export function SetupWizardModule() {
                   <Plus className="w-4 h-4" /> Add Year
                 </button>
               </form>
-              <div className="divide-y divide-slate-100 border border-slate-200 rounded-[10px] overflow-hidden">
+              <div className="divide-y divide-[var(--ec-border)] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] rounded-[10px] overflow-hidden">
                 {academicYears.length === 0 ? (
-                  <p className="p-5 text-[14px] text-slate-500">No academic years added yet.</p>
+                  <p className="p-5 text-[14px] text-[var(--ec-text-secondary)]">No academic years added yet.</p>
                 ) : (
                   academicYears.map((y) => (
                     <div key={y.id} className="px-4 py-3 flex items-center justify-between text-[15px]">
                       <div>
-                        <span className="font-semibold text-slate-900">{y.name}</span>
-                        <span className="text-[13.5px] text-slate-500 ml-3 font-mono">
+                        <span className="font-semibold text-[var(--ec-text-primary)]">{y.name}</span>
+                        <span className="text-[13.5px] text-[var(--ec-text-secondary)] ml-3 font-mono">
                           {y.startDate} to {y.endDate}
                         </span>
                       </div>
@@ -622,8 +634,8 @@ export function SetupWizardModule() {
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 3: Departments</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 3: Departments</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Add academic or administrative departments.
                 </p>
               </div>
@@ -652,14 +664,14 @@ export function SetupWizardModule() {
                   <Plus className="w-4 h-4" /> Add Department
                 </button>
               </form>
-              <div className="divide-y divide-slate-100 border border-slate-200 rounded-[10px] overflow-hidden">
+              <div className="divide-y divide-[var(--ec-border)] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] rounded-[10px] overflow-hidden">
                 {departments.length === 0 ? (
-                  <p className="p-5 text-[14px] text-slate-500">No departments created yet.</p>
+                  <p className="p-5 text-[14px] text-[var(--ec-text-secondary)]">No departments created yet.</p>
                 ) : (
                   departments.map((d) => (
                     <div key={d.id} className="px-4 py-3 flex items-center justify-between text-[15px]">
-                      <span className="font-medium text-slate-900">
-                        <span className="font-mono text-[13.5px] text-slate-600 mr-2">{d.code}</span> ·{' '}
+                      <span className="font-medium text-[var(--ec-text-primary)]">
+                        <span className="font-mono text-[13.5px] text-indigo-600 dark:text-indigo-300 mr-2">{d.code}</span> ·{' '}
                         {d.name}
                       </span>
                       <StatusBadge status={d.status} />
@@ -673,14 +685,14 @@ export function SetupWizardModule() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 4: Programs &amp; Classes</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 4: Programs &amp; Classes</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Configure degree programs (if applicable) and classes/semesters.
                 </p>
               </div>
               <form
                 onSubmit={handleAddProgram}
-                className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-b border-slate-200 pb-6"
+                className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end border-b border-[var(--ec-border)] pb-6"
               >
                 <FormField label="Program Name">
                   <input
@@ -754,8 +766,8 @@ export function SetupWizardModule() {
           {step === 5 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 5: Sections / Batches</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 5: Sections / Batches</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Add sections or batches under your configured classes.
                 </p>
               </div>
@@ -808,8 +820,8 @@ export function SetupWizardModule() {
           {step === 6 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 6: Subjects</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 6: Subjects</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Define curriculum subjects and maximum/passing marks.
                 </p>
               </div>
@@ -880,8 +892,8 @@ export function SetupWizardModule() {
           {step === 7 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 7: Working Days</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 7: Working Days</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Select the official instructional days of the week.
                 </p>
               </div>
@@ -893,8 +905,8 @@ export function SetupWizardModule() {
                       key={day}
                       className={`flex items-center gap-2.5 p-3.5 border rounded-[10px] cursor-pointer text-[15px] transition-colors ${
                         active
-                          ? 'bg-blue-50 border-blue-700 text-blue-900 font-semibold'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                          ? 'bg-[var(--ec-primary-soft)] border-[var(--ec-primary-border)] text-[var(--ec-primary-text)] font-semibold'
+                          : 'border-[var(--ec-border)] text-[var(--ec-text-secondary)] hover:bg-[var(--ec-surface-elevated)] hover:text-[var(--ec-text-primary)]'
                       }`}
                     >
                       <input
@@ -905,7 +917,7 @@ export function SetupWizardModule() {
                             active ? prev.filter((d) => d !== day) : [...prev, day],
                           )
                         }
-                        className="w-4 h-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                        className="w-4 h-4 rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                       />
                       <span>{day}</span>
                     </label>
@@ -928,8 +940,8 @@ export function SetupWizardModule() {
           {step === 8 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 8: Fee Categories</h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">Step 8: Fee Categories</h2>
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Configure institutional fee heads (e.g., Tuition, Admission, Examination, Library, Transport).
                 </p>
               </div>
@@ -963,10 +975,10 @@ export function SetupWizardModule() {
           {step === 9 && (
             <div className="space-y-5">
               <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">
+                <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)]">
                   Step 9: User Accounts &amp; Invitations
                 </h2>
-                <p className="text-[14px] text-slate-500 mt-0.5">
+                <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                   Invite administrators, faculty, accountants, librarians, students, or parents by verified email.
                 </p>
               </div>
@@ -1008,11 +1020,11 @@ export function SetupWizardModule() {
                 </button>
               </form>
               {invitedList.length > 0 && (
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-[10px] overflow-hidden">
+                <div className="divide-y divide-[var(--ec-border)] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] rounded-[10px] overflow-hidden">
                   {invitedList.map((i, idx) => (
                     <div key={idx} className="px-4 py-3 text-[14.5px] flex justify-between items-center">
-                      <span className="font-medium text-slate-900">{i.email}</span>
-                      <span className="text-[13px] font-medium text-slate-600">{ROLE_LABELS[i.role]}</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{i.email}</span>
+                      <span className="text-[13px] font-medium text-[var(--ec-text-secondary)]">{ROLE_LABELS[i.role]}</span>
                     </div>
                   ))}
                 </div>
@@ -1022,46 +1034,47 @@ export function SetupWizardModule() {
 
           {step === 10 && (
             <div className="space-y-6">
-              <div>
-                <h2 className="text-[19px] font-semibold text-slate-900">Step 10: Complete Initial Setup</h2>
-                <p className="text-[15px] text-slate-600 mt-1">
+              <div className="ec-editorial-hero ec-tint-emerald rounded-[12px] border p-5">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Ready to Launch</div>
+                <h2 className="text-[20px] font-semibold text-[var(--ec-text-primary)] mt-1">Step 10: Complete Initial Setup</h2>
+                <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-1">
                   Review your configured foundation below. You can always adjust or expand any module later.
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                <div className="p-4 bg-blue-50/45 border border-blue-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Academic Years</div>
-                  <div className="text-[28px] font-bold text-blue-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-blue border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">Academic Years</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {academicYears.length}
                   </div>
                 </div>
-                <div className="p-4 bg-indigo-50/45 border border-indigo-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Departments</div>
-                  <div className="text-[28px] font-bold text-indigo-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-purple border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#6D28D9] dark:text-[#A78BFA]">Departments</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {departments.length}
                   </div>
                 </div>
-                <div className="p-4 bg-violet-50/45 border border-violet-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Programs / Classes</div>
-                  <div className="text-[28px] font-bold text-violet-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-cyan border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">Programs / Classes</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {programs.length} / {classes.length}
                   </div>
                 </div>
-                <div className="p-4 bg-teal-50/45 border border-teal-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Sections</div>
-                  <div className="text-[28px] font-bold text-teal-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-emerald border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#059669] dark:text-[#34D399]">Sections</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {sections.length}
                   </div>
                 </div>
-                <div className="p-4 bg-emerald-50/45 border border-emerald-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Subjects</div>
-                  <div className="text-[28px] font-bold text-emerald-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-orange border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Subjects</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {subjects.length}
                   </div>
                 </div>
-                <div className="p-4 bg-amber-50/45 border border-amber-200/75 rounded-[10px]">
-                  <div className="text-[13.5px] font-medium text-slate-600">Fee Categories</div>
-                  <div className="text-[28px] font-bold text-amber-950 tabular-nums mt-1 font-display">
+                <div className="ec-tint-pink border rounded-[12px] p-4">
+                  <div className="text-[13px] font-semibold text-[#BE185D] dark:text-[#F472B6]">Fee Categories</div>
+                  <div className="text-[28px] font-bold text-[var(--ec-text-primary)] tabular-nums mt-1 font-display">
                     {feeCategories.length}
                   </div>
                 </div>
@@ -1081,7 +1094,7 @@ export function SetupWizardModule() {
           )}
 
           {/* Footer Navigation */}
-          <div className="mt-8 pt-5 border-t border-slate-200 flex items-center justify-between">
+          <div className="mt-8 pt-5 border-t border-[var(--ec-border)] flex items-center justify-between">
             <button
               type="button"
               disabled={step <= 1}

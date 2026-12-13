@@ -36,18 +36,18 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render(): React.ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F3F6FA] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[var(--ec-bg)] flex items-center justify-center p-6">
           <div className="max-w-md w-full ec-card p-8 text-center">
-            <div className="w-12 h-12 rounded-[12px] bg-red-50 border border-red-200 flex items-center justify-center text-red-700 mx-auto mb-4">
+            <div className="w-12 h-12 rounded-[12px] bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400 mx-auto mb-4">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h1 className="text-[20px] font-semibold text-slate-900">Something went wrong</h1>
-            <p className="text-[15px] text-slate-600 leading-relaxed mt-2 mb-6">{this.state.message}</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="ec-btn-primary"
-            >
+            <h1 className="text-[20px] font-semibold text-[var(--ec-text-primary)]">
+              Something went wrong
+            </h1>
+            <p className="text-[15px] text-[var(--ec-text-secondary)] leading-relaxed mt-2 mb-6">
+              {this.state.message}
+            </p>
+            <button type="button" onClick={() => window.location.reload()} className="ec-btn-primary">
               <RotateCcw className="w-4 h-4" />
               Reload Application
             </button>

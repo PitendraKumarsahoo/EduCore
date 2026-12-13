@@ -29,6 +29,7 @@ import {
   DataTable,
   EmptyState,
   FormField,
+  MetricRing,
   Modal,
   PageHeader,
   StatCard,
@@ -400,10 +401,13 @@ export function FeesAccountingModule() {
       .filter((e) => e.entryType === 'expense')
       .reduce((s, e) => s + e.amount, 0);
     const netBalance = totalIncome - totalExpense;
+    const totalVolume = totalIncome + totalExpense;
+    const incomeSharePct = totalVolume > 0 ? Math.round((totalIncome / totalVolume) * 100) : 0;
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Finance & Ledger"
           icon={Landmark}
           title="Accounting & Ledger"
           subtitle="Real-time institutional income, expenses, fee inflows, and printable financial statements."
@@ -431,10 +435,36 @@ export function FeesAccountingModule() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <StatCard accent="emerald" label="Total Income" value={formatCurrency(totalIncome, currency)} icon={TrendingUp} />
-          <StatCard accent="rose" label="Total Expenses" value={formatCurrency(totalExpense, currency)} icon={TrendingDown} />
-          <StatCard accent="indigo" label="Net Balance" value={formatCurrency(netBalance, currency)} icon={Landmark} />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 ec-editorial-hero ec-tint-emerald rounded-[14px] border p-5 flex flex-col justify-between gap-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Net Institutional Balance</div>
+                <div className="text-[28px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
+                  {formatCurrency(netBalance, currency)}
+                </div>
+              </div>
+              <span className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#10B981] to-[#0D9488] text-white shadow-sm shadow-[#10B981]/30 flex items-center justify-center">
+                <Landmark className="w-5 h-5" />
+              </span>
+            </div>
+            <div>
+              <div className="flex items-center justify-between text-[12.5px] text-[var(--ec-text-secondary)] mb-1.5">
+                <span>Inflow vs Outflow Ratio</span>
+                <span className="font-mono font-semibold text-[#059669] dark:text-[#34D399] tabular-nums">{incomeSharePct}% inflow</span>
+              </div>
+              <div className="h-2 rounded-full bg-rose-500/25 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-500"
+                  style={{ width: `${incomeSharePct}%` }}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <StatCard accent="emerald" label="Total Income" value={formatCurrency(totalIncome, currency)} icon={TrendingUp} subtext={`${accountingEntries.filter((e) => e.entryType === 'income').length} credit entries`} />
+            <StatCard accent="rose" label="Total Expenses" value={formatCurrency(totalExpense, currency)} icon={TrendingDown} subtext={`${accountingEntries.filter((e) => e.entryType === 'expense').length} debit entries`} />
+          </div>
         </div>
 
         <DataTable
@@ -444,6 +474,37 @@ export function FeesAccountingModule() {
           searchFilter={(r, q) =>
             `${r.title} ${r.category} ${r.referenceNumber || ''} ${r.entryType}`.toLowerCase().includes(q)
           }
+          columnFilters={[
+            {
+              key: 'entryType',
+              label: 'Entry Type',
+              type: 'select',
+              options: [
+                { value: 'income', label: 'Income' },
+                { value: 'expense', label: 'Expense' },
+              ],
+              getValue: (r) => r.entryType,
+            },
+            {
+              key: 'category',
+              label: 'Category',
+              type: 'text',
+              placeholder: 'Filter category...',
+              getValue: (r) => r.category,
+            },
+            {
+              key: 'amount',
+              label: 'Amount',
+              type: 'number-range',
+              getValue: (r) => r.amount,
+            },
+            {
+              key: 'entryDate',
+              label: 'Entry Date',
+              type: 'date-range',
+              getValue: (r) => r.entryDate,
+            },
+          ]}
           onExport={
             canExport
               ? (rows) =>
@@ -467,17 +528,18 @@ export function FeesAccountingModule() {
             {
               key: 'type',
               header: 'Type',
+              sortValue: (r) => r.entryType,
               render: (r) => <StatusBadge status={r.entryType} />,
             },
-            { key: 'category', header: 'Category', render: (r) => r.category },
-            { key: 'title', header: 'Description', render: (r) => <span className="font-medium text-slate-900">{r.title}</span> },
+            { key: 'category', header: 'Category', sortValue: (r) => r.category, render: (r) => r.category },
+            { key: 'title', header: 'Description', sortValue: (r) => r.title, render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.title}</span> },
             {
               key: 'amount',
               header: 'Amount',
               align: 'right',
               sortValue: (r) => r.amount,
               render: (r) => (
-                <span className={`font-mono font-semibold tabular-nums ${r.entryType === 'income' ? 'text-emerald-700' : 'text-red-700'}`}>
+                <span className={`font-mono font-semibold tabular-nums ${r.entryType === 'income' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
                   {r.entryType === 'income' ? '+' : '-'}
                   {formatCurrency(r.amount, currency)}
                 </span>
@@ -554,7 +616,7 @@ export function FeesAccountingModule() {
                 className="ec-textarea"
               />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setAcctOpen(false)} className="ec-btn-secondary">
                 Cancel
               </button>
@@ -572,10 +634,15 @@ export function FeesAccountingModule() {
   const totalInvoiced = studentFees.reduce((s, f) => s + f.amount, 0);
   const totalCollected = studentFees.reduce((s, f) => s + f.paidAmount, 0);
   const totalOutstanding = studentFees.reduce((s, f) => s + f.balanceAmount, 0);
+  const collectionPct = totalInvoiced > 0 ? Math.round((totalCollected / totalInvoiced) * 100) : 0;
+  const paidCount = studentFees.filter((f) => f.status === 'paid' || f.status === 'waived').length;
+  const partialCount = studentFees.filter((f) => f.status === 'partial').length;
+  const unpaidCount = studentFees.filter((f) => f.status === 'unpaid' || f.status === 'overdue').length;
 
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Finance & Ledger"
         icon={CreditCard}
         title="Fees & Billing"
         subtitle="Manage fee categories, structures, student invoices, payments, receipts, and refunds."
@@ -610,17 +677,57 @@ export function FeesAccountingModule() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <StatCard accent="blue" label="Total Billed" value={formatCurrency(totalInvoiced, currency)} icon={FileText} />
-        <StatCard accent="emerald" label="Total Collected" value={formatCurrency(totalCollected, currency)} icon={CheckCircle2} />
-        <StatCard accent="amber" label="Outstanding Balance" value={formatCurrency(totalOutstanding, currency)} icon={CreditCard} />
+      <div className="ec-card ec-tint-orange p-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-5 flex items-center gap-4">
+            <MetricRing percent={collectionPct} size={64} strokeWidth={6} color="#F59E0B" />
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Collection Rate</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] font-mono tabular-nums mt-0.5">
+                {formatCurrency(totalCollected, currency)}
+              </div>
+              <div className="text-[13px] text-[var(--ec-text-secondary)]">
+                of {formatCurrency(totalInvoiced, currency)} billed · {paidCount} settled, {partialCount} partial, {unpaidCount} due
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 border-t lg:border-t-0 lg:border-l border-[var(--ec-border)] pt-4 lg:pt-0 lg:pl-6">
+            <div className="p-3 rounded-[12px] ec-tint-blue border">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">
+                <FileText className="w-3.5 h-3.5" />
+                Total Billed
+              </div>
+              <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
+                {formatCurrency(totalInvoiced, currency)}
+              </div>
+            </div>
+            <div className="p-3 rounded-[12px] ec-tint-emerald border">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#059669] dark:text-[#34D399]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Collected
+              </div>
+              <div className="text-[20px] font-bold font-display text-emerald-600 dark:text-emerald-400 font-mono tabular-nums mt-1">
+                {formatCurrency(totalCollected, currency)}
+              </div>
+            </div>
+            <div className="p-3 rounded-[12px] ec-tint-coral border">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">
+                <CreditCard className="w-3.5 h-3.5" />
+                Outstanding
+              </div>
+              <div className="text-[20px] font-bold font-display text-rose-600 dark:text-rose-400 font-mono tabular-nums mt-1">
+                {formatCurrency(totalOutstanding, currency)}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {!institution?.feeRules?.onlineGatewayConfigured && (
-        <div className="ec-card p-4 bg-blue-50/50 border-blue-200/80 flex items-start gap-3 text-[14px] text-slate-700">
-          <Info className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+        <div className="ec-card p-4 bg-[var(--ec-primary-soft)] border-[var(--ec-primary-border)] flex items-start gap-3 text-[14px] text-[var(--ec-text-secondary)]">
+          <Info className="w-5 h-5 text-[var(--ec-primary-text)] shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-slate-900">Online payment gateway is not configured.</span>{' '}
+            <span className="font-semibold text-[var(--ec-text-primary)]">Online payment gateway is not configured.</span>{' '}
             {isFinanceStaff
               ? 'Authorized staff can record Cash, Bank Transfer, Cheque, and Card Terminal payments with official receipts.'
               : 'Please pay at the institution finance office; receipts appear here immediately once recorded.'}
@@ -651,15 +758,64 @@ export function FeesAccountingModule() {
           searchFilter={(f, q) =>
             `${f.invoiceNumber} ${f.studentName || ''} ${f.title} ${f.status}`.toLowerCase().includes(q)
           }
+          columnFilters={[
+            {
+              key: 'classId',
+              label: 'Class',
+              type: 'select',
+              options: classes.map((c) => ({ value: c.id, label: c.name })),
+              getValue: (f) => f.classId || '',
+            },
+            {
+              key: 'categoryId',
+              label: 'Fee Category',
+              type: 'select',
+              options: feeCategories.map((c) => ({ value: c.id, label: c.name })),
+              getValue: (f) => f.categoryId || '',
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'unpaid', label: 'Unpaid' },
+                { value: 'partial', label: 'Partial' },
+                { value: 'paid', label: 'Paid' },
+                { value: 'overdue', label: 'Overdue' },
+                { value: 'waived', label: 'Waived' },
+              ],
+              getValue: (f) => f.status,
+            },
+            {
+              key: 'amount',
+              label: 'Total Amount',
+              type: 'number-range',
+              getValue: (f) => f.amount,
+            },
+            {
+              key: 'balanceAmount',
+              label: 'Balance Due',
+              type: 'number-range',
+              getValue: (f) => f.balanceAmount,
+            },
+            {
+              key: 'dueDate',
+              label: 'Due Date',
+              type: 'date-range',
+              getValue: (f) => f.dueDate || '',
+            },
+          ]}
           onExport={
             canExport
               ? (rows) =>
                   exportToCsv(
                     'student_fees',
-                    ['Invoice', 'Student', 'Title', 'Amount', 'Discount', 'Paid', 'Balance', 'Due Date', 'Status'],
+                    ['Invoice', 'Student', 'Class', 'Category', 'Title', 'Amount', 'Discount', 'Paid', 'Balance', 'Due Date', 'Status'],
                     rows.map((r) => [
                       r.invoiceNumber,
                       r.studentName || r.studentId,
+                      classMap.get(r.classId || '') || '',
+                      r.categoryName || '',
                       r.title,
                       r.amount,
                       r.discountAmount || 0,
@@ -672,13 +828,14 @@ export function FeesAccountingModule() {
               : undefined
           }
           columns={[
-            { key: 'inv', header: 'Invoice #', render: (f) => <span className="font-mono text-[13px] text-slate-700">{f.invoiceNumber}</span> },
-            { key: 'stu', header: 'Student', sortValue: (f) => f.studentName || '', render: (f) => <span className="font-medium text-slate-900">{f.studentName || f.studentId}</span> },
-            { key: 'title', header: 'Fee Item', render: (f) => f.title },
-            { key: 'amt', header: 'Total', align: 'right', render: (f) => <span className="font-mono tabular-nums">{formatCurrency(f.amount, currency)}</span> },
-            { key: 'bal', header: 'Balance', align: 'right', render: (f) => <span className="font-mono font-semibold tabular-nums">{formatCurrency(f.balanceAmount, currency)}</span> },
-            { key: 'due', header: 'Due Date', render: (f) => formatDate(f.dueDate) },
-            { key: 'status', header: 'Status', render: (f) => <StatusBadge status={f.status} /> },
+            { key: 'inv', header: 'Invoice #', sortValue: (f) => f.invoiceNumber, render: (f) => <span className="font-mono text-[13px] text-indigo-700 dark:text-indigo-300">{f.invoiceNumber}</span> },
+            { key: 'stu', header: 'Student', sortValue: (f) => f.studentName || '', render: (f) => <span className="font-medium text-[var(--ec-text-primary)]">{f.studentName || f.studentId}</span> },
+            { key: 'cls', header: 'Class', defaultHidden: true, sortValue: (f) => classMap.get(f.classId || '') || '', render: (f) => classMap.get(f.classId || '') || '—' },
+            { key: 'title', header: 'Fee Item', sortValue: (f) => f.title, render: (f) => f.title },
+            { key: 'amt', header: 'Total', align: 'right', sortValue: (f) => f.amount, render: (f) => <span className="font-mono tabular-nums">{formatCurrency(f.amount, currency)}</span> },
+            { key: 'bal', header: 'Balance', align: 'right', sortValue: (f) => f.balanceAmount, render: (f) => <span className="font-mono font-semibold tabular-nums">{formatCurrency(f.balanceAmount, currency)}</span> },
+            { key: 'due', header: 'Due Date', sortValue: (f) => f.dueDate || '', render: (f) => formatDate(f.dueDate) },
+            { key: 'status', header: 'Status', sortValue: (f) => f.status, render: (f) => <StatusBadge status={f.status} /> },
             {
               key: 'actions',
               header: 'Actions',
@@ -699,7 +856,7 @@ export function FeesAccountingModule() {
                     Record Payment
                   </button>
                 ) : (
-                  <span className="text-[13px] text-slate-400">—</span>
+                  <span className="text-[13px] text-[var(--ec-text-muted)]">—</span>
                 ),
             },
           ]}
@@ -723,13 +880,71 @@ export function FeesAccountingModule() {
           searchFilter={(p, q) =>
             `${p.receiptNumber} ${p.studentName || ''} ${p.paymentMethod} ${p.transactionRef || ''}`.toLowerCase().includes(q)
           }
+          columnFilters={[
+            {
+              key: 'paymentMethod',
+              label: 'Payment Method',
+              type: 'select',
+              options: [
+                { value: 'cash', label: 'Cash' },
+                { value: 'bank_transfer', label: 'Bank Transfer' },
+                { value: 'cheque', label: 'Cheque' },
+                { value: 'card_terminal', label: 'Card Terminal' },
+                { value: 'online_gateway', label: 'Online Gateway' },
+              ],
+              getValue: (p) => p.paymentMethod,
+            },
+            {
+              key: 'gatewayStatus',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'recorded', label: 'Recorded' },
+                { value: 'refunded', label: 'Refunded' },
+                { value: 'failed', label: 'Failed' },
+                { value: 'not_configured', label: 'Not Configured' },
+              ],
+              getValue: (p) => p.gatewayStatus,
+            },
+            {
+              key: 'amount',
+              label: 'Amount',
+              type: 'number-range',
+              getValue: (p) => p.amount,
+            },
+            {
+              key: 'paidAt',
+              label: 'Paid Date',
+              type: 'date-range',
+              getValue: (p) => p.paidAt,
+            },
+          ]}
+          onExport={
+            canExport
+              ? (rows) =>
+                  exportToCsv(
+                    'payment_receipts',
+                    ['Receipt #', 'Student', 'Paid Date', 'Method', 'Amount', 'Reference', 'Recorded By', 'Status'],
+                    rows.map((p) => [
+                      p.receiptNumber,
+                      p.studentName || p.studentId,
+                      p.paidAt.slice(0, 10),
+                      p.paymentMethod.replace(/_/g, ' '),
+                      p.amount,
+                      p.transactionRef || '',
+                      p.recordedByName || '',
+                      p.gatewayStatus,
+                    ]),
+                  )
+              : undefined
+          }
           columns={[
-            { key: 'rec', header: 'Receipt #', render: (p) => <span className="font-mono text-[13px] text-slate-700">{p.receiptNumber}</span> },
-            { key: 'stu', header: 'Student', render: (p) => <span className="font-medium text-slate-900">{p.studentName || p.studentId}</span> },
-            { key: 'date', header: 'Paid Date', render: (p) => formatDate(p.paidAt) },
-            { key: 'method', header: 'Method', render: (p) => <span className="capitalize">{p.paymentMethod.replace(/_/g, ' ')}</span> },
-            { key: 'amt', header: 'Amount', align: 'right', render: (p) => <span className="font-mono font-semibold tabular-nums">{formatCurrency(p.amount, currency)}</span> },
-            { key: 'status', header: 'Status', render: (p) => <StatusBadge status={p.gatewayStatus} /> },
+            { key: 'rec', header: 'Receipt #', sortValue: (p) => p.receiptNumber, render: (p) => <span className="font-mono text-[13px] text-indigo-700 dark:text-indigo-300">{p.receiptNumber}</span> },
+            { key: 'stu', header: 'Student', sortValue: (p) => p.studentName || '', render: (p) => <span className="font-medium text-[var(--ec-text-primary)]">{p.studentName || p.studentId}</span> },
+            { key: 'date', header: 'Paid Date', sortValue: (p) => p.paidAt, render: (p) => formatDate(p.paidAt) },
+            { key: 'method', header: 'Method', sortValue: (p) => p.paymentMethod, render: (p) => <span className="capitalize">{p.paymentMethod.replace(/_/g, ' ')}</span> },
+            { key: 'amt', header: 'Amount', align: 'right', sortValue: (p) => p.amount, render: (p) => <span className="font-mono font-semibold tabular-nums">{formatCurrency(p.amount, currency)}</span> },
+            { key: 'status', header: 'Status', sortValue: (p) => p.gatewayStatus, render: (p) => <StatusBadge status={p.gatewayStatus} /> },
             {
               key: 'actions',
               header: 'Actions',
@@ -739,7 +954,7 @@ export function FeesAccountingModule() {
                   <button
                     type="button"
                     onClick={() => setReceiptModal(p)}
-                    className="text-[13.5px] font-semibold text-blue-800 hover:underline"
+                    className="text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                   >
                     Receipt
                   </button>
@@ -750,7 +965,7 @@ export function FeesAccountingModule() {
                         setRefundTarget(p);
                         setRefundReason('');
                       }}
-                      className="p-1.5 text-slate-500 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                      className="p-1.5 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 rounded-[8px] hover:bg-rose-500/10 transition-colors"
                       title="Refund Payment"
                     >
                       <RotateCcw className="w-4 h-4" />
@@ -768,13 +983,80 @@ export function FeesAccountingModule() {
         <DataTable
           rows={feeStructures}
           loading={dataLoading}
+          searchPlaceholder="Search fee structures by name, category, class..."
+          searchFilter={(s, q) =>
+            `${s.name} ${s.categoryName || ''} ${classMap.get(s.classId || '') || ''} ${s.frequency}`.toLowerCase().includes(q)
+          }
+          columnFilters={[
+            {
+              key: 'categoryId',
+              label: 'Category',
+              type: 'select',
+              options: feeCategories.map((c) => ({ value: c.id, label: c.name })),
+              getValue: (s) => s.categoryId,
+            },
+            {
+              key: 'classId',
+              label: 'Class',
+              type: 'select',
+              options: classes.map((c) => ({ value: c.id, label: c.name })),
+              getValue: (s) => s.classId || '',
+            },
+            {
+              key: 'frequency',
+              label: 'Frequency',
+              type: 'select',
+              options: [
+                { value: 'one_time', label: 'One Time' },
+                { value: 'monthly', label: 'Monthly' },
+                { value: 'quarterly', label: 'Quarterly' },
+                { value: 'semester', label: 'Semester' },
+                { value: 'annual', label: 'Annual' },
+              ],
+              getValue: (s) => s.frequency,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' },
+              ],
+              getValue: (s) => s.status,
+            },
+            {
+              key: 'amount',
+              label: 'Amount',
+              type: 'number-range',
+              getValue: (s) => s.amount,
+            },
+          ]}
+          onExport={
+            canExport
+              ? (rows) =>
+                  exportToCsv(
+                    'fee_structures',
+                    ['Name', 'Category', 'Class', 'Frequency', 'Amount', 'Due Date', 'Status'],
+                    rows.map((s) => [
+                      s.name,
+                      s.categoryName || '',
+                      classMap.get(s.classId || '') || 'All Classes',
+                      s.frequency.replace(/_/g, ' '),
+                      s.amount,
+                      s.dueDate || '',
+                      s.status,
+                    ]),
+                  )
+              : undefined
+          }
           columns={[
-            { key: 'name', header: 'Fee Structure', render: (s) => <span className="font-medium text-slate-900">{s.name}</span> },
-            { key: 'cat', header: 'Category', render: (s) => s.categoryName || '—' },
-            { key: 'cls', header: 'Class', render: (s) => classMap.get(s.classId || '') || 'All Classes' },
-            { key: 'freq', header: 'Frequency', render: (s) => <span className="capitalize">{s.frequency.replace(/_/g, ' ')}</span> },
-            { key: 'amt', header: 'Amount', align: 'right', render: (s) => <span className="font-mono tabular-nums">{formatCurrency(s.amount, currency)}</span> },
-            { key: 'status', header: 'Status', render: (s) => <StatusBadge status={s.status} /> },
+            { key: 'name', header: 'Fee Structure', sortValue: (s) => s.name, render: (s) => <span className="font-medium text-[var(--ec-text-primary)]">{s.name}</span> },
+            { key: 'cat', header: 'Category', sortValue: (s) => s.categoryName || '', render: (s) => s.categoryName || '—' },
+            { key: 'cls', header: 'Class', sortValue: (s) => classMap.get(s.classId || '') || 'All Classes', render: (s) => classMap.get(s.classId || '') || 'All Classes' },
+            { key: 'freq', header: 'Frequency', sortValue: (s) => s.frequency, render: (s) => <span className="capitalize">{s.frequency.replace(/_/g, ' ')}</span> },
+            { key: 'amt', header: 'Amount', align: 'right', sortValue: (s) => s.amount, render: (s) => <span className="font-mono tabular-nums">{formatCurrency(s.amount, currency)}</span> },
+            { key: 'status', header: 'Status', sortValue: (s) => s.status, render: (s) => <StatusBadge status={s.status} /> },
           ]}
           emptyState={
             <EmptyState
@@ -792,11 +1074,37 @@ export function FeesAccountingModule() {
         <DataTable
           rows={feeCategories}
           loading={dataLoading}
+          searchPlaceholder="Search fee categories by name or code..."
+          searchFilter={(c, q) =>
+            `${c.name} ${c.code || ''} ${c.description || ''}`.toLowerCase().includes(q)
+          }
+          columnFilters={[
+            {
+              key: 'status',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'active', label: 'Active' },
+                { value: 'inactive', label: 'Inactive' },
+              ],
+              getValue: (c) => c.status,
+            },
+          ]}
+          onExport={
+            canExport
+              ? (rows) =>
+                  exportToCsv(
+                    'fee_categories',
+                    ['Name', 'Code', 'Description', 'Status'],
+                    rows.map((c) => [c.name, c.code || '', c.description || '', c.status]),
+                  )
+              : undefined
+          }
           columns={[
-            { key: 'name', header: 'Category Name', render: (c) => <span className="font-medium text-slate-900">{c.name}</span> },
-            { key: 'code', header: 'Code', render: (c) => <span className="font-mono text-[13px]">{c.code || '—'}</span> },
-            { key: 'desc', header: 'Description', render: (c) => c.description || '—' },
-            { key: 'status', header: 'Status', render: (c) => <StatusBadge status={c.status} /> },
+            { key: 'name', header: 'Category Name', sortValue: (c) => c.name, render: (c) => <span className="font-medium text-[var(--ec-text-primary)]">{c.name}</span> },
+            { key: 'code', header: 'Code', sortValue: (c) => c.code || '', render: (c) => <span className="font-mono text-[13px]">{c.code || '—'}</span> },
+            { key: 'desc', header: 'Description', sortValue: (c) => c.description || '', render: (c) => c.description || '—' },
+            { key: 'status', header: 'Status', sortValue: (c) => c.status, render: (c) => <StatusBadge status={c.status} /> },
           ]}
           emptyState={
             <EmptyState
@@ -822,7 +1130,7 @@ export function FeesAccountingModule() {
           <FormField label="Description">
             <input value={catDesc} onChange={(e) => setCatDesc(e.target.value)} className="ec-input" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setCatOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -892,7 +1200,7 @@ export function FeesAccountingModule() {
               </select>
             </FormField>
           </div>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setStructOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save Structure</button>
           </div>
@@ -960,7 +1268,7 @@ export function FeesAccountingModule() {
               <input type="date" value={assignDueDate} onChange={(e) => setAssignDueDate(e.target.value)} className="ec-input" />
             </FormField>
           </div>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setAssignOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Generate Invoice(s)</button>
           </div>
@@ -1006,7 +1314,7 @@ export function FeesAccountingModule() {
           <FormField label="Notes">
             <input value={payNotes} onChange={(e) => setPayNotes(e.target.value)} className="ec-input" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setPayTargetFee(null)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Confirm Payment</button>
           </div>
@@ -1064,14 +1372,14 @@ export function FeesAccountingModule() {
       {/* Refund Modal */}
       <Modal open={Boolean(refundTarget)} onClose={() => setRefundTarget(null)} title="Refund Payment" size="sm">
         <form onSubmit={handleRefundPayment} className="space-y-4">
-          <div className="text-[14.5px] text-slate-700 leading-relaxed">
-            Refund <span className="font-mono font-bold text-slate-900">{refundTarget ? formatCurrency(refundTarget.amount, currency) : ''}</span> for receipt{' '}
-            <span className="font-mono font-semibold">{refundTarget?.receiptNumber}</span>?
+          <div className="text-[14.5px] text-[var(--ec-text-secondary)] leading-relaxed">
+            Refund <span className="font-mono font-bold text-[var(--ec-text-primary)]">{refundTarget ? formatCurrency(refundTarget.amount, currency) : ''}</span> for receipt{' '}
+            <span className="font-mono font-semibold text-[var(--ec-text-primary)]">{refundTarget?.receiptNumber}</span>?
           </div>
           <FormField label="Refund Reason" required>
             <input required value={refundReason} onChange={(e) => setRefundReason(e.target.value)} className="ec-input" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setRefundTarget(null)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-danger">Confirm Refund</button>
           </div>

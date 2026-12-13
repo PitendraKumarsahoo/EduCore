@@ -6,12 +6,14 @@ import { formatUserFriendlyError } from '../lib/firestore-error';
 import { fileToConstrainedDataUrl, formatCurrency, formatDate, generateId, nowIso, todayDateStr } from '../utils/format';
 import { exportToCsv } from '../utils/csv';
 import {
+  ActionMenu,
   Avatar,
   ConfirmDialog,
   DataTable,
   EmptyState,
   FormField,
   FormSection,
+  MetricRing,
   Modal,
   PageHeader,
   QrCodeCanvas,
@@ -302,9 +304,16 @@ export function PeopleModule() {
   };
 
   if (isLeaveView) {
+    const leavePending = leaveRequests.filter((r) => r.status === 'pending').length;
+    const leaveApproved = leaveRequests.filter((r) => r.status === 'approved').length;
+    const leaveRejected = leaveRequests.filter((r) => r.status === 'rejected').length;
+    const decided = leaveApproved + leaveRejected;
+    const approvalRate = decided > 0 ? Math.round((leaveApproved / decided) * 100) : 0;
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Human Resources"
           icon={CalendarCheck}
           title="Leave Management"
           subtitle="Submit leave applications, review pending requests, and track approval history."
@@ -322,6 +331,43 @@ export function PeopleModule() {
           }
         />
 
+        <div className="ec-card ec-tint-teal p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
+            <MetricRing percent={approvalRate} size={64} strokeWidth={6} color="#0D9488" />
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#0F766E] dark:text-[#2DD4BF]">
+                Approval Ratio
+              </div>
+              <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+                {leaveRequests.length} Requests
+              </div>
+              <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+                {decided > 0 ? `${approvalRate}% of reviewed approved` : 'No reviewed requests yet'}
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-8 grid grid-cols-3 gap-3.5">
+            <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+              <div className="text-[12.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
+              <div className="text-[20px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
+                {leavePending}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+              <div className="text-[12.5px] font-semibold text-[#059669] dark:text-[#34D399]">Approved</div>
+              <div className="text-[20px] font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">
+                {leaveApproved}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-coral border">
+              <div className="text-[12.5px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">Rejected</div>
+              <div className="text-[20px] font-bold font-display text-rose-600 dark:text-rose-400 tabular-nums mt-1">
+                {leaveRejected}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <DataTable
           rows={leaveRequests}
           loading={dataLoading}
@@ -329,6 +375,48 @@ export function PeopleModule() {
           searchFilter={(r, q) =>
             `${r.applicantName || ''} ${r.leaveType} ${r.status} ${r.reason || ''}`.toLowerCase().includes(q)
           }
+          columnFilters={[
+            {
+              key: 'applicantType',
+              label: 'Applicant Role',
+              type: 'select',
+              options: [
+                { value: 'employee', label: 'Employee' },
+                { value: 'student', label: 'Student' },
+              ],
+              getValue: (r) => r.applicantType,
+            },
+            {
+              key: 'leaveType',
+              label: 'Leave Type',
+              type: 'select',
+              options: [
+                { value: 'Casual Leave', label: 'Casual Leave' },
+                { value: 'Sick / Medical Leave', label: 'Sick / Medical Leave' },
+                { value: 'Earned / Annual Leave', label: 'Earned / Annual Leave' },
+                { value: 'Academic / Duty Leave', label: 'Academic / Duty Leave' },
+                { value: 'Personal Leave', label: 'Personal Leave' },
+              ],
+              getValue: (r) => r.leaveType,
+            },
+            {
+              key: 'status',
+              label: 'Status',
+              type: 'select',
+              options: [
+                { value: 'pending', label: 'Pending' },
+                { value: 'approved', label: 'Approved' },
+                { value: 'rejected', label: 'Rejected' },
+              ],
+              getValue: (r) => r.status,
+            },
+            {
+              key: 'startDate',
+              label: 'Start Date',
+              type: 'date-range',
+              getValue: (r) => r.startDate,
+            },
+          ]}
           onExport={
             canExport
               ? (rows) =>
@@ -355,22 +443,23 @@ export function PeopleModule() {
               sortValue: (r) => r.applicantName || '',
               render: (r) => (
                 <div>
-                  <div className="font-medium text-slate-900">{r.applicantName || r.applicantId}</div>
-                  <div className="text-[13px] text-slate-500 capitalize">{r.applicantType}</div>
+                  <div className="font-medium text-[var(--ec-text-primary)]">{r.applicantName || r.applicantId}</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)] capitalize">{r.applicantType}</div>
                 </div>
               ),
             },
             {
               key: 'type',
               header: 'Leave Type',
-              render: (r) => <span className="font-medium text-slate-800">{r.leaveType}</span>,
+              sortValue: (r) => r.leaveType,
+              render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.leaveType}</span>,
             },
             {
               key: 'dates',
               header: 'Duration',
               sortValue: (r) => r.startDate,
               render: (r) => (
-                <span className="text-[13.5px] text-slate-700">
+                <span className="text-[13.5px] text-[var(--ec-text-secondary)]">
                   {formatDate(r.startDate)} → {formatDate(r.endDate)}
                 </span>
               ),
@@ -378,7 +467,7 @@ export function PeopleModule() {
             {
               key: 'reason',
               header: 'Reason',
-              render: (r) => <span className="text-[13.5px] text-slate-600 line-clamp-2 max-w-xs">{r.reason || '—'}</span>,
+              render: (r) => <span className="text-[13.5px] text-[var(--ec-text-secondary)] line-clamp-2 max-w-xs">{r.reason || '—'}</span>,
             },
             {
               key: 'status',
@@ -398,12 +487,12 @@ export function PeopleModule() {
                       setReviewTarget(r);
                       setReviewRemarks('');
                     }}
-                    className="px-3 py-1.5 text-[13px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-[8px] hover:bg-blue-100 transition-colors"
+                    className="px-3 py-1.5 text-[13px] font-medium text-[var(--ec-primary-text)] bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] hover:opacity-90 transition-opacity"
                   >
                     Review
                   </button>
                 ) : (
-                  <span className="text-[13px] text-slate-500">{r.reviewedByName ? `By ${r.reviewedByName}` : '—'}</span>
+                  <span className="text-[13px] text-[var(--ec-text-secondary)]">{r.reviewedByName ? `By ${r.reviewedByName}` : '—'}</span>
                 ),
             },
           ]}
@@ -462,7 +551,7 @@ export function PeopleModule() {
                 placeholder="Provide reason for leave..."
               />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button
                 type="button"
                 onClick={() => setLeaveOpen(false)}
@@ -490,11 +579,11 @@ export function PeopleModule() {
         >
           {reviewTarget && (
             <div className="space-y-4">
-              <div className="p-4 bg-slate-50 border border-slate-200 rounded-[10px] text-[14.5px] space-y-1.5">
-                <div className="font-medium text-slate-900">
+              <div className="ec-surface-subtle p-4 text-[14.5px] space-y-1.5">
+                <div className="font-medium text-[var(--ec-text-primary)]">
                   Duration: {formatDate(reviewTarget.startDate)} → {formatDate(reviewTarget.endDate)}
                 </div>
-                <div className="text-slate-600">Reason: {reviewTarget.reason || 'No reason provided'}</div>
+                <div className="text-[var(--ec-text-secondary)]">Reason: {reviewTarget.reason || 'No reason provided'}</div>
               </div>
               <FormField label="Reviewer Remarks">
                 <textarea
@@ -504,7 +593,7 @@ export function PeopleModule() {
                   className="ec-textarea"
                 />
               </FormField>
-              <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
                 <button
                   type="button"
                   onClick={() => handleReviewLeave('rejected')}
@@ -531,10 +620,19 @@ export function PeopleModule() {
 
   // Faculty & Non-Teaching Staff View
   const staffCategories = institution?.staffCategories || [];
+  const activeRoster = filteredEmployees.filter((e) => e.status === 'active').length;
+  const activeRosterPct =
+    filteredEmployees.length > 0 ? Math.round((activeRoster / filteredEmployees.length) * 100) : 0;
+  const fullTimeCount = filteredEmployees.filter((e) => (e.employmentType || 'full_time') === 'full_time').length;
+  const groupCount =
+    staffTypeFilter === 'faculty'
+      ? new Set(filteredEmployees.map((e) => e.departmentId).filter(Boolean)).size
+      : new Set(filteredEmployees.map((e) => e.category).filter(Boolean)).size;
 
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Human Resources"
         icon={staffTypeFilter === 'faculty' ? Users : Briefcase}
         title={staffTypeFilter === 'faculty' ? 'Faculty & Teachers' : 'Non-Teaching Staff'}
         subtitle={
@@ -556,6 +654,61 @@ export function PeopleModule() {
         }
       />
 
+      <div className={`ec-card ${staffTypeFilter === 'faculty' ? 'ec-tint-purple' : 'ec-tint-teal'} p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center`}>
+        <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
+          <MetricRing
+            percent={activeRosterPct}
+            size={64}
+            strokeWidth={6}
+            color={staffTypeFilter === 'faculty' ? '#8B5CF6' : '#0D9488'}
+          />
+          <div>
+            <div
+              className={`text-[11.5px] font-semibold uppercase tracking-[0.07em] ${
+                staffTypeFilter === 'faculty'
+                  ? 'text-[#6D28D9] dark:text-[#A78BFA]'
+                  : 'text-[#0F766E] dark:text-[#2DD4BF]'
+              }`}
+            >
+              {staffTypeFilter === 'faculty' ? 'Faculty Availability' : 'Staff Availability'}
+            </div>
+            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+              {filteredEmployees.length} {staffTypeFilter === 'faculty' ? 'Faculty' : 'Staff'}
+            </div>
+            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+              {activeRoster} active · {activeRosterPct}% on duty
+            </div>
+          </div>
+        </div>
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+            <div className="text-[12.5px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">Full-Time Staff</div>
+            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+              {fullTimeCount}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">
+              {filteredEmployees.length - fullTimeCount} part-time / contract
+            </div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+            <div className="text-[12.5px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">
+              {staffTypeFilter === 'faculty' ? 'Departments Represented' : 'Staff Categories'}
+            </div>
+            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+              {groupCount}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Active organizational units</div>
+          </div>
+          <div className="p-3.5 rounded-[12px] ec-tint-orange border col-span-2 sm:col-span-1">
+            <div className="text-[12.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">On Leave / Inactive</div>
+            <div className="text-[20px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
+              {filteredEmployees.length - activeRoster}
+            </div>
+            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Require coverage tracking</div>
+          </div>
+        </div>
+      </div>
+
       <DataTable
         rows={filteredEmployees}
         loading={dataLoading}
@@ -565,12 +718,95 @@ export function PeopleModule() {
             .toLowerCase()
             .includes(q)
         }
+        columnFilters={[
+          ...(staffTypeFilter === 'faculty'
+            ? [
+                {
+                  key: 'departmentId',
+                  label: 'Department',
+                  type: 'select' as const,
+                  options: departments.map((d) => ({ value: d.id, label: d.name })),
+                  getValue: (e: Employee) => e.departmentId || '',
+                },
+              ]
+            : [
+                {
+                  key: 'category',
+                  label: 'Staff Category',
+                  type: 'select' as const,
+                  options: Array.from(
+                    new Set([
+                      ...staffCategories,
+                      ...filteredEmployees.map((emp) => emp.category || '').filter(Boolean),
+                    ]),
+                  ).map((cat) => ({ value: cat, label: cat })),
+                  getValue: (e: Employee) => e.category || '',
+                },
+              ]),
+          {
+            key: 'designation',
+            label: 'Designation',
+            type: 'text',
+            placeholder: 'Filter by designation...',
+            getValue: (e) => e.designation || '',
+          },
+          {
+            key: 'employmentType',
+            label: 'Employment Type',
+            type: 'select',
+            options: [
+              { value: 'full_time', label: 'Full Time' },
+              { value: 'part_time', label: 'Part Time' },
+              { value: 'contract', label: 'Contract' },
+              { value: 'visiting', label: 'Visiting' },
+            ],
+            getValue: (e) => e.employmentType || 'full_time',
+          },
+          {
+            key: 'experienceYears',
+            label: 'Experience (Years)',
+            type: 'number-range',
+            getValue: (e) => e.experienceYears,
+          },
+          {
+            key: 'joiningDate',
+            label: 'Joining Date',
+            type: 'date-range',
+            getValue: (e) => e.joiningDate || '',
+          },
+          {
+            key: 'status',
+            label: 'Status',
+            type: 'select',
+            options: [
+              { value: 'active', label: 'Active' },
+              { value: 'on_leave', label: 'On Leave' },
+              { value: 'inactive', label: 'Inactive' },
+              { value: 'resigned', label: 'Resigned' },
+            ],
+            getValue: (e) => e.status,
+          },
+        ]}
         onExport={
           canExport
             ? (rows) =>
                 exportToCsv(
                   staffTypeFilter,
-                  ['Employee ID', 'First Name', 'Last Name', 'Department', 'Designation', 'Category', 'Email', 'Phone', 'Status'],
+                  [
+                    'Employee ID',
+                    'First Name',
+                    'Last Name',
+                    'Department',
+                    'Designation',
+                    'Category',
+                    'Employment Type',
+                    'Qualification',
+                    'Experience (Yrs)',
+                    'Joining Date',
+                    'Email',
+                    'Phone',
+                    'Status',
+                  ],
                   rows.map((r) => [
                     r.employeeCode,
                     r.firstName,
@@ -578,6 +814,10 @@ export function PeopleModule() {
                     deptMap.get(r.departmentId || '') || '',
                     r.designation || '',
                     r.category || '',
+                    (r.employmentType || '').replace(/_/g, ' '),
+                    r.qualification || '',
+                    r.experienceYears ?? '',
+                    r.joiningDate || '',
                     r.email || '',
                     r.phone || '',
                     r.status,
@@ -590,7 +830,7 @@ export function PeopleModule() {
             key: 'code',
             header: 'Employee ID',
             sortValue: (e) => e.employeeCode,
-            render: (e) => <span className="font-mono text-[13px] text-slate-700">{e.employeeCode}</span>,
+            render: (e) => <span className="font-mono text-[13px] text-indigo-700 dark:text-indigo-300">{e.employeeCode}</span>,
           },
           {
             key: 'name',
@@ -605,7 +845,7 @@ export function PeopleModule() {
                     setProfileEmp(e);
                     setProfileTab('overview');
                   }}
-                  className="font-semibold text-[14.5px] text-slate-900 hover:text-blue-800 hover:underline text-left"
+                  className="font-semibold text-[14.5px] text-[var(--ec-text-primary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:underline text-left"
                 >
                   {e.firstName} {e.lastName}
                 </button>
@@ -615,30 +855,68 @@ export function PeopleModule() {
           {
             key: 'dept',
             header: staffTypeFilter === 'faculty' ? 'Department / Designation' : 'Category / Designation',
+            sortValue: (e) =>
+              `${
+                staffTypeFilter === 'faculty'
+                  ? deptMap.get(e.departmentId || '') || 'General'
+                  : e.category || 'Uncategorized'
+              } ${e.designation || ''}`,
             render: (e) => (
               <div>
-                <div className="text-[14px] text-slate-800 font-medium">
+                <div className="text-[14px] text-[var(--ec-text-primary)] font-medium">
                   {staffTypeFilter === 'faculty'
                     ? deptMap.get(e.departmentId || '') || 'General'
                     : e.category || 'Uncategorized'}
                 </div>
-                <div className="text-[13px] text-slate-500">{e.designation || '—'}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{e.designation || '—'}</div>
               </div>
             ),
           },
           {
+            key: 'employmentType',
+            header: 'Employment',
+            defaultHidden: true,
+            sortValue: (e) => e.employmentType || '',
+            render: (e) => (
+              <span className="capitalize text-[var(--ec-text-secondary)]">
+                {(e.employmentType || 'full_time').replace(/_/g, ' ')}
+              </span>
+            ),
+          },
+          {
+            key: 'experienceYears',
+            header: 'Experience',
+            align: 'right',
+            defaultHidden: true,
+            sortValue: (e) => e.experienceYears ?? null,
+            render: (e) => (
+              <span className="font-mono tabular-nums text-[var(--ec-text-secondary)]">
+                {e.experienceYears !== undefined ? `${e.experienceYears} yrs` : '—'}
+              </span>
+            ),
+          },
+          {
+            key: 'joiningDate',
+            header: 'Joined',
+            defaultHidden: true,
+            sortValue: (e) => e.joiningDate || '',
+            render: (e) => <span className="text-[var(--ec-text-secondary)]">{formatDate(e.joiningDate)}</span>,
+          },
+          {
             key: 'contact',
             header: 'Contact',
+            sortValue: (e) => e.email || e.phone || '',
             render: (e) => (
               <div>
-                <div className="text-[14px] text-slate-800">{e.email || '—'}</div>
-                <div className="text-[13px] text-slate-500">{e.phone || '—'}</div>
+                <div className="text-[14px] text-[var(--ec-text-primary)]">{e.email || '—'}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{e.phone || '—'}</div>
               </div>
             ),
           },
           {
             key: 'status',
             header: 'Status',
+            sortValue: (e) => e.status,
             render: (e) => <StatusBadge status={e.status} />,
           },
           {
@@ -646,47 +924,30 @@ export function PeopleModule() {
             header: 'Actions',
             align: 'right',
             render: (e) => (
-              <div className="inline-flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setProfileEmp(e);
-                    setProfileTab('overview');
-                  }}
-                  title="View Profile"
-                  className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIdCardEmp(e)}
-                  title="ID Card"
-                  className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                >
-                  <CreditCard className="w-4 h-4" />
-                </button>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => openEditEmployee(e)}
-                    title="Edit"
-                    className="p-2 text-slate-600 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                )}
-                {canDelete && (
-                  <button
-                    type="button"
-                    onClick={() => setDeleteEmp(e)}
-                    title="Archive"
-                    className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
+              <ActionMenu
+                items={[
+                  {
+                    label: 'View Profile',
+                    icon: Eye,
+                    onClick: () => {
+                      setProfileEmp(e);
+                      setProfileTab('overview');
+                    },
+                  },
+                  { label: 'ID Card', icon: CreditCard, onClick: () => setIdCardEmp(e) },
+                  ...(canEdit ? [{ label: 'Edit Record', icon: Pencil, onClick: () => openEditEmployee(e) }] : []),
+                  ...(canDelete
+                    ? [
+                        {
+                          label: 'Archive Record',
+                          icon: Trash2,
+                          tone: 'danger' as const,
+                          onClick: () => setDeleteEmp(e),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
             ),
           },
         ]}
@@ -760,7 +1021,7 @@ export function PeopleModule() {
                   type="file"
                   accept="image/*"
                   onChange={handlePhotoUpload}
-                  className="w-full text-[13.5px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-slate-300 file:text-[13px] file:font-medium file:bg-white file:text-slate-700 hover:file:bg-slate-50"
+                  className="w-full text-[13.5px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
                 />
               </FormField>
             </div>
@@ -890,14 +1151,14 @@ export function PeopleModule() {
             <FormSection title="Class & Subject Assignments" withDivider>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField label="Assigned Classes">
-                  <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-[10px] p-3 space-y-2 bg-slate-50/40">
+                  <div className="max-h-36 overflow-y-auto border border-[var(--ec-border)] rounded-[10px] p-3 space-y-2 bg-[var(--ec-surface-elevated)]">
                     {classes.length === 0 ? (
-                      <span className="text-[13.5px] text-slate-400">No classes created yet.</span>
+                      <span className="text-[13.5px] text-[var(--ec-text-muted)]">No classes created yet.</span>
                     ) : (
                       classes.map((c) => {
                         const checked = (empForm.assignedClassIds || []).includes(c.id);
                         return (
-                          <label key={c.id} className="flex items-center gap-2.5 text-[14px] text-slate-700 cursor-pointer">
+                          <label key={c.id} className="flex items-center gap-2.5 text-[14px] text-[var(--ec-text-primary)] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -909,7 +1170,7 @@ export function PeopleModule() {
                                     : [...(p.assignedClassIds || []), c.id],
                                 }))
                               }
-                              className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                              className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                             />
                             <span>{c.name}</span>
                           </label>
@@ -919,14 +1180,14 @@ export function PeopleModule() {
                   </div>
                 </FormField>
                 <FormField label="Assigned Subjects">
-                  <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-[10px] p-3 space-y-2 bg-slate-50/40">
+                  <div className="max-h-36 overflow-y-auto border border-[var(--ec-border)] rounded-[10px] p-3 space-y-2 bg-[var(--ec-surface-elevated)]">
                     {subjects.length === 0 ? (
-                      <span className="text-[13.5px] text-slate-400">No subjects created yet.</span>
+                      <span className="text-[13.5px] text-[var(--ec-text-muted)]">No subjects created yet.</span>
                     ) : (
                       subjects.map((sub) => {
                         const checked = (empForm.assignedSubjectIds || []).includes(sub.id);
                         return (
-                          <label key={sub.id} className="flex items-center gap-2.5 text-[14px] text-slate-700 cursor-pointer">
+                          <label key={sub.id} className="flex items-center gap-2.5 text-[14px] text-[var(--ec-text-primary)] cursor-pointer">
                             <input
                               type="checkbox"
                               checked={checked}
@@ -938,7 +1199,7 @@ export function PeopleModule() {
                                     : [...(p.assignedSubjectIds || []), sub.id],
                                 }))
                               }
-                              className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                              className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
                             />
                             <span>{sub.code} · {sub.name}</span>
                           </label>
@@ -951,7 +1212,7 @@ export function PeopleModule() {
             </FormSection>
           )}
 
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
@@ -980,20 +1241,14 @@ export function PeopleModule() {
       >
         {profileEmp && (
           <div className="space-y-5">
-            <div
-              className={`flex flex-wrap items-center justify-between gap-4 p-4 rounded-[12px] border bg-gradient-to-r to-white ${
-                profileEmp.staffType === 'faculty'
-                  ? 'from-violet-50/60 border-violet-200/80'
-                  : 'from-teal-50/60 border-teal-200/80'
-              }`}
-            >
+            <div className="ec-surface-subtle flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-4">
                 <Avatar src={profileEmp.photoUrl} name={`${profileEmp.firstName} ${profileEmp.lastName}`} size="xl" />
                 <div>
-                  <div className="text-[18px] font-bold text-slate-900">
+                  <div className="text-[18px] font-bold text-[var(--ec-text-primary)]">
                     {profileEmp.firstName} {profileEmp.lastName}
                   </div>
-                  <div className="text-[14px] text-slate-600 mt-0.5">
+                  <div className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">
                     {profileEmp.designation || profileEmp.staffType} · {deptMap.get(profileEmp.departmentId || '') || profileEmp.category || 'Administration'}
                   </div>
                 </div>
@@ -1018,50 +1273,50 @@ export function PeopleModule() {
             {profileTab === 'overview' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-[14.5px]">
                 <SectionCard variant="tinted-header" title="Personal & Employment">
-                  <div className="space-y-2.5 text-slate-700">
+                  <div className="space-y-2.5 text-[var(--ec-text-secondary)]">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Employee Code</span>
-                      <span className="font-mono font-medium text-slate-900">{profileEmp.employeeCode}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Employee Code</span>
+                      <span className="font-mono font-medium text-[var(--ec-text-primary)]">{profileEmp.employeeCode}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Department / Category</span>
-                      <span className="font-medium text-slate-900">{deptMap.get(profileEmp.departmentId || '') || profileEmp.category || '—'}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Department / Category</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{deptMap.get(profileEmp.departmentId || '') || profileEmp.category || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Designation</span>
-                      <span className="font-medium text-slate-900">{profileEmp.designation || '—'}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Designation</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{profileEmp.designation || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Qualification</span>
-                      <span className="font-medium text-slate-900">{profileEmp.qualification || '—'}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Qualification</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{profileEmp.qualification || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Experience</span>
-                      <span className="font-medium text-slate-900">{profileEmp.experienceYears ?? '—'} years</span>
+                      <span className="text-[var(--ec-text-secondary)]">Experience</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{profileEmp.experienceYears ?? '—'} years</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Joining Date</span>
-                      <span className="font-medium text-slate-900">{formatDate(profileEmp.joiningDate)}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Joining Date</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{formatDate(profileEmp.joiningDate)}</span>
                     </div>
                     <div className="flex justify-between items-center gap-2 pt-1">
-                      <span className="text-slate-500">Status</span>
+                      <span className="text-[var(--ec-text-secondary)]">Status</span>
                       <StatusBadge status={profileEmp.status} />
                     </div>
                   </div>
                 </SectionCard>
                 <SectionCard variant="tinted-header" title="Contact Details">
-                  <div className="space-y-2.5 text-slate-700">
+                  <div className="space-y-2.5 text-[var(--ec-text-secondary)]">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Email</span>
-                      <span className="font-medium text-slate-900">{profileEmp.email || '—'}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Email</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{profileEmp.email || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Phone</span>
-                      <span className="font-medium text-slate-900">{profileEmp.phone || '—'}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Phone</span>
+                      <span className="font-medium text-[var(--ec-text-primary)]">{profileEmp.phone || '—'}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-500">Employment Type</span>
-                      <span className="font-medium text-slate-900 capitalize">{(profileEmp.employmentType || '').replace(/_/g, ' ')}</span>
+                      <span className="text-[var(--ec-text-secondary)]">Employment Type</span>
+                      <span className="font-medium text-[var(--ec-text-primary)] capitalize">{(profileEmp.employmentType || '').replace(/_/g, ' ')}</span>
                     </div>
                   </div>
                 </SectionCard>
@@ -1071,7 +1326,7 @@ export function PeopleModule() {
             {profileTab === 'attendance' && (
               <div>
                 {attendance.filter((a) => a.targetId === profileEmp.id).length === 0 ? (
-                  <p className="text-[14.5px] text-slate-500 py-4">No attendance records marked for this employee.</p>
+                  <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No attendance records marked for this employee.</p>
                 ) : (
                   <div className="ec-card overflow-hidden">
                     <table className="ec-table">
@@ -1089,7 +1344,7 @@ export function PeopleModule() {
                             <tr key={a.id} className="ec-tr">
                               <td className="ec-td">{formatDate(a.date)}</td>
                               <td className="ec-td"><StatusBadge status={a.status} /></td>
-                              <td className="ec-td text-slate-500">{a.remarks || '—'}</td>
+                              <td className="ec-td text-[var(--ec-text-secondary)]">{a.remarks || '—'}</td>
                             </tr>
                           ))}
                       </tbody>
@@ -1102,7 +1357,7 @@ export function PeopleModule() {
             {profileTab === 'timetable' && (
               <div>
                 {timetables.filter((t) => t.facultyId === profileEmp.id).length === 0 ? (
-                  <p className="text-[14.5px] text-slate-500 py-4">No timetable slots assigned.</p>
+                  <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No timetable slots assigned.</p>
                 ) : (
                   <div className="ec-card overflow-hidden">
                     <table className="ec-table">
@@ -1120,7 +1375,7 @@ export function PeopleModule() {
                           .filter((t) => t.facultyId === profileEmp.id)
                           .map((t) => (
                             <tr key={t.id} className="ec-tr">
-                              <td className="ec-td font-medium text-slate-900">{t.dayOfWeek}</td>
+                              <td className="ec-td font-medium text-[var(--ec-text-primary)]">{t.dayOfWeek}</td>
                               <td className="ec-td font-mono text-[13px]">{t.startTime} - {t.endTime}</td>
                               <td className="ec-td">{classMap.get(t.classId) || t.classId}</td>
                               <td className="ec-td">{t.subjectName || subjectMap.get(t.subjectId) || t.subjectId}</td>
@@ -1138,22 +1393,22 @@ export function PeopleModule() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-[14.5px]">
                 <SectionCard title="Assigned Classes">
                   {(profileEmp.assignedClassIds || []).length === 0 ? (
-                    <p className="text-slate-500">None assigned.</p>
+                    <p className="text-[var(--ec-text-secondary)]">None assigned.</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {(profileEmp.assignedClassIds || []).map((cid) => (
-                        <li key={cid} className="text-slate-800 font-medium">{classMap.get(cid) || cid}</li>
+                        <li key={cid} className="text-[var(--ec-text-primary)] font-medium">{classMap.get(cid) || cid}</li>
                       ))}
                     </ul>
                   )}
                 </SectionCard>
                 <SectionCard title="Assigned Subjects">
                   {(profileEmp.assignedSubjectIds || []).length === 0 ? (
-                    <p className="text-slate-500">None assigned.</p>
+                    <p className="text-[var(--ec-text-secondary)]">None assigned.</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {(profileEmp.assignedSubjectIds || []).map((sid) => (
-                        <li key={sid} className="text-slate-800 font-medium">{subjectMap.get(sid) || sid}</li>
+                        <li key={sid} className="text-[var(--ec-text-primary)] font-medium">{subjectMap.get(sid) || sid}</li>
                       ))}
                     </ul>
                   )}
@@ -1164,16 +1419,16 @@ export function PeopleModule() {
             {profileTab === 'leave' && (
               <div>
                 {leaveRequests.filter((l) => l.applicantId === profileEmp.id || l.applicantUid === profileEmp.userUid).length === 0 ? (
-                  <p className="text-[14.5px] text-slate-500 py-4">No leave requests found.</p>
+                  <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No leave requests found.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {leaveRequests
                       .filter((l) => l.applicantId === profileEmp.id || l.applicantUid === profileEmp.userUid)
                       .map((l) => (
-                        <div key={l.id} className="p-4 border border-slate-200 rounded-[10px] flex items-center justify-between text-[14.5px]">
+                        <div key={l.id} className="ec-surface-subtle p-4 flex items-center justify-between text-[14.5px]">
                           <div>
-                            <div className="font-semibold text-slate-900">{l.leaveType}</div>
-                            <div className="text-[13px] text-slate-500 mt-0.5">{formatDate(l.startDate)} → {formatDate(l.endDate)}</div>
+                            <div className="font-semibold text-[var(--ec-text-primary)]">{l.leaveType}</div>
+                            <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">{formatDate(l.startDate)} → {formatDate(l.endDate)}</div>
                           </div>
                           <StatusBadge status={l.status} />
                         </div>
@@ -1185,8 +1440,8 @@ export function PeopleModule() {
 
             {profileTab === 'payroll' && (
               <SectionCard title="Payroll Summary">
-                <div className="text-[13.5px] text-slate-500">Configured Monthly Compensation</div>
-                <div className="text-[28px] font-bold font-mono tabular-nums text-slate-900 mt-1.5">
+                <div className="text-[13.5px] text-[var(--ec-text-secondary)]">Configured Monthly Compensation</div>
+                <div className="text-[28px] font-bold font-mono tabular-nums text-[var(--ec-text-primary)] mt-1.5">
                   {profileEmp.salaryMonthly !== undefined
                     ? formatCurrency(profileEmp.salaryMonthly, institution?.currency)
                     : 'Not configured'}
@@ -1197,17 +1452,17 @@ export function PeopleModule() {
             {profileTab === 'documents' && (
               <div>
                 {empDocs.length === 0 ? (
-                  <p className="text-[14.5px] text-slate-500 py-4">No documents uploaded for this employee.</p>
+                  <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No documents uploaded for this employee.</p>
                 ) : (
                   <div className="space-y-2.5">
                     {empDocs.map((d) => (
-                      <div key={d.id} className="flex items-center justify-between p-4 border border-slate-200 rounded-[10px] text-[14.5px]">
+                      <div key={d.id} className="ec-surface-subtle flex items-center justify-between p-4 text-[14.5px]">
                         <div>
-                          <div className="font-semibold text-slate-900">{d.title}</div>
-                          <div className="text-[13px] text-slate-500 mt-0.5">{d.documentType} · {d.fileName}</div>
+                          <div className="font-semibold text-[var(--ec-text-primary)]">{d.title}</div>
+                          <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">{d.documentType} · {d.fileName}</div>
                         </div>
                         {d.dataUrl && (
-                          <a href={d.dataUrl} download={d.fileName} className="text-[13.5px] font-semibold text-blue-800 hover:underline">
+                          <a href={d.dataUrl} download={d.fileName} className="text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                             Download
                           </a>
                         )}

@@ -1,199 +1,462 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Neutral & Surface Tokens */
-    --ec-bg: #f4f7fb;
-    --ec-sidebar-bg: #f7f9fc;
-    --ec-surface: #ffffff;
-    --ec-surface-muted: #f8fafc;
-    --ec-surface-subtle: #f1f5fa;
-    --ec-border: #e2e8f0;
-    --ec-border-strong: #cbd5e1;
-    --ec-text-primary: #0f172a;
-    --ec-text-secondary: #334155;
-    --ec-text-muted: #64748b;
+    /* ======================================================================
+       LIGHT MODE: CRISP SKY CANVAS & LUMINOUS SURFACES
+       ====================================================================== */
+    --ec-bg: #F4F7FE;
+    --ec-sidebar-bg: #ECF1FD;
+    --ec-main-bg: #F4F7FE;
+    --ec-surface: #FFFFFF;
+    --ec-surface-elevated: #F5F7FF;
+    --ec-surface-muted: #EBF0FC;
+    --ec-surface-subtle: #E1E8FA;
+    --ec-border: #DCE3F5;
+    --ec-border-strong: #C4D0EE;
+    --ec-text-primary: #0F172A;
+    --ec-text-secondary: #475569;
+    --ec-text-muted: #64748B;
 
-    /* Primary Brand Tokens */
-    --ec-primary: #1e40af;
-    --ec-primary-hover: #1e3a8a;
-    --ec-primary-soft: #eff6ff;
-    --ec-primary-border: #bfdbfe;
-    --ec-primary-text: #1e3a8a;
+    /* Brand & Vibrant SaaS Palette */
+    --ec-primary: #3867F4;
+    --ec-primary-hover: #2954D9;
+    --ec-primary-indigo: #6554E8;
+    --ec-primary-soft: rgba(56, 103, 244, 0.1);
+    --ec-primary-border: rgba(56, 103, 244, 0.25);
+    --ec-primary-text: #2954D9;
+    --ec-secondary-accent: #06B6D4;
+
+    /* Palette Anchors */
+    --ec-royal-blue: #3867F4;
+    --ec-indigo: #6554E8;
+    --ec-violet: #8B5CF6;
+    --ec-cyan: #06B6D4;
+    --ec-teal: #0D9488;
+    --ec-emerald: #10B981;
+    --ec-orange: #F59E0B;
+    --ec-coral: #F97370;
+    --ec-rose: #EC4899;
+    --ec-sky: #38BDF8;
 
     /* Secondary Structural Tokens */
-    --ec-secondary: #334155;
-    --ec-secondary-hover: #1e293b;
-    --ec-secondary-soft: #f1f5f9;
-    --ec-secondary-border: #cbd5e1;
-    --ec-secondary-text: #334155;
+    --ec-secondary: #1E293B;
+    --ec-secondary-hover: #E6ECFB;
+    --ec-secondary-soft: #EBF0FC;
+    --ec-secondary-border: #C4D0EE;
+    --ec-secondary-text: #1E293B;
 
     /* Semantic Status Tokens */
-    --ec-success: #047857;
-    --ec-success-soft: #ecfdf5;
-    --ec-success-border: #a7f3d0;
-    --ec-success-text: #065f46;
+    --ec-success: #10B981;
+    --ec-success-soft: rgba(16, 185, 129, 0.11);
+    --ec-success-border: rgba(16, 185, 129, 0.3);
+    --ec-success-text: #047857;
 
-    --ec-warning: #b45309;
-    --ec-warning-soft: #fffbeb;
-    --ec-warning-border: #fde68a;
-    --ec-warning-text: #92400e;
+    --ec-warning: #F59E0B;
+    --ec-warning-soft: rgba(245, 158, 11, 0.12);
+    --ec-warning-border: rgba(245, 158, 11, 0.32);
+    --ec-warning-text: #B45309;
 
-    --ec-danger: #b91c1c;
-    --ec-danger-soft: #fef2f2;
-    --ec-danger-border: #fecaca;
-    --ec-danger-text: #991b1b;
+    --ec-danger: #F97370;
+    --ec-danger-soft: rgba(249, 115, 112, 0.12);
+    --ec-danger-border: rgba(249, 115, 112, 0.34);
+    --ec-danger-text: #C81E3B;
 
-    --ec-info: #1d4ed8;
-    --ec-info-soft: #eff6ff;
-    --ec-info-border: #bfdbfe;
-    --ec-info-text: #1e40af;
+    --ec-info: #06B6D4;
+    --ec-info-soft: rgba(6, 182, 212, 0.1);
+    --ec-info-border: rgba(6, 182, 212, 0.28);
+    --ec-info-text: #0E7490;
 
-    --ec-neutral: #475569;
-    --ec-neutral-soft: #f1f5f9;
-    --ec-neutral-border: #cbd5e1;
-    --ec-neutral-text: #334155;
+    --ec-skeleton-base: #E2E8F8;
+    --ec-skeleton-shine: #F1F5FE;
+    --ec-row-hover: rgba(56, 103, 244, 0.05);
+    --ec-row-stripe: rgba(235, 240, 252, 0.42);
+    --ec-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.045), 0 4px 12px -4px rgba(56, 103, 244, 0.06);
+    --ec-shadow-hover: 0 14px 28px -12px rgba(56, 103, 244, 0.2), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
 
-    /* Module-Specific Accent Tokens (Restrained, Non-Rainbow Enterprise Palette) */
-    --acc-dashboard: #1e40af;
-    --acc-dashboard-soft: #eff6ff;
-    --acc-dashboard-border: #bfdbfe;
-    --acc-dashboard-text: #1e3a8a;
+    /* Module-Specific Vibrant Accent Tokens (Light) */
+    --acc-dashboard: #6554E8;
+    --acc-dashboard-end: #3867F4;
+    --acc-dashboard-soft: rgba(101, 84, 232, 0.1);
+    --acc-dashboard-border: rgba(101, 84, 232, 0.26);
+    --acc-dashboard-text: #4F3FE0;
 
-    --acc-setup-wizard: #1e40af;
-    --acc-setup-wizard-soft: #eff6ff;
-    --acc-setup-wizard-border: #bfdbfe;
-    --acc-setup-wizard-text: #1e3a8a;
+    --acc-setup-wizard: #3867F4;
+    --acc-setup-wizard-end: #06B6D4;
+    --acc-setup-wizard-soft: rgba(56, 103, 244, 0.1);
+    --acc-setup-wizard-border: rgba(56, 103, 244, 0.26);
+    --acc-setup-wizard-text: #2954D9;
 
-    --acc-admissions: #0e7490;
-    --acc-admissions-soft: #ecfeff;
-    --acc-admissions-border: #a5f3fc;
-    --acc-admissions-text: #155e75;
+    --acc-admissions: #8B5CF6;
+    --acc-admissions-end: #6554E8;
+    --acc-admissions-soft: rgba(139, 92, 246, 0.1);
+    --acc-admissions-border: rgba(139, 92, 246, 0.26);
+    --acc-admissions-text: #6D28D9;
 
-    --acc-students: #1d4ed8;
-    --acc-students-soft: #eff6ff;
-    --acc-students-border: #bfdbfe;
-    --acc-students-text: #1e3a8a;
+    --acc-students: #3867F4;
+    --acc-students-end: #38BDF8;
+    --acc-students-soft: rgba(56, 103, 244, 0.1);
+    --acc-students-border: rgba(56, 103, 244, 0.26);
+    --acc-students-text: #2954D9;
 
-    --acc-faculty: #4338ca;
-    --acc-faculty-soft: #eef2ff;
-    --acc-faculty-border: #c7d2fe;
-    --acc-faculty-text: #312e81;
+    --acc-faculty: #8B5CF6;
+    --acc-faculty-end: #EC4899;
+    --acc-faculty-soft: rgba(139, 92, 246, 0.1);
+    --acc-faculty-border: rgba(139, 92, 246, 0.26);
+    --acc-faculty-text: #6D28D9;
 
-    --acc-staff: #0f766e;
-    --acc-staff-soft: #f0fdfa;
-    --acc-staff-border: #99f6e4;
-    --acc-staff-text: #115e59;
+    --acc-staff: #0D9488;
+    --acc-staff-end: #06B6D4;
+    --acc-staff-soft: rgba(13, 148, 136, 0.1);
+    --acc-staff-border: rgba(13, 148, 136, 0.26);
+    --acc-staff-text: #0F766E;
 
-    --acc-leave: #be123c;
-    --acc-leave-soft: #fff1f2;
-    --acc-leave-border: #fecdd3;
-    --acc-leave-text: #881337;
+    --acc-leave: #F97370;
+    --acc-leave-end: #EC4899;
+    --acc-leave-soft: rgba(249, 115, 112, 0.11);
+    --acc-leave-border: rgba(249, 115, 112, 0.28);
+    --acc-leave-text: #C81E3B;
 
-    --acc-academics: #3730a3;
-    --acc-academics-soft: #eef2ff;
-    --acc-academics-border: #c7d2fe;
-    --acc-academics-text: #312e81;
+    --acc-academics: #06B6D4;
+    --acc-academics-end: #6554E8;
+    --acc-academics-soft: rgba(6, 182, 212, 0.1);
+    --acc-academics-border: rgba(6, 182, 212, 0.26);
+    --acc-academics-text: #0E7490;
 
-    --acc-attendance: #047857;
-    --acc-attendance-soft: #ecfdf5;
-    --acc-attendance-border: #a7f3d0;
-    --acc-attendance-text: #065f46;
+    --acc-attendance: #10B981;
+    --acc-attendance-end: #0D9488;
+    --acc-attendance-soft: rgba(16, 185, 129, 0.1);
+    --acc-attendance-border: rgba(16, 185, 129, 0.26);
+    --acc-attendance-text: #047857;
 
-    --acc-timetable: #0f766e;
-    --acc-timetable-soft: #f0fdfa;
-    --acc-timetable-border: #99f6e4;
-    --acc-timetable-text: #115e59;
+    --acc-timetable: #0EA5E9;
+    --acc-timetable-end: #3867F4;
+    --acc-timetable-soft: rgba(56, 189, 248, 0.12);
+    --acc-timetable-border: rgba(56, 189, 248, 0.3);
+    --acc-timetable-text: #0369A1;
 
-    --acc-examinations: #6d28d9;
-    --acc-examinations-soft: #f5f3ff;
-    --acc-examinations-border: #ddd6fe;
-    --acc-examinations-text: #4c1d95;
+    --acc-examinations: #EC4899;
+    --acc-examinations-end: #8B5CF6;
+    --acc-examinations-soft: rgba(236, 72, 153, 0.1);
+    --acc-examinations-border: rgba(236, 72, 153, 0.26);
+    --acc-examinations-text: #BE185D;
 
-    --acc-results: #4338ca;
-    --acc-results-soft: #eef2ff;
-    --acc-results-border: #c7d2fe;
-    --acc-results-text: #312e81;
+    --acc-results: #6554E8;
+    --acc-results-end: #8B5CF6;
+    --acc-results-soft: rgba(101, 84, 232, 0.1);
+    --acc-results-border: rgba(101, 84, 232, 0.26);
+    --acc-results-text: #4F3FE0;
 
-    --acc-assignments: #3730a3;
-    --acc-assignments-soft: #eef2ff;
-    --acc-assignments-border: #c7d2fe;
-    --acc-assignments-text: #312e81;
+    --acc-assignments: #8B5CF6;
+    --acc-assignments-end: #3867F4;
+    --acc-assignments-soft: rgba(139, 92, 246, 0.1);
+    --acc-assignments-border: rgba(139, 92, 246, 0.26);
+    --acc-assignments-text: #6D28D9;
 
-    --acc-fees: #b45309;
-    --acc-fees-soft: #fffbeb;
-    --acc-fees-border: #fde68a;
-    --acc-fees-text: #92400e;
+    --acc-fees: #F59E0B;
+    --acc-fees-end: #F97370;
+    --acc-fees-soft: rgba(245, 158, 11, 0.11);
+    --acc-fees-border: rgba(245, 158, 11, 0.28);
+    --acc-fees-text: #B45309;
 
-    --acc-accounting: #047857;
-    --acc-accounting-soft: #ecfdf5;
-    --acc-accounting-border: #a7f3d0;
-    --acc-accounting-text: #065f46;
+    --acc-accounting: #10B981;
+    --acc-accounting-end: #06B6D4;
+    --acc-accounting-soft: rgba(16, 185, 129, 0.1);
+    --acc-accounting-border: rgba(16, 185, 129, 0.26);
+    --acc-accounting-text: #047857;
 
-    --acc-library: #0f766e;
-    --acc-library-soft: #f0fdfa;
-    --acc-library-border: #99f6e4;
-    --acc-library-text: #115e59;
+    --acc-library: #0D9488;
+    --acc-library-end: #10B981;
+    --acc-library-soft: rgba(13, 148, 136, 0.1);
+    --acc-library-border: rgba(13, 148, 136, 0.26);
+    --acc-library-text: #0F766E;
 
-    --acc-transport: #c2410c;
-    --acc-transport-soft: #fff7ed;
-    --acc-transport-border: #fed7aa;
-    --acc-transport-text: #9a3412;
+    --acc-transport: #F59E0B;
+    --acc-transport-end: #EA580C;
+    --acc-transport-soft: rgba(245, 158, 11, 0.11);
+    --acc-transport-border: rgba(245, 158, 11, 0.28);
+    --acc-transport-text: #C2410C;
 
-    --acc-hostel: #6d28d9;
-    --acc-hostel-soft: #f5f3ff;
-    --acc-hostel-border: #ddd6fe;
-    --acc-hostel-text: #4c1d95;
+    --acc-hostel: #8B5CF6;
+    --acc-hostel-end: #6554E8;
+    --acc-hostel-soft: rgba(139, 92, 246, 0.1);
+    --acc-hostel-border: rgba(139, 92, 246, 0.26);
+    --acc-hostel-text: #6D28D9;
 
-    --acc-communication: #1d4ed8;
-    --acc-communication-soft: #eff6ff;
-    --acc-communication-border: #bfdbfe;
-    --acc-communication-text: #1e3a8a;
+    --acc-communication: #0284C7;
+    --acc-communication-end: #3867F4;
+    --acc-communication-soft: rgba(56, 189, 248, 0.12);
+    --acc-communication-border: rgba(56, 189, 248, 0.3);
+    --acc-communication-text: #0369A1;
 
-    --acc-notices: #1e40af;
-    --acc-notices-soft: #eff6ff;
-    --acc-notices-border: #bfdbfe;
-    --acc-notices-text: #1e3a8a;
+    --acc-notices: #F97370;
+    --acc-notices-end: #F59E0B;
+    --acc-notices-soft: rgba(249, 115, 112, 0.11);
+    --acc-notices-border: rgba(249, 115, 112, 0.28);
+    --acc-notices-text: #C81E3B;
 
-    --acc-calendar: #4f46e5;
-    --acc-calendar-soft: #eef2ff;
-    --acc-calendar-border: #c7d2fe;
-    --acc-calendar-text: #3730a3;
+    --acc-calendar: #EC4899;
+    --acc-calendar-end: #8B5CF6;
+    --acc-calendar-soft: rgba(236, 72, 153, 0.1);
+    --acc-calendar-border: rgba(236, 72, 153, 0.26);
+    --acc-calendar-text: #BE185D;
 
-    --acc-reports: #3730a3;
-    --acc-reports-soft: #eef2ff;
-    --acc-reports-border: #c7d2fe;
-    --acc-reports-text: #312e81;
+    --acc-reports: #6554E8;
+    --acc-reports-end: #06B6D4;
+    --acc-reports-soft: rgba(101, 84, 232, 0.1);
+    --acc-reports-border: rgba(101, 84, 232, 0.26);
+    --acc-reports-text: #4F3FE0;
 
-    --acc-documents: #475569;
-    --acc-documents-soft: #f8fafc;
-    --acc-documents-border: #cbd5e1;
-    --acc-documents-text: #334155;
+    --acc-documents: #06B6D4;
+    --acc-documents-end: #3867F4;
+    --acc-documents-soft: rgba(6, 182, 212, 0.1);
+    --acc-documents-border: rgba(6, 182, 212, 0.26);
+    --acc-documents-text: #0E7490;
 
-    --acc-users-roles: #334155;
-    --acc-users-roles-soft: #f1f5f9;
-    --acc-users-roles-border: #cbd5e1;
-    --acc-users-roles-text: #1e293b;
+    --acc-users-roles: #3867F4;
+    --acc-users-roles-end: #6554E8;
+    --acc-users-roles-soft: rgba(56, 103, 244, 0.1);
+    --acc-users-roles-border: rgba(56, 103, 244, 0.26);
+    --acc-users-roles-text: #2954D9;
 
-    --acc-audit-logs: #475569;
-    --acc-audit-logs-soft: #f8fafc;
-    --acc-audit-logs-border: #cbd5e1;
-    --acc-audit-logs-text: #334155;
+    --acc-audit-logs: #F97370;
+    --acc-audit-logs-end: #EC4899;
+    --acc-audit-logs-soft: rgba(249, 115, 112, 0.11);
+    --acc-audit-logs-border: rgba(249, 115, 112, 0.28);
+    --acc-audit-logs-text: #C81E3B;
 
-    --acc-settings: #334155;
-    --acc-settings-soft: #f1f5f9;
-    --acc-settings-border: #cbd5e1;
-    --acc-settings-text: #1e293b;
+    --acc-settings: #6554E8;
+    --acc-settings-end: #3867F4;
+    --acc-settings-soft: rgba(101, 84, 232, 0.1);
+    --acc-settings-border: rgba(101, 84, 232, 0.26);
+    --acc-settings-text: #4F3FE0;
 
-    /* Active PageHeader Context Defaults */
     --page-accent: var(--ec-primary);
+    --page-accent-end: var(--ec-primary-indigo);
     --page-accent-soft: var(--ec-primary-soft);
     --page-accent-border: var(--ec-primary-border);
     --page-accent-text: var(--ec-primary-text);
+  }
+
+  /* ========================================================================
+     DARK MODE: DEEP MIDNIGHT NAVY & VIBRANT COLORFUL ACCENTS
+     ======================================================================== */
+  .dark {
+    --ec-bg: #080D1B;
+    --ec-sidebar-bg: #0B1224;
+    --ec-main-bg: #080D1B;
+    --ec-surface: #111A30;
+    --ec-surface-elevated: #172340;
+    --ec-surface-muted: #0E1629;
+    --ec-surface-subtle: #1D2B4C;
+    --ec-border: #1F2E50;
+    --ec-border-strong: #2E416E;
+    --ec-text-primary: #F1F5F9;
+    --ec-text-secondary: #94A3B8;
+    --ec-text-muted: #64748B;
+
+    --ec-primary: #4F78FF;
+    --ec-primary-hover: #3867F4;
+    --ec-primary-indigo: #7C6DF2;
+    --ec-primary-soft: rgba(79, 120, 255, 0.16);
+    --ec-primary-border: rgba(79, 120, 255, 0.36);
+    --ec-primary-text: #93B4FF;
+    --ec-secondary-accent: #06B6D4;
+
+    --ec-secondary: #172340;
+    --ec-secondary-hover: #213054;
+    --ec-secondary-soft: rgba(148, 163, 184, 0.12);
+    --ec-secondary-border: #2E416E;
+    --ec-secondary-text: #E2E8F0;
+
+    --ec-success: #10B981;
+    --ec-success-soft: rgba(16, 185, 129, 0.16);
+    --ec-success-border: rgba(16, 185, 129, 0.36);
+    --ec-success-text: #6EE7B7;
+
+    --ec-warning: #F59E0B;
+    --ec-warning-soft: rgba(245, 158, 11, 0.16);
+    --ec-warning-border: rgba(245, 158, 11, 0.36);
+    --ec-warning-text: #FCD34D;
+
+    --ec-danger: #F97370;
+    --ec-danger-soft: rgba(249, 115, 112, 0.16);
+    --ec-danger-border: rgba(249, 115, 112, 0.36);
+    --ec-danger-text: #FCA5A5;
+
+    --ec-info: #38BDF8;
+    --ec-info-soft: rgba(56, 189, 248, 0.16);
+    --ec-info-border: rgba(56, 189, 248, 0.36);
+    --ec-info-text: #7DD3FC;
+
+    --ec-skeleton-base: #172340;
+    --ec-skeleton-shine: #223258;
+    --ec-row-hover: rgba(56, 103, 244, 0.11);
+    --ec-row-stripe: rgba(14, 22, 41, 0.55);
+    --ec-shadow-card: 0 2px 6px rgba(3, 6, 16, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --ec-shadow-hover: 0 16px 32px -12px rgba(3, 6, 16, 0.82), 0 0 0 1px rgba(79, 120, 255, 0.28);
+
+    /* Module-Specific Accent Tokens (Dark) */
+    --acc-dashboard: #6554E8;
+    --acc-dashboard-end: #3867F4;
+    --acc-dashboard-soft: rgba(101, 84, 232, 0.17);
+    --acc-dashboard-border: rgba(124, 109, 242, 0.36);
+    --acc-dashboard-text: #B8B2FF;
+
+    --acc-setup-wizard: #3867F4;
+    --acc-setup-wizard-end: #06B6D4;
+    --acc-setup-wizard-soft: rgba(56, 103, 244, 0.17);
+    --acc-setup-wizard-border: rgba(56, 103, 244, 0.36);
+    --acc-setup-wizard-text: #93B4FF;
+
+    --acc-admissions: #8B5CF6;
+    --acc-admissions-end: #6554E8;
+    --acc-admissions-soft: rgba(139, 92, 246, 0.17);
+    --acc-admissions-border: rgba(139, 92, 246, 0.36);
+    --acc-admissions-text: #C4B5FD;
+
+    --acc-students: #3867F4;
+    --acc-students-end: #38BDF8;
+    --acc-students-soft: rgba(56, 103, 244, 0.17);
+    --acc-students-border: rgba(56, 103, 244, 0.36);
+    --acc-students-text: #93B4FF;
+
+    --acc-faculty: #8B5CF6;
+    --acc-faculty-end: #EC4899;
+    --acc-faculty-soft: rgba(139, 92, 246, 0.17);
+    --acc-faculty-border: rgba(139, 92, 246, 0.36);
+    --acc-faculty-text: #C4B5FD;
+
+    --acc-staff: #0D9488;
+    --acc-staff-end: #06B6D4;
+    --acc-staff-soft: rgba(13, 148, 136, 0.17);
+    --acc-staff-border: rgba(20, 184, 166, 0.36);
+    --acc-staff-text: #5EEAD4;
+
+    --acc-leave: #F97370;
+    --acc-leave-end: #EC4899;
+    --acc-leave-soft: rgba(249, 115, 112, 0.16);
+    --acc-leave-border: rgba(249, 115, 112, 0.36);
+    --acc-leave-text: #FCA5A5;
+
+    --acc-academics: #06B6D4;
+    --acc-academics-end: #6554E8;
+    --acc-academics-soft: rgba(6, 182, 212, 0.16);
+    --acc-academics-border: rgba(6, 182, 212, 0.36);
+    --acc-academics-text: #67E8F9;
+
+    --acc-attendance: #10B981;
+    --acc-attendance-end: #0D9488;
+    --acc-attendance-soft: rgba(16, 185, 129, 0.16);
+    --acc-attendance-border: rgba(16, 185, 129, 0.36);
+    --acc-attendance-text: #6EE7B7;
+
+    --acc-timetable: #38BDF8;
+    --acc-timetable-end: #3867F4;
+    --acc-timetable-soft: rgba(56, 189, 248, 0.16);
+    --acc-timetable-border: rgba(56, 189, 248, 0.36);
+    --acc-timetable-text: #7DD3FC;
+
+    --acc-examinations: #EC4899;
+    --acc-examinations-end: #8B5CF6;
+    --acc-examinations-soft: rgba(236, 72, 153, 0.16);
+    --acc-examinations-border: rgba(236, 72, 153, 0.36);
+    --acc-examinations-text: #F9A8D4;
+
+    --acc-results: #6554E8;
+    --acc-results-end: #8B5CF6;
+    --acc-results-soft: rgba(101, 84, 232, 0.17);
+    --acc-results-border: rgba(124, 109, 242, 0.36);
+    --acc-results-text: #B8B2FF;
+
+    --acc-assignments: #8B5CF6;
+    --acc-assignments-end: #3867F4;
+    --acc-assignments-soft: rgba(139, 92, 246, 0.17);
+    --acc-assignments-border: rgba(139, 92, 246, 0.36);
+    --acc-assignments-text: #C4B5FD;
+
+    --acc-fees: #F59E0B;
+    --acc-fees-end: #F97370;
+    --acc-fees-soft: rgba(245, 158, 11, 0.16);
+    --acc-fees-border: rgba(245, 158, 11, 0.36);
+    --acc-fees-text: #FCD34D;
+
+    --acc-accounting: #10B981;
+    --acc-accounting-end: #06B6D4;
+    --acc-accounting-soft: rgba(16, 185, 129, 0.16);
+    --acc-accounting-border: rgba(16, 185, 129, 0.36);
+    --acc-accounting-text: #6EE7B7;
+
+    --acc-library: #0D9488;
+    --acc-library-end: #10B981;
+    --acc-library-soft: rgba(13, 148, 136, 0.17);
+    --acc-library-border: rgba(20, 184, 166, 0.36);
+    --acc-library-text: #5EEAD4;
+
+    --acc-transport: #F59E0B;
+    --acc-transport-end: #EA580C;
+    --acc-transport-soft: rgba(245, 158, 11, 0.16);
+    --acc-transport-border: rgba(245, 158, 11, 0.36);
+    --acc-transport-text: #FCD34D;
+
+    --acc-hostel: #8B5CF6;
+    --acc-hostel-end: #6554E8;
+    --acc-hostel-soft: rgba(139, 92, 246, 0.17);
+    --acc-hostel-border: rgba(139, 92, 246, 0.36);
+    --acc-hostel-text: #C4B5FD;
+
+    --acc-communication: #38BDF8;
+    --acc-communication-end: #3867F4;
+    --acc-communication-soft: rgba(56, 189, 248, 0.16);
+    --acc-communication-border: rgba(56, 189, 248, 0.36);
+    --acc-communication-text: #7DD3FC;
+
+    --acc-notices: #F97370;
+    --acc-notices-end: #F59E0B;
+    --acc-notices-soft: rgba(249, 115, 112, 0.16);
+    --acc-notices-border: rgba(249, 115, 112, 0.36);
+    --acc-notices-text: #FCA5A5;
+
+    --acc-calendar: #EC4899;
+    --acc-calendar-end: #8B5CF6;
+    --acc-calendar-soft: rgba(236, 72, 153, 0.16);
+    --acc-calendar-border: rgba(236, 72, 153, 0.36);
+    --acc-calendar-text: #F9A8D4;
+
+    --acc-reports: #6554E8;
+    --acc-reports-end: #06B6D4;
+    --acc-reports-soft: rgba(101, 84, 232, 0.17);
+    --acc-reports-border: rgba(124, 109, 242, 0.36);
+    --acc-reports-text: #B8B2FF;
+
+    --acc-documents: #06B6D4;
+    --acc-documents-end: #3867F4;
+    --acc-documents-soft: rgba(6, 182, 212, 0.16);
+    --acc-documents-border: rgba(6, 182, 212, 0.36);
+    --acc-documents-text: #67E8F9;
+
+    --acc-users-roles: #3867F4;
+    --acc-users-roles-end: #6554E8;
+    --acc-users-roles-soft: rgba(56, 103, 244, 0.17);
+    --acc-users-roles-border: rgba(56, 103, 244, 0.36);
+    --acc-users-roles-text: #93B4FF;
+
+    --acc-audit-logs: #F97370;
+    --acc-audit-logs-end: #EC4899;
+    --acc-audit-logs-soft: rgba(249, 115, 112, 0.16);
+    --acc-audit-logs-border: rgba(249, 115, 112, 0.36);
+    --acc-audit-logs-text: #FCA5A5;
+
+    --acc-settings: #6554E8;
+    --acc-settings-end: #3867F4;
+    --acc-settings-soft: rgba(101, 84, 232, 0.17);
+    --acc-settings-border: rgba(124, 109, 242, 0.36);
+    --acc-settings-text: #B8B2FF;
   }
 
   html {
@@ -203,10 +466,11 @@
   html,
   body {
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 14.5px;
+    line-height: 1.5;
     background-color: var(--ec-bg);
     color: var(--ec-text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -228,80 +492,124 @@
   textarea {
     transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
+
+  select option {
+    background-color: var(--ec-surface);
+    color: var(--ec-text-primary);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ec-border-strong);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--ec-text-muted);
+  }
 }
 
 @layer components {
+  /* Colorful Enterprise Workspace Page Header */
   .ec-page-header {
-    background: linear-gradient(115deg, var(--page-accent-soft) 0%, var(--ec-surface) 76%);
-    border-color: var(--page-accent-border);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    background: linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(255, 255, 255, 0.85) 62%, var(--ec-surface) 100%);
+    border: 1px solid var(--page-accent-border);
+    border-radius: 14px;
+    box-shadow: var(--ec-shadow-card);
+  }
+  .dark .ec-page-header {
+    background: linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(17, 26, 48, 0.94) 65%, var(--ec-surface) 100%);
   }
 
   .ec-page-header-icon {
-    background-color: var(--ec-surface);
-    border-color: var(--page-accent-border);
-    color: var(--page-accent-text);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    background: linear-gradient(135deg, var(--page-accent) 0%, var(--page-accent-end, var(--page-accent)) 100%);
+    border-color: transparent;
+    color: #FFFFFF;
+    box-shadow: 0 6px 14px -4px var(--page-accent-border);
   }
 
   /* Tone Fallbacks for explicit PageHeader accent overrides */
   .ec-page-header[data-accent="blue"] {
     --page-accent: var(--acc-students);
+    --page-accent-end: var(--acc-students-end);
     --page-accent-soft: var(--acc-students-soft);
     --page-accent-border: var(--acc-students-border);
     --page-accent-text: var(--acc-students-text);
   }
   .ec-page-header[data-accent="indigo"] {
-    --page-accent: var(--acc-academics);
-    --page-accent-soft: var(--acc-academics-soft);
-    --page-accent-border: var(--acc-academics-border);
-    --page-accent-text: var(--acc-academics-text);
+    --page-accent: var(--acc-dashboard);
+    --page-accent-end: var(--acc-dashboard-end);
+    --page-accent-soft: var(--acc-dashboard-soft);
+    --page-accent-border: var(--acc-dashboard-border);
+    --page-accent-text: var(--acc-dashboard-text);
   }
   .ec-page-header[data-accent="violet"],
   .ec-page-header[data-accent="purple"] {
-    --page-accent: var(--acc-examinations);
-    --page-accent-soft: var(--acc-examinations-soft);
-    --page-accent-border: var(--acc-examinations-border);
-    --page-accent-text: var(--acc-examinations-text);
+    --page-accent: var(--acc-admissions);
+    --page-accent-end: var(--acc-admissions-end);
+    --page-accent-soft: var(--acc-admissions-soft);
+    --page-accent-border: var(--acc-admissions-border);
+    --page-accent-text: var(--acc-admissions-text);
   }
   .ec-page-header[data-accent="teal"] {
-    --page-accent: var(--acc-library);
-    --page-accent-soft: var(--acc-library-soft);
-    --page-accent-border: var(--acc-library-border);
-    --page-accent-text: var(--acc-library-text);
+    --page-accent: var(--acc-staff);
+    --page-accent-end: var(--acc-staff-end);
+    --page-accent-soft: var(--acc-staff-soft);
+    --page-accent-border: var(--acc-staff-border);
+    --page-accent-text: var(--acc-staff-text);
   }
   .ec-page-header[data-accent="emerald"] {
     --page-accent: var(--acc-attendance);
+    --page-accent-end: var(--acc-attendance-end);
     --page-accent-soft: var(--acc-attendance-soft);
     --page-accent-border: var(--acc-attendance-border);
     --page-accent-text: var(--acc-attendance-text);
   }
-  .ec-page-header[data-accent="amber"] {
+  .ec-page-header[data-accent="amber"],
+  .ec-page-header[data-accent="orange"] {
     --page-accent: var(--acc-fees);
+    --page-accent-end: var(--acc-fees-end);
     --page-accent-soft: var(--acc-fees-soft);
     --page-accent-border: var(--acc-fees-border);
     --page-accent-text: var(--acc-fees-text);
   }
   .ec-page-header[data-accent="cyan"] {
-    --page-accent: var(--acc-admissions);
-    --page-accent-soft: var(--acc-admissions-soft);
-    --page-accent-border: var(--acc-admissions-border);
-    --page-accent-text: var(--acc-admissions-text);
+    --page-accent: var(--acc-academics);
+    --page-accent-end: var(--acc-academics-end);
+    --page-accent-soft: var(--acc-academics-soft);
+    --page-accent-border: var(--acc-academics-border);
+    --page-accent-text: var(--acc-academics-text);
   }
-  .ec-page-header[data-accent="rose"] {
+  .ec-page-header[data-accent="sky"] {
+    --page-accent: var(--acc-timetable);
+    --page-accent-end: var(--acc-timetable-end);
+    --page-accent-soft: var(--acc-timetable-soft);
+    --page-accent-border: var(--acc-timetable-border);
+    --page-accent-text: var(--acc-timetable-text);
+  }
+  .ec-page-header[data-accent="rose"],
+  .ec-page-header[data-accent="pink"] {
+    --page-accent: var(--acc-examinations);
+    --page-accent-end: var(--acc-examinations-end);
+    --page-accent-soft: var(--acc-examinations-soft);
+    --page-accent-border: var(--acc-examinations-border);
+    --page-accent-text: var(--acc-examinations-text);
+  }
+  .ec-page-header[data-accent="coral"] {
     --page-accent: var(--acc-leave);
+    --page-accent-end: var(--acc-leave-end);
     --page-accent-soft: var(--acc-leave-soft);
     --page-accent-border: var(--acc-leave-border);
     --page-accent-text: var(--acc-leave-text);
   }
-  .ec-page-header[data-accent="orange"] {
-    --page-accent: var(--acc-transport);
-    --page-accent-soft: var(--acc-transport-soft);
-    --page-accent-border: var(--acc-transport-border);
-    --page-accent-text: var(--acc-transport-text);
-  }
   .ec-page-header[data-accent="slate"] {
     --page-accent: var(--acc-settings);
+    --page-accent-end: var(--acc-settings-end);
     --page-accent-soft: var(--acc-settings-soft);
     --page-accent-border: var(--acc-settings-border);
     --page-accent-text: var(--acc-settings-text);
@@ -310,42 +618,49 @@
   /* Module-Specific PageHeader Bindings */
   .ec-page-header[data-module="dashboard"] {
     --page-accent: var(--acc-dashboard);
+    --page-accent-end: var(--acc-dashboard-end);
     --page-accent-soft: var(--acc-dashboard-soft);
     --page-accent-border: var(--acc-dashboard-border);
     --page-accent-text: var(--acc-dashboard-text);
   }
   .ec-page-header[data-module="setup_wizard"] {
     --page-accent: var(--acc-setup-wizard);
+    --page-accent-end: var(--acc-setup-wizard-end);
     --page-accent-soft: var(--acc-setup-wizard-soft);
     --page-accent-border: var(--acc-setup-wizard-border);
     --page-accent-text: var(--acc-setup-wizard-text);
   }
   .ec-page-header[data-module="admissions"] {
     --page-accent: var(--acc-admissions);
+    --page-accent-end: var(--acc-admissions-end);
     --page-accent-soft: var(--acc-admissions-soft);
     --page-accent-border: var(--acc-admissions-border);
     --page-accent-text: var(--acc-admissions-text);
   }
   .ec-page-header[data-module="students"] {
     --page-accent: var(--acc-students);
+    --page-accent-end: var(--acc-students-end);
     --page-accent-soft: var(--acc-students-soft);
     --page-accent-border: var(--acc-students-border);
     --page-accent-text: var(--acc-students-text);
   }
   .ec-page-header[data-module="faculty"] {
     --page-accent: var(--acc-faculty);
+    --page-accent-end: var(--acc-faculty-end);
     --page-accent-soft: var(--acc-faculty-soft);
     --page-accent-border: var(--acc-faculty-border);
     --page-accent-text: var(--acc-faculty-text);
   }
   .ec-page-header[data-module="staff"] {
     --page-accent: var(--acc-staff);
+    --page-accent-end: var(--acc-staff-end);
     --page-accent-soft: var(--acc-staff-soft);
     --page-accent-border: var(--acc-staff-border);
     --page-accent-text: var(--acc-staff-text);
   }
   .ec-page-header[data-module="leave"] {
     --page-accent: var(--acc-leave);
+    --page-accent-end: var(--acc-leave-end);
     --page-accent-soft: var(--acc-leave-soft);
     --page-accent-border: var(--acc-leave-border);
     --page-accent-text: var(--acc-leave-text);
@@ -356,173 +671,377 @@
   .ec-page-header[data-module="classes"],
   .ec-page-header[data-module="subjects"] {
     --page-accent: var(--acc-academics);
+    --page-accent-end: var(--acc-academics-end);
     --page-accent-soft: var(--acc-academics-soft);
     --page-accent-border: var(--acc-academics-border);
     --page-accent-text: var(--acc-academics-text);
   }
   .ec-page-header[data-module="attendance"] {
     --page-accent: var(--acc-attendance);
+    --page-accent-end: var(--acc-attendance-end);
     --page-accent-soft: var(--acc-attendance-soft);
     --page-accent-border: var(--acc-attendance-border);
     --page-accent-text: var(--acc-attendance-text);
   }
   .ec-page-header[data-module="timetable"] {
     --page-accent: var(--acc-timetable);
+    --page-accent-end: var(--acc-timetable-end);
     --page-accent-soft: var(--acc-timetable-soft);
     --page-accent-border: var(--acc-timetable-border);
     --page-accent-text: var(--acc-timetable-text);
   }
   .ec-page-header[data-module="examinations"] {
     --page-accent: var(--acc-examinations);
+    --page-accent-end: var(--acc-examinations-end);
     --page-accent-soft: var(--acc-examinations-soft);
     --page-accent-border: var(--acc-examinations-border);
     --page-accent-text: var(--acc-examinations-text);
   }
   .ec-page-header[data-module="results"] {
     --page-accent: var(--acc-results);
+    --page-accent-end: var(--acc-results-end);
     --page-accent-soft: var(--acc-results-soft);
     --page-accent-border: var(--acc-results-border);
     --page-accent-text: var(--acc-results-text);
   }
   .ec-page-header[data-module="assignments"] {
     --page-accent: var(--acc-assignments);
+    --page-accent-end: var(--acc-assignments-end);
     --page-accent-soft: var(--acc-assignments-soft);
     --page-accent-border: var(--acc-assignments-border);
     --page-accent-text: var(--acc-assignments-text);
   }
   .ec-page-header[data-module="fees"] {
     --page-accent: var(--acc-fees);
+    --page-accent-end: var(--acc-fees-end);
     --page-accent-soft: var(--acc-fees-soft);
     --page-accent-border: var(--acc-fees-border);
     --page-accent-text: var(--acc-fees-text);
   }
   .ec-page-header[data-module="accounting"] {
     --page-accent: var(--acc-accounting);
+    --page-accent-end: var(--acc-accounting-end);
     --page-accent-soft: var(--acc-accounting-soft);
     --page-accent-border: var(--acc-accounting-border);
     --page-accent-text: var(--acc-accounting-text);
   }
   .ec-page-header[data-module="library"] {
     --page-accent: var(--acc-library);
+    --page-accent-end: var(--acc-library-end);
     --page-accent-soft: var(--acc-library-soft);
     --page-accent-border: var(--acc-library-border);
     --page-accent-text: var(--acc-library-text);
   }
   .ec-page-header[data-module="transport"] {
     --page-accent: var(--acc-transport);
+    --page-accent-end: var(--acc-transport-end);
     --page-accent-soft: var(--acc-transport-soft);
     --page-accent-border: var(--acc-transport-border);
     --page-accent-text: var(--acc-transport-text);
   }
   .ec-page-header[data-module="hostel"] {
     --page-accent: var(--acc-hostel);
+    --page-accent-end: var(--acc-hostel-end);
     --page-accent-soft: var(--acc-hostel-soft);
     --page-accent-border: var(--acc-hostel-border);
     --page-accent-text: var(--acc-hostel-text);
   }
   .ec-page-header[data-module="communication"] {
     --page-accent: var(--acc-communication);
+    --page-accent-end: var(--acc-communication-end);
     --page-accent-soft: var(--acc-communication-soft);
     --page-accent-border: var(--acc-communication-border);
     --page-accent-text: var(--acc-communication-text);
   }
   .ec-page-header[data-module="notices"] {
     --page-accent: var(--acc-notices);
+    --page-accent-end: var(--acc-notices-end);
     --page-accent-soft: var(--acc-notices-soft);
     --page-accent-border: var(--acc-notices-border);
     --page-accent-text: var(--acc-notices-text);
   }
   .ec-page-header[data-module="calendar"] {
     --page-accent: var(--acc-calendar);
+    --page-accent-end: var(--acc-calendar-end);
     --page-accent-soft: var(--acc-calendar-soft);
     --page-accent-border: var(--acc-calendar-border);
     --page-accent-text: var(--acc-calendar-text);
   }
   .ec-page-header[data-module="reports"] {
     --page-accent: var(--acc-reports);
+    --page-accent-end: var(--acc-reports-end);
     --page-accent-soft: var(--acc-reports-soft);
     --page-accent-border: var(--acc-reports-border);
     --page-accent-text: var(--acc-reports-text);
   }
   .ec-page-header[data-module="documents"] {
     --page-accent: var(--acc-documents);
+    --page-accent-end: var(--acc-documents-end);
     --page-accent-soft: var(--acc-documents-soft);
     --page-accent-border: var(--acc-documents-border);
     --page-accent-text: var(--acc-documents-text);
   }
   .ec-page-header[data-module="users_roles"] {
     --page-accent: var(--acc-users-roles);
+    --page-accent-end: var(--acc-users-roles-end);
     --page-accent-soft: var(--acc-users-roles-soft);
     --page-accent-border: var(--acc-users-roles-border);
     --page-accent-text: var(--acc-users-roles-text);
   }
   .ec-page-header[data-module="audit_logs"] {
     --page-accent: var(--acc-audit-logs);
+    --page-accent-end: var(--acc-audit-logs-end);
     --page-accent-soft: var(--acc-audit-logs-soft);
     --page-accent-border: var(--acc-audit-logs-border);
     --page-accent-text: var(--acc-audit-logs-text);
   }
   .ec-page-header[data-module="settings"] {
     --page-accent: var(--acc-settings);
+    --page-accent-end: var(--acc-settings-end);
     --page-accent-soft: var(--acc-settings-soft);
     --page-accent-border: var(--acc-settings-border);
     --page-accent-text: var(--acc-settings-text);
   }
 
   .ec-card {
-    @apply bg-white border border-slate-200/90 rounded-[12px] shadow-[0_1px_3px_rgba(15,23,42,0.04)];
+    background-color: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 13px;
+    box-shadow: var(--ec-shadow-card);
+  }
+
+  .ec-card-elevated {
+    background-color: var(--ec-surface-elevated);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: 13px;
+    box-shadow: var(--ec-shadow-card);
   }
 
   .ec-card-interactive {
-    @apply bg-white border border-slate-200/90 rounded-[12px] shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-all duration-150 hover:shadow-[0_6px_18px_-6px_rgba(15,23,42,0.1)] hover:border-slate-300/90;
+    background-color: var(--ec-surface);
+    border: 1px solid var(--ec-border);
+    border-radius: 13px;
+    box-shadow: var(--ec-shadow-card);
+    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
+  }
+  .ec-card-interactive:hover {
+    border-color: var(--ec-border-strong);
+    box-shadow: var(--ec-shadow-hover);
+    transform: translateY(-1.5px);
+  }
+
+  /* Vibrant Welcome Strip & Editorial Hero Surfaces */
+  .ec-welcome-banner {
+    background:
+      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.11) 0%, transparent 42%),
+      linear-gradient(135deg, rgba(56, 103, 244, 0.09) 0%, rgba(101, 84, 232, 0.06) 52%, rgba(255, 255, 255, 0.94) 100%);
+    border: 1px solid rgba(56, 103, 244, 0.2);
+    border-radius: 16px;
+    box-shadow: 0 4px 18px -6px rgba(56, 103, 244, 0.12);
+  }
+  .dark .ec-welcome-banner {
+    background:
+      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, 0.2) 0%, transparent 46%),
+      radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.18) 0%, transparent 44%),
+      linear-gradient(135deg, rgba(56, 103, 244, 0.2) 0%, rgba(101, 84, 232, 0.14) 52%, rgba(17, 26, 48, 0.95) 100%);
+    border-color: rgba(79, 120, 255, 0.3);
+    box-shadow: 0 8px 26px -10px rgba(3, 6, 16, 0.72);
+  }
+
+  .ec-editorial-hero {
+    background:
+      radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
+      linear-gradient(145deg, rgba(56, 103, 244, 0.1) 0%, rgba(101, 84, 232, 0.05) 55%, #FFFFFF 100%);
+    border: 1px solid rgba(56, 103, 244, 0.24);
+    border-radius: 14px;
+    box-shadow: 0 6px 20px -8px rgba(56, 103, 244, 0.16);
+  }
+  .dark .ec-editorial-hero {
+    background:
+      radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.2) 0%, transparent 48%),
+      linear-gradient(145deg, rgba(56, 103, 244, 0.22) 0%, rgba(101, 84, 232, 0.14) 55%, #111A30 100%);
+    border-color: rgba(79, 120, 255, 0.34);
+    box-shadow: 0 10px 28px -10px rgba(3, 6, 16, 0.78);
+  }
+
+  /* Tinted Colorful Metric Card Variants (Light & Dark Parity) */
+  .ec-tint-blue {
+    background: linear-gradient(145deg, rgba(56, 103, 244, 0.09) 0%, rgba(56, 189, 248, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(56, 103, 244, 0.24);
+  }
+  .dark .ec-tint-blue {
+    background: linear-gradient(145deg, rgba(56, 103, 244, 0.2) 0%, rgba(56, 189, 248, 0.08) 55%, var(--ec-surface) 100%);
+    border-color: rgba(56, 103, 244, 0.36);
+  }
+
+  .ec-tint-purple {
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, rgba(101, 84, 232, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(139, 92, 246, 0.24);
+  }
+  .dark .ec-tint-purple {
+    background: linear-gradient(145deg, rgba(139, 92, 246, 0.2) 0%, rgba(101, 84, 232, 0.09) 55%, var(--ec-surface) 100%);
+    border-color: rgba(139, 92, 246, 0.36);
+  }
+
+  .ec-tint-teal {
+    background: linear-gradient(145deg, rgba(13, 148, 136, 0.09) 0%, rgba(6, 182, 212, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(13, 148, 136, 0.24);
+  }
+  .dark .ec-tint-teal {
+    background: linear-gradient(145deg, rgba(13, 148, 136, 0.2) 0%, rgba(6, 182, 212, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(6, 182, 212, 0.35);
+  }
+
+  .ec-tint-emerald {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.1) 0%, rgba(13, 148, 136, 0.04) 55%, var(--ec-surface) 100%);
+    border-color: rgba(16, 185, 129, 0.25);
+  }
+  .dark .ec-tint-emerald {
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.2) 0%, rgba(13, 148, 136, 0.08) 55%, var(--ec-surface) 100%);
+    border-color: rgba(16, 185, 129, 0.36);
+  }
+
+  .ec-tint-orange {
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.1) 0%, rgba(249, 115, 112, 0.04) 55%, var(--ec-surface) 100%);
+    border-color: rgba(245, 158, 11, 0.28);
+  }
+  .dark .ec-tint-orange {
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.2) 0%, rgba(249, 115, 112, 0.08) 55%, var(--ec-surface) 100%);
+    border-color: rgba(245, 158, 11, 0.36);
+  }
+
+  .ec-tint-coral {
+    background: linear-gradient(145deg, rgba(249, 115, 112, 0.1) 0%, rgba(236, 72, 153, 0.04) 55%, var(--ec-surface) 100%);
+    border-color: rgba(249, 115, 112, 0.28);
+  }
+  .dark .ec-tint-coral {
+    background: linear-gradient(145deg, rgba(249, 115, 112, 0.2) 0%, rgba(236, 72, 153, 0.08) 55%, var(--ec-surface) 100%);
+    border-color: rgba(249, 115, 112, 0.36);
+  }
+
+  .ec-tint-pink {
+    background: linear-gradient(145deg, rgba(236, 72, 153, 0.09) 0%, rgba(139, 92, 246, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(236, 72, 153, 0.25);
+  }
+  .dark .ec-tint-pink {
+    background: linear-gradient(145deg, rgba(236, 72, 153, 0.2) 0%, rgba(139, 92, 246, 0.09) 55%, var(--ec-surface) 100%);
+    border-color: rgba(236, 72, 153, 0.36);
+  }
+
+  .ec-tint-cyan {
+    background: linear-gradient(145deg, rgba(6, 182, 212, 0.1) 0%, rgba(101, 84, 232, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(6, 182, 212, 0.26);
+  }
+  .dark .ec-tint-cyan {
+    background: linear-gradient(145deg, rgba(6, 182, 212, 0.2) 0%, rgba(101, 84, 232, 0.09) 55%, var(--ec-surface) 100%);
+    border-color: rgba(6, 182, 212, 0.36);
+  }
+
+  .ec-surface-subtle {
+    background-color: var(--ec-surface-elevated);
+    border: 1px solid var(--ec-border);
+    border-radius: 10px;
   }
 
   .ec-label {
-    @apply block text-[14px] font-medium text-slate-700 mb-1.5;
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ec-text-primary);
+    margin-bottom: 0.375rem;
   }
 
   .ec-helper {
-    @apply text-[13px] text-slate-500 mt-1;
+    font-size: 13px;
+    color: var(--ec-text-secondary);
+    margin-top: 0.25rem;
   }
 
-  .ec-input {
-    @apply w-full px-3.5 py-2.5 text-[15px] leading-snug text-slate-900 bg-white border border-slate-300 rounded-[10px] placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-100 disabled:text-slate-500;
-  }
-
-  .ec-select {
-    @apply w-full px-3.5 py-2.5 text-[15px] leading-snug text-slate-900 bg-white border border-slate-300 rounded-[10px] transition-colors duration-150 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-100 disabled:text-slate-500;
-  }
-
+  .ec-input,
+  .ec-select,
   .ec-textarea {
-    @apply w-full px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-900 bg-white border border-slate-300 rounded-[10px] placeholder:text-slate-400 transition-colors duration-150 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-700/15 disabled:bg-slate-100 disabled:text-slate-500;
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--ec-text-primary);
+    background-color: var(--ec-surface-muted);
+    border: 1px solid var(--ec-border-strong);
+    border-radius: 10px;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+  .ec-textarea {
+    line-height: 1.6;
+  }
+  .ec-input::placeholder,
+  .ec-textarea::placeholder {
+    color: var(--ec-text-muted);
+  }
+  .ec-input:focus,
+  .ec-select:focus,
+  .ec-textarea:focus {
+    outline: none;
+    background-color: var(--ec-surface);
+    border-color: var(--ec-primary);
+    box-shadow: 0 0 0 3px var(--ec-primary-soft);
+  }
+  .ec-input:disabled,
+  .ec-select:disabled,
+  .ec-textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 
   .ec-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] shadow-[0_1px_2px_rgba(30,64,175,0.2)] focus:outline-none focus:ring-2 focus:ring-blue-700/30 transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background-color: var(--ec-primary);
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #3867F4 0%, #6554E8 100%);
+    box-shadow: 0 3px 10px -2px rgba(56, 103, 244, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
   .ec-btn-primary:hover:not(:disabled) {
-    background-color: var(--ec-primary-hover);
+    background: linear-gradient(135deg, #2954D9 0%, #5543DA 100%);
+    box-shadow: 0 8px 20px -6px rgba(56, 103, 244, 0.56);
+    transform: translateY(-0.5px);
+  }
+  .ec-btn-primary:focus-visible {
+    box-shadow: 0 0 0 3px var(--ec-primary-soft);
   }
 
   .ec-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-slate-700 bg-white border border-slate-300 rounded-[10px] hover:bg-slate-50 hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-300/50 transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium rounded-[10px] focus:outline-none transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    color: var(--ec-secondary-text);
+    background-color: var(--ec-surface);
+    border: 1px solid var(--ec-border-strong);
+  }
+  .ec-btn-secondary:hover:not(:disabled) {
+    background-color: var(--ec-secondary-hover);
+    border-color: var(--ec-primary-border);
+    color: var(--ec-text-primary);
+  }
+  .dark .ec-btn-secondary {
+    background-color: var(--ec-surface-elevated);
+  }
+  .dark .ec-btn-secondary:hover:not(:disabled) {
+    background-color: #213054;
+    border-color: #3D558B;
   }
 
   .ec-btn-danger {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-red-600/30 transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background-color: var(--ec-danger);
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #F97370 0%, #E11D48 100%);
+    box-shadow: 0 3px 10px -2px rgba(225, 29, 72, 0.3);
   }
   .ec-btn-danger:hover:not(:disabled) {
-    background-color: #991b1b;
+    background: linear-gradient(135deg, #EF4444 0%, #BE123C 100%);
   }
 
   .ec-btn-success {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none focus:ring-2 focus:ring-emerald-600/30 transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background-color: var(--ec-success);
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #10B981 0%, #0D9488 100%);
+    box-shadow: 0 3px 10px -2px rgba(16, 185, 129, 0.3);
   }
   .ec-btn-success:hover:not(:disabled) {
-    background-color: #065f46;
+    background: linear-gradient(135deg, #059669 0%, #0F766E 100%);
   }
 
   .ec-table {
@@ -530,34 +1049,58 @@
   }
 
   .ec-thead {
-    @apply border-b border-slate-200;
-    background-color: var(--ec-surface-subtle);
+    border-bottom: 1px solid var(--ec-border);
+    background: linear-gradient(180deg, rgba(56, 103, 244, 0.055) 0%, rgba(101, 84, 232, 0.025) 100%), var(--ec-surface-elevated);
+  }
+  .dark .ec-thead {
+    background: linear-gradient(180deg, rgba(56, 103, 244, 0.1) 0%, rgba(101, 84, 232, 0.04) 100%), var(--ec-surface-elevated);
   }
 
   .ec-th {
-    @apply px-5 py-4 text-[13px] font-semibold tracking-[0.01em] text-slate-700 whitespace-nowrap;
+    @apply px-4 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap;
+    color: var(--ec-text-secondary);
   }
 
   .ec-tbody {
-    @apply divide-y divide-slate-200/70 bg-white text-[14.5px] text-slate-700;
+    background-color: var(--ec-surface);
+    color: var(--ec-text-primary);
+    font-size: 13.75px;
+  }
+  .ec-tbody > tr + tr {
+    border-top: 1px solid var(--ec-border);
   }
 
   .ec-tr {
-    @apply even:bg-slate-50/40 hover:bg-blue-50/45 transition-colors;
+    transition: background-color 130ms ease;
+  }
+  .ec-tr:nth-child(even) {
+    background-color: var(--ec-row-stripe);
+  }
+  .ec-tr:hover {
+    background-color: var(--ec-row-hover);
   }
 
   .ec-td {
-    @apply px-5 py-4 text-[14.5px] text-slate-700;
+    @apply px-4 py-3 text-[13.75px] leading-snug;
+    color: var(--ec-text-primary);
   }
 
   .ec-skeleton {
-    background: linear-gradient(90deg, #e2e8f0 0%, #f1f5f9 50%, #e2e8f0 100%);
+    background: linear-gradient(90deg, var(--ec-skeleton-base) 0%, var(--ec-skeleton-shine) 50%, var(--ec-skeleton-base) 100%);
     background-size: 200% 100%;
     animation: ecSkeletonShimmer 1.6s ease-in-out infinite;
   }
 
   .ec-page-transition {
     animation: ecPageFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ec-modal-enter {
+    animation: ecModalPop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ec-dropdown-enter {
+    animation: ecDropdownFade 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
@@ -581,6 +1124,28 @@
   }
 }
 
+@keyframes ecModalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ecDropdownFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -597,9 +1162,10 @@
     margin: 12mm;
   }
 
+  html,
   body {
     background: #ffffff !important;
-    color: #000000 !important;
+    color: #0f172a !important;
   }
 
   .no-print {
@@ -611,6 +1177,8 @@
   }
 
   .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
     box-shadow: none !important;
     border: none !important;
     padding: 0 !important;

@@ -362,8 +362,39 @@ export function AcademicsModule() {
     }
   };
 
+  const currentYearName = academicYears.find((y) => y.isCurrent)?.name || 'Not configured';
+
   const renderTabs = () => (
-    <div className="mb-6">
+    <div className="mb-6 space-y-5">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        {[
+          { key: 'academics' as const, label: 'Academic Years', value: academicYears.length, meta: currentYearName, tint: 'ec-tint-blue', num: 'text-[#2954D9] dark:text-[#60A5FA]', ring: 'ring-[#3867F4]/50' },
+          { key: 'departments' as const, label: 'Departments', value: departments.length, meta: 'Academic units', tint: 'ec-tint-purple', num: 'text-[#6D28D9] dark:text-[#A78BFA]', ring: 'ring-[#8B5CF6]/50' },
+          { key: 'programs' as const, label: 'Programs', value: programs.length, meta: 'Degree & tracks', tint: 'ec-tint-cyan', num: 'text-[#0E7490] dark:text-[#22D3EE]', ring: 'ring-[#06B6D4]/50' },
+          { key: 'classes' as const, label: 'Classes · Sections', value: `${classes.length} · ${sections.length}`, meta: 'Rooms & batches', tint: 'ec-tint-emerald', num: 'text-[#059669] dark:text-[#34D399]', ring: 'ring-[#10B981]/50' },
+          { key: 'subjects' as const, label: 'Subjects', value: subjects.length, meta: 'Curriculum catalog', tint: 'ec-tint-orange', num: 'text-[#D97706] dark:text-[#FBBF24]', ring: 'ring-[#F59E0B]/50' },
+        ].map((item) => {
+          const isActive = activeModule === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setActiveModule(item.key)}
+              className={`text-left p-3.5 rounded-[12px] border transition-all ${item.tint} ${
+                isActive
+                  ? `ring-2 ${item.ring} shadow-sm`
+                  : 'hover:border-[var(--ec-border-strong)]'
+              }`}
+            >
+              <div className="text-[12px] font-semibold text-[var(--ec-text-secondary)]">{item.label}</div>
+              <div className={`text-[21px] font-bold font-display tabular-nums mt-0.5 ${item.num}`}>
+                {item.value}
+              </div>
+              <div className="text-[11.5px] text-[var(--ec-text-muted)] truncate mt-0.5">{item.meta}</div>
+            </button>
+          );
+        })}
+      </div>
       <Tabs
         value={activeModule as 'academics' | 'departments' | 'programs' | 'classes' | 'subjects'}
         onChange={(tab) => setActiveModule(tab)}
@@ -383,6 +414,7 @@ export function AcademicsModule() {
       {activeModule === 'academics' && (
         <>
           <PageHeader
+            eyebrow="Academic Management"
             icon={Landmark}
             title="Academic Years & Structure"
             subtitle="Manage institutional academic sessions for both school and college structures."
@@ -410,6 +442,13 @@ export function AcademicsModule() {
             rows={academicYears}
             loading={dataLoading}
             searchFilter={(r, q) => r.name.toLowerCase().includes(q)}
+            onExport={(rows) =>
+              exportToCsv(
+                'academic_years.csv',
+                ['Name', 'Start Date', 'End Date', 'Current Session', 'Status'],
+                rows.map((r) => [r.name, r.startDate, r.endDate, r.isCurrent ? 'Yes' : 'No', r.status]),
+              )
+            }
             emptyState={
               <EmptyState
                 icon={Landmark}
@@ -420,10 +459,10 @@ export function AcademicsModule() {
               />
             }
             columns={[
-              { key: 'name', header: 'Academic Year', sortValue: (r) => r.name, render: (r) => <span className="font-semibold text-slate-900">{r.name}</span> },
-              { key: 'start', header: 'Start Date', render: (r) => <span className="font-mono text-[13.5px] text-slate-700">{r.startDate}</span> },
-              { key: 'end', header: 'End Date', render: (r) => <span className="font-mono text-[13.5px] text-slate-700">{r.endDate}</span> },
-              { key: 'current', header: 'Session Status', render: (r) => <StatusBadge status={r.isCurrent ? 'current' : r.status} /> },
+              { key: 'name', header: 'Academic Year', sortValue: (r) => r.name, render: (r) => <span className="font-semibold text-[var(--ec-text-primary)]">{r.name}</span> },
+              { key: 'start', header: 'Start Date', sortValue: (r) => r.startDate, render: (r) => <span className="font-mono text-[13.5px] text-[var(--ec-text-secondary)]">{r.startDate}</span> },
+              { key: 'end', header: 'End Date', sortValue: (r) => r.endDate, render: (r) => <span className="font-mono text-[13.5px] text-[var(--ec-text-secondary)]">{r.endDate}</span> },
+              { key: 'current', header: 'Session Status', sortValue: (r) => (r.isCurrent ? 'current' : r.status), render: (r) => <StatusBadge status={r.isCurrent ? 'current' : r.status} /> },
               {
                 key: 'actions',
                 header: 'Actions',
@@ -441,7 +480,7 @@ export function AcademicsModule() {
                           setYCurrent(Boolean(r.isCurrent));
                           setYearModal(true);
                         }}
-                        className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-[var(--ec-surface-elevated)] rounded-[8px] transition-colors"
                         title="Edit"
                       >
                         <Pencil className="w-4 h-4" />
@@ -451,7 +490,7 @@ export function AcademicsModule() {
                       <button
                         type="button"
                         onClick={() => setConfirmDel({ subcollection: 'academic_years', id: r.id, label: r.name })}
-                        className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                         title="Delete"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -468,6 +507,7 @@ export function AcademicsModule() {
       {activeModule === 'departments' && (
         <>
           <PageHeader
+            eyebrow="Academic Management"
             icon={Building2}
             title="Departments"
             subtitle="Academic and administrative departments configured for your institution."
@@ -512,8 +552,8 @@ export function AcademicsModule() {
               />
             }
             columns={[
-              { key: 'code', header: 'Code', sortValue: (r) => r.code, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-slate-700">{r.code}</span> },
-              { key: 'name', header: 'Department Name', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
+              { key: 'code', header: 'Code', sortValue: (r) => r.code, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-indigo-700 dark:text-indigo-300">{r.code}</span> },
+              { key: 'name', header: 'Department Name', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.name}</span> },
               { key: 'hod', header: 'Head of Department', render: (r) => r.hodName || '—' },
               { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
               {
@@ -533,7 +573,7 @@ export function AcademicsModule() {
                           setDDesc(r.description || '');
                           setDeptModal(true);
                         }}
-                        className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-[var(--ec-surface-elevated)] rounded-[8px] transition-colors"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -542,7 +582,7 @@ export function AcademicsModule() {
                       <button
                         type="button"
                         onClick={() => setConfirmDel({ subcollection: 'departments', id: r.id, label: r.name })}
-                        className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -558,6 +598,7 @@ export function AcademicsModule() {
       {activeModule === 'programs' && (
         <>
           <PageHeader
+            eyebrow="Academic Management"
             icon={Layers}
             title="Programs & Courses"
             subtitle="Configure degree programs, durations, semesters, and credit structures."
@@ -588,6 +629,22 @@ export function AcademicsModule() {
             rows={programs}
             loading={dataLoading}
             searchFilter={(r, q) => `${r.name} ${r.code} ${r.degreeType || ''}`.toLowerCase().includes(q)}
+            onExport={(rows) =>
+              exportToCsv(
+                'programs.csv',
+                ['Code', 'Name', 'Degree / Type', 'Department', 'Duration (Years)', 'Semesters', 'Credits', 'Status'],
+                rows.map((r) => [
+                  r.code,
+                  r.name,
+                  r.degreeType || '',
+                  departments.find((d) => d.id === r.departmentId)?.name || '',
+                  r.durationYears ?? '',
+                  r.semesterCount ?? '',
+                  r.creditStructure || '',
+                  r.status,
+                ]),
+              )
+            }
             emptyState={
               <EmptyState
                 icon={Layers}
@@ -598,12 +655,12 @@ export function AcademicsModule() {
               />
             }
             columns={[
-              { key: 'code', header: 'Code', render: (r) => <span className="font-mono text-[13.5px] font-semibold text-slate-700">{r.code}</span> },
-              { key: 'name', header: 'Program Name', render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
-              { key: 'degree', header: 'Degree / Type', render: (r) => r.degreeType || '—' },
-              { key: 'dept', header: 'Department', render: (r) => departments.find((d) => d.id === r.departmentId)?.name || '—' },
-              { key: 'dur', header: 'Duration / Semesters', render: (r) => `${r.durationYears || '—'} yrs · ${r.semesterCount || '—'} sems` },
-              { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+              { key: 'code', header: 'Code', sortValue: (r) => r.code, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-indigo-700 dark:text-indigo-300">{r.code}</span> },
+              { key: 'name', header: 'Program Name', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.name}</span> },
+              { key: 'degree', header: 'Degree / Type', sortValue: (r) => r.degreeType || '', render: (r) => r.degreeType || '—' },
+              { key: 'dept', header: 'Department', sortValue: (r) => departments.find((d) => d.id === r.departmentId)?.name || '', render: (r) => departments.find((d) => d.id === r.departmentId)?.name || '—' },
+              { key: 'dur', header: 'Duration / Semesters', sortValue: (r) => r.durationYears ?? 0, render: (r) => `${r.durationYears || '—'} yrs · ${r.semesterCount || '—'} sems` },
+              { key: 'status', header: 'Status', sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
               {
                 key: 'actions',
                 header: 'Actions',
@@ -624,7 +681,7 @@ export function AcademicsModule() {
                           setPCredits(r.creditStructure || '');
                           setProgModal(true);
                         }}
-                        className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-[var(--ec-surface-elevated)] rounded-[8px] transition-colors"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -633,7 +690,7 @@ export function AcademicsModule() {
                       <button
                         type="button"
                         onClick={() => setConfirmDel({ subcollection: 'programs', id: r.id, label: r.name })}
-                        className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -649,6 +706,7 @@ export function AcademicsModule() {
       {activeModule === 'classes' && (
         <>
           <PageHeader
+            eyebrow="Academic Management"
             icon={ClipboardList}
             title="Classes, Semesters & Sections"
             subtitle="Manage school classes, college semesters, sections, and batches."
@@ -690,13 +748,28 @@ export function AcademicsModule() {
           {renderTabs()}
           <div className="space-y-7">
             <div>
-              <h2 className="text-[18px] font-semibold text-slate-900 mb-3">
+              <h2 className="text-[18px] font-semibold text-[var(--ec-text-primary)] mb-3">
                 Classes / Semesters ({classes.length})
               </h2>
               <DataTable
                 rows={classes}
                 loading={dataLoading}
                 searchFilter={(r, q) => `${r.name} ${r.code || ''}`.toLowerCase().includes(q)}
+                onExport={(rows) =>
+                  exportToCsv(
+                    'classes.csv',
+                    ['Name', 'Code', 'Structure', 'Program', 'Sections', 'Capacity', 'Status'],
+                    rows.map((r) => [
+                      r.name,
+                      r.code || '',
+                      r.levelType === 'college_semester' ? 'College Semester' : 'School Class',
+                      programs.find((p) => p.id === r.programId)?.name || '',
+                      sections.filter((s) => s.classId === r.id).map((s) => s.name).join(', '),
+                      r.capacity ?? '',
+                      r.status,
+                    ]),
+                  )
+                }
                 emptyState={
                   <EmptyState
                     icon={ClipboardList}
@@ -707,11 +780,11 @@ export function AcademicsModule() {
                   />
                 }
                 columns={[
-                  { key: 'name', header: 'Class / Semester', render: (r) => <span className="font-semibold text-slate-900">{r.name}</span> },
-                  { key: 'level', header: 'Structure', render: (r) => (r.levelType === 'college_semester' ? 'College Semester' : 'School Class') },
-                  { key: 'prog', header: 'Program', render: (r) => programs.find((p) => p.id === r.programId)?.name || '—' },
+                  { key: 'name', header: 'Class / Semester', sortValue: (r) => r.name, render: (r) => <span className="font-semibold text-[var(--ec-text-primary)]">{r.name}</span> },
+                  { key: 'level', header: 'Structure', sortValue: (r) => r.levelType || 'school_class', render: (r) => (r.levelType === 'college_semester' ? 'College Semester' : 'School Class') },
+                  { key: 'prog', header: 'Program', sortValue: (r) => programs.find((p) => p.id === r.programId)?.name || '', render: (r) => programs.find((p) => p.id === r.programId)?.name || '—' },
                   { key: 'secs', header: 'Sections', render: (r) => sections.filter((s) => s.classId === r.id).map((s) => s.name).join(', ') || 'None' },
-                  { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+                  { key: 'status', header: 'Status', sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
                   {
                     key: 'actions',
                     header: 'Actions',
@@ -732,7 +805,7 @@ export function AcademicsModule() {
                               setCCap(r.capacity || 40);
                               setClsModal(true);
                             }}
-                            className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
+                            className="p-2 text-[var(--ec-text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-[var(--ec-surface-elevated)] rounded-[8px] transition-colors"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -741,7 +814,7 @@ export function AcademicsModule() {
                           <button
                             type="button"
                             onClick={() => setConfirmDel({ subcollection: 'classes', id: r.id, label: r.name })}
-                            className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                            className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -755,21 +828,35 @@ export function AcademicsModule() {
 
             {sections.length > 0 && (
               <div>
-                <h2 className="text-[18px] font-semibold text-slate-900 mb-3">
+                <h2 className="text-[18px] font-semibold text-[var(--ec-text-primary)] mb-3">
                   Sections &amp; Batches ({sections.length})
                 </h2>
                 <DataTable
                   rows={sections}
                   loading={dataLoading}
                   searchFilter={(r, q) => `${r.name} ${r.batchName || ''} ${r.roomNumber || ''}`.toLowerCase().includes(q)}
+                  onExport={(rows) =>
+                    exportToCsv(
+                      'sections.csv',
+                      ['Class', 'Section', 'Batch', 'Room', 'Capacity', 'Status'],
+                      rows.map((r) => [
+                        classes.find((c) => c.id === r.classId)?.name || '',
+                        r.name,
+                        r.batchName || '',
+                        r.roomNumber || '',
+                        r.capacity ?? '',
+                        r.status,
+                      ]),
+                    )
+                  }
                   emptyState={<div />}
                   columns={[
-                    { key: 'class', header: 'Class', render: (r) => classes.find((c) => c.id === r.classId)?.name || '—' },
-                    { key: 'name', header: 'Section', render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
-                    { key: 'batch', header: 'Batch', render: (r) => r.batchName || '—' },
-                    { key: 'room', header: 'Room', render: (r) => r.roomNumber || '—' },
-                    { key: 'cap', header: 'Capacity', align: 'right', render: (r) => r.capacity || '—' },
-                    { key: 'status', header: 'Status', render: (r) => <StatusBadge status={r.status} /> },
+                    { key: 'class', header: 'Class', sortValue: (r) => classes.find((c) => c.id === r.classId)?.name || '', render: (r) => classes.find((c) => c.id === r.classId)?.name || '—' },
+                    { key: 'name', header: 'Section', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.name}</span> },
+                    { key: 'batch', header: 'Batch', sortValue: (r) => r.batchName || '', render: (r) => r.batchName || '—' },
+                    { key: 'room', header: 'Room', sortValue: (r) => r.roomNumber || '', render: (r) => r.roomNumber || '—' },
+                    { key: 'cap', header: 'Capacity', align: 'right', sortValue: (r) => r.capacity ?? 0, render: (r) => r.capacity || '—' },
+                    { key: 'status', header: 'Status', sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
                     {
                       key: 'actions',
                       header: 'Actions',
@@ -779,7 +866,7 @@ export function AcademicsModule() {
                           <button
                             type="button"
                             onClick={() => setConfirmDel({ subcollection: 'sections', id: r.id, label: r.name })}
-                            className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                            className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -796,6 +883,7 @@ export function AcademicsModule() {
       {activeModule === 'subjects' && (
         <>
           <PageHeader
+            eyebrow="Academic Management"
             icon={BookOpen}
             title="Subjects & Curriculum"
             subtitle="Configure subjects, credit weights, maximum/passing marks, and faculty assignments."
@@ -853,8 +941,8 @@ export function AcademicsModule() {
               />
             }
             columns={[
-              { key: 'code', header: 'Code', sortValue: (r) => r.code, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-slate-700">{r.code}</span> },
-              { key: 'name', header: 'Subject Name', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
+              { key: 'code', header: 'Code', sortValue: (r) => r.code, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-indigo-700 dark:text-indigo-300">{r.code}</span> },
+              { key: 'name', header: 'Subject Name', sortValue: (r) => r.name, render: (r) => <span className="font-medium text-[var(--ec-text-primary)]">{r.name}</span> },
               { key: 'cls', header: 'Class / Sem', render: (r) => classes.find((c) => c.id === r.classId)?.name || 'All' },
               { key: 'type', header: 'Type', render: (r) => <span className="capitalize">{r.subjectType || 'theory'}</span> },
               { key: 'marks', header: 'Max / Pass', align: 'right', render: (r) => <span className="font-mono text-[13.5px]">{r.maxMarks} / {r.passingMarks}</span> },
@@ -884,7 +972,7 @@ export function AcademicsModule() {
                           setSubFacId(r.facultyId || '');
                           setSubModal(true);
                         }}
-                        className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-indigo-600 dark:hover:text-indigo-300 hover:bg-[var(--ec-surface-elevated)] rounded-[8px] transition-colors"
                       >
                         <Pencil className="w-4 h-4" />
                       </button>
@@ -893,7 +981,7 @@ export function AcademicsModule() {
                       <button
                         type="button"
                         onClick={() => setConfirmDel({ subcollection: 'subjects', id: r.id, label: r.name })}
-                        className="p-2 text-slate-500 hover:text-red-700 hover:bg-red-50 rounded-[8px] transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 rounded-[8px] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -920,11 +1008,11 @@ export function AcademicsModule() {
               <input type="date" required value={yEnd} onChange={(e) => setYEnd(e.target.value)} className="ec-input" />
             </FormField>
           </div>
-          <label className="flex items-center gap-2.5 text-[14.5px] text-slate-700 cursor-pointer">
-            <input type="checkbox" checked={yCurrent} onChange={(e) => setYCurrent(e.target.checked)} className="w-4 h-4 rounded border-slate-300 text-blue-800 focus:ring-blue-700" />
+          <label className="flex items-center gap-2.5 text-[14.5px] text-[var(--ec-text-secondary)] cursor-pointer">
+            <input type="checkbox" checked={yCurrent} onChange={(e) => setYCurrent(e.target.checked)} className="w-4 h-4 rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500" />
             <span>Set as current active academic year</span>
           </label>
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setYearModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -951,7 +1039,7 @@ export function AcademicsModule() {
           <FormField label="Description">
             <textarea rows={3} value={dDesc} onChange={(e) => setDDesc(e.target.value)} className="ec-textarea" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setDeptModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -986,7 +1074,7 @@ export function AcademicsModule() {
           <FormField label="Credit Structure">
             <input type="text" value={pCredits} onChange={(e) => setPCredits(e.target.value)} placeholder="e.g. 120 Total Credits" className="ec-input" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setProgModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -1024,7 +1112,7 @@ export function AcademicsModule() {
               </select>
             </FormField>
           </div>
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setClsModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -1053,7 +1141,7 @@ export function AcademicsModule() {
               <input type="number" min={1} value={sCap} onChange={(e) => setSCap(Number(e.target.value))} className="ec-input" />
             </FormField>
           </div>
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setSecModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save</button>
           </div>
@@ -1105,7 +1193,7 @@ export function AcademicsModule() {
             options={facultyList.map((f) => ({ value: f.id, label: `${f.firstName} ${f.lastName}`, meta: f.employeeCode }))}
             placeholder="Select teacher/faculty..."
           />
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setSubModal(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save Subject</button>
           </div>

@@ -6,10 +6,12 @@ import { formatUserFriendlyError } from '../lib/firestore-error';
 import { generateId, nowIso, todayDateStr } from '../utils/format';
 import { exportToCsv } from '../utils/csv';
 import {
+  ActionMenu,
   DataTable,
   EmptyState,
   FormField,
   FormSection,
+  MetricRing,
   Modal,
   PageHeader,
   StatusBadge,
@@ -72,13 +74,28 @@ export function AdmissionsModule() {
   const [status, setStatus] = useState<Admission['status']>('submitted');
   const [remarks, setRemarks] = useState('');
 
+  const yearAdmissions = useMemo(
+    () =>
+      admissions.filter((a) => !activeYearId || !a.academicYearId || a.academicYearId === activeYearId),
+    [admissions, activeYearId],
+  );
+
+  const pipelineStats = useMemo(() => {
+    const total = yearAdmissions.length;
+    const submitted = yearAdmissions.filter((a) => a.status === 'submitted' || a.status === 'draft').length;
+    const review = yearAdmissions.filter((a) => a.status === 'under_review' || a.status === 'documents_pending').length;
+    const approved = yearAdmissions.filter((a) => a.status === 'approved').length;
+    const enrolled = yearAdmissions.filter((a) => a.status === 'enrolled').length;
+    const conversionPct = total > 0 ? Math.round(((approved + enrolled) / total) * 100) : 0;
+    return { total, submitted, review, approved, enrolled, conversionPct };
+  }, [yearAdmissions]);
+
   const filtered = useMemo(() => {
-    return admissions.filter((a) => {
-      if (activeYearId && a.academicYearId && a.academicYearId !== activeYearId) return false;
+    return yearAdmissions.filter((a) => {
       if (statusFilter !== 'all' && a.status !== statusFilter) return false;
       return true;
     });
-  }, [admissions, activeYearId, statusFilter]);
+  }, [yearAdmissions, statusFilter]);
 
   const openNew = () => {
     setEditItem(null);
@@ -270,8 +287,9 @@ export function AdmissionsModule() {
   };
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
+        eyebrow="Student Lifecycle"
         icon={UserCheck}
         title="Admissions Management"
         subtitle="Manage applications, document verification, interviews, approvals, and student enrollment."
@@ -283,6 +301,63 @@ export function AdmissionsModule() {
           )
         }
       />
+
+      {/* Admission Funnel Overview Strip */}
+      <div className="ec-card ec-tint-purple p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
+          <MetricRing
+            percent={pipelineStats.conversionPct}
+            size={64}
+            strokeWidth={6}
+            color="#8B5CF6"
+          />
+          <div className="min-w-0">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#6D28D9] dark:text-[#A78BFA]">
+              Admission Pipeline
+            </div>
+            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+              {pipelineStats.total} Applications
+            </div>
+            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+              {pipelineStats.conversionPct}% approved or enrolled
+            </div>
+          </div>
+        </div>
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { key: 'submitted', label: 'Submitted', count: pipelineStats.submitted, tint: 'ec-tint-blue', bar: 'bg-gradient-to-r from-[#3867F4] to-[#6554E8]' },
+            { key: 'under_review', label: 'In Review / Docs', count: pipelineStats.review, tint: 'ec-tint-orange', bar: 'bg-gradient-to-r from-[#F59E0B] to-[#F97370]' },
+            { key: 'approved', label: 'Approved Ready', count: pipelineStats.approved, tint: 'ec-tint-cyan', bar: 'bg-gradient-to-r from-[#06B6D4] to-[#38BDF8]' },
+            { key: 'enrolled', label: 'Enrolled', count: pipelineStats.enrolled, tint: 'ec-tint-emerald', bar: 'bg-gradient-to-r from-[#10B981] to-[#0D9488]' },
+          ].map((stage) => {
+            const isActive = statusFilter === stage.key;
+            const share = pipelineStats.total > 0 ? Math.round((stage.count / pipelineStats.total) * 100) : 0;
+            return (
+              <button
+                key={stage.key}
+                type="button"
+                onClick={() => setStatusFilter((cur) => (cur === stage.key ? 'all' : stage.key))}
+                className={`text-left p-3.5 rounded-[12px] border transition-all ${stage.tint} ${
+                  isActive
+                    ? 'ring-2 ring-[#8B5CF6]/55 shadow-sm'
+                    : 'hover:border-[var(--ec-border-strong)]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-medium text-[var(--ec-text-secondary)] truncate">{stage.label}</span>
+                  <span className="text-[11.5px] font-mono text-[var(--ec-text-muted)] tabular-nums">{share}%</span>
+                </div>
+                <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+                  {stage.count}
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden mt-2">
+                  <div className={`h-full rounded-full ${stage.bar}`} style={{ width: `${Math.max(stage.count > 0 ? 8 : 0, share)}%` }} />
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       <DataTable
         rows={filtered}
@@ -333,17 +408,17 @@ export function AdmissionsModule() {
           />
         }
         columns={[
-          { key: 'appNo', header: 'Application #', sortValue: (r) => r.applicationNumber, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-slate-700">{r.applicationNumber}</span> },
+          { key: 'appNo', header: 'Application #', sortValue: (r) => r.applicationNumber, render: (r) => <span className="font-mono text-[13.5px] font-semibold text-indigo-700 dark:text-indigo-300">{r.applicationNumber}</span> },
           {
             key: 'name',
             header: 'Applicant',
             sortValue: (r) => `${r.firstName} ${r.lastName}`,
             render: (r) => (
               <div>
-                <div className="font-medium text-slate-900">
+                <div className="font-medium text-[var(--ec-text-primary)]">
                   {r.firstName} {r.lastName}
                 </div>
-                <div className="text-[13px] text-slate-500 mt-0.5">{r.email || r.phone || '—'}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">{r.email || r.phone || '—'}</div>
               </div>
             ),
           },
@@ -355,33 +430,26 @@ export function AdmissionsModule() {
             header: 'Actions',
             align: 'right',
             render: (r) => (
-              <div className="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setReceiptItem(r)}
-                  className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-[8px] transition-colors"
-                  title="Admission Receipt"
-                >
-                  <Printer className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(r)}
-                  className="p-2 text-slate-500 hover:text-blue-800 hover:bg-slate-100 rounded-[8px] transition-colors"
-                  title="Review / Edit"
-                >
-                  <Eye className="w-4 h-4" />
-                </button>
+              <div className="inline-flex items-center justify-end gap-1.5">
                 {r.status === 'approved' && can('students', 'create') && (
                   <button
                     type="button"
                     disabled={saving}
                     onClick={() => handleEnrollStudent(r)}
-                    className="ec-btn-success px-3 py-1.5 text-[13px]"
+                    className="ec-btn-success !px-2.5 !py-1 !text-[12.5px]"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Enroll
                   </button>
                 )}
+                <ActionMenu
+                  items={[
+                    { label: 'Review / Edit', icon: Eye, onClick: () => openEdit(r) },
+                    { label: 'Admission Receipt', icon: Printer, onClick: () => setReceiptItem(r) },
+                    ...(r.status === 'approved' && can('students', 'create')
+                      ? [{ label: 'Enroll as Student', icon: CheckCircle2, onClick: () => handleEnrollStudent(r) }]
+                      : []),
+                  ]}
+                />
               </div>
             ),
           },
@@ -509,7 +577,7 @@ export function AdmissionsModule() {
             </div>
           </FormSection>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setModalOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">
               {saving ? 'Saving...' : 'Save Application'}

@@ -38,19 +38,19 @@ function VerifyIdView({ type, id, onExit }: { type: string; id: string; onExit: 
         >
           {s ? (
             <div className="space-y-3 text-[15px]">
-              <div className="flex items-center gap-2 text-emerald-700 font-semibold">
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
                 <CheckCircle2 className="w-5 h-5" /> Verified Institutional Record
               </div>
-              <div className="grid grid-cols-1 gap-2 pt-2 border-t border-slate-100">
-                <div><span className="text-slate-500">Institution:</span> <span className="font-medium text-slate-900">{institution?.name}</span></div>
-                <div><span className="text-slate-500">Name:</span> <span className="font-semibold text-slate-900">{s.firstName} {s.lastName}</span></div>
-                <div><span className="text-slate-500">Student Code:</span> <span className="font-mono text-slate-900">{s.studentCode}</span></div>
-                <div><span className="text-slate-500">Class:</span> <span className="text-slate-900">{classMap.get(s.classId || '') || 'Unassigned'}</span></div>
-                <div className="flex items-center gap-2"><span className="text-slate-500">Status:</span> <StatusBadge status={s.status} /></div>
+              <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[var(--ec-border)]">
+                <div><span className="text-[var(--ec-text-secondary)]">Institution:</span> <span className="font-medium text-[var(--ec-text-primary)]">{institution?.name}</span></div>
+                <div><span className="text-[var(--ec-text-secondary)]">Name:</span> <span className="font-semibold text-[var(--ec-text-primary)]">{s.firstName} {s.lastName}</span></div>
+                <div><span className="text-[var(--ec-text-secondary)]">Student Code:</span> <span className="font-mono text-[var(--ec-text-primary)]">{s.studentCode}</span></div>
+                <div><span className="text-[var(--ec-text-secondary)]">Class:</span> <span className="text-[var(--ec-text-primary)]">{classMap.get(s.classId || '') || 'Unassigned'}</span></div>
+                <div className="flex items-center gap-2"><span className="text-[var(--ec-text-secondary)]">Status:</span> <StatusBadge status={s.status} /></div>
               </div>
             </div>
           ) : (
-            <p className="text-[15px] text-slate-500">Student record not found or you do not have permission to verify it.</p>
+            <p className="text-[15px] text-[var(--ec-text-secondary)]">Student record not found or you do not have permission to verify it.</p>
           )}
         </SectionCard>
       </div>
@@ -70,19 +70,19 @@ function VerifyIdView({ type, id, onExit }: { type: string; id: string; onExit: 
       >
         {emp ? (
           <div className="space-y-3 text-[15px]">
-            <div className="flex items-center gap-2 text-emerald-700 font-semibold">
+            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-semibold">
               <CheckCircle2 className="w-5 h-5" /> Verified Staff Record
             </div>
-            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-slate-100">
-              <div><span className="text-slate-500">Institution:</span> <span className="font-medium text-slate-900">{institution?.name}</span></div>
-              <div><span className="text-slate-500">Name:</span> <span className="font-semibold text-slate-900">{emp.firstName} {emp.lastName}</span></div>
-              <div><span className="text-slate-500">Employee Code:</span> <span className="font-mono text-slate-900">{emp.employeeCode}</span></div>
-              <div><span className="text-slate-500">Designation:</span> <span className="text-slate-900">{emp.designation || emp.staffType}</span></div>
-              <div className="flex items-center gap-2"><span className="text-slate-500">Status:</span> <StatusBadge status={emp.status} /></div>
+            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[var(--ec-border)]">
+              <div><span className="text-[var(--ec-text-secondary)]">Institution:</span> <span className="font-medium text-[var(--ec-text-primary)]">{institution?.name}</span></div>
+              <div><span className="text-[var(--ec-text-secondary)]">Name:</span> <span className="font-semibold text-[var(--ec-text-primary)]">{emp.firstName} {emp.lastName}</span></div>
+              <div><span className="text-[var(--ec-text-secondary)]">Employee Code:</span> <span className="font-mono text-[var(--ec-text-primary)]">{emp.employeeCode}</span></div>
+              <div><span className="text-[var(--ec-text-secondary)]">Designation:</span> <span className="text-[var(--ec-text-primary)]">{emp.designation || emp.staffType}</span></div>
+              <div className="flex items-center gap-2"><span className="text-[var(--ec-text-secondary)]">Status:</span> <StatusBadge status={emp.status} /></div>
             </div>
           </div>
         ) : (
-          <p className="text-[15px] text-slate-500">Employee record not found or unauthorized.</p>
+          <p className="text-[15px] text-[var(--ec-text-secondary)]">Employee record not found or unauthorized.</p>
         )}
       </SectionCard>
     </div>

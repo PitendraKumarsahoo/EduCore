@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Building2, CheckCircle2, GraduationCap, LogOut, Plus, ShieldCheck } from 'lucide-react';
+import { Building2, CheckCircle2, LogOut, Moon, Plus, ShieldCheck, Sun } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import { formatUserFriendlyError } from '../lib/firestore-error';
 import { ROLE_LABELS } from '../config/permissions';
+import { EduCoreMark } from './Layout';
 import { Avatar, FormField, SectionCard } from './ui/Primitives';
 import type { Institution } from '../types';
 
@@ -33,6 +34,8 @@ export function AuthGate() {
     switchInstitution,
     createInstitution,
     pushToast,
+    theme,
+    setTheme,
   } = useApp();
 
   const [creating, setCreating] = useState(false);
@@ -51,44 +54,79 @@ export function AuthGate() {
 
   if (!firebaseUser) {
     return (
-      <div className="min-h-screen bg-[#F4F7FB] flex flex-col justify-center items-center p-6">
-        <div className="max-w-md w-full ec-card overflow-hidden">
-          <div className="px-8 sm:px-9 pt-8 pb-6 bg-gradient-to-b from-blue-50/80 to-white border-b border-blue-100/80 flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-[12px] bg-blue-900 flex items-center justify-center text-white shadow-[0_3px_10px_rgba(30,58,138,0.28)]">
-              <GraduationCap className="w-6 h-6" />
-            </div>
+      <div className="min-h-screen bg-[var(--ec-bg)] flex flex-col justify-center items-center p-6 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(56,103,244,0.14),transparent_42%),radial-gradient(circle_at_85%_85%,rgba(139,92,246,0.12),transparent_45%)] dark:bg-[radial-gradient(circle_at_15%_15%,rgba(56,103,244,0.22),transparent_42%),radial-gradient(circle_at_85%_85%,rgba(139,92,246,0.18),transparent_45%)]"
+        />
+        <div
+          className="absolute top-5 right-5 z-10 inline-flex items-center p-0.5 rounded-[9px] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] shadow-xs"
+          role="group"
+          aria-label="Theme selector"
+        >
+          <button
+            type="button"
+            onClick={() => setTheme('light')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12.5px] font-medium transition-colors ${
+              theme === 'light'
+                ? 'bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] border border-[var(--ec-border)]'
+                : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
+            }`}
+          >
+            <Sun className="w-3.5 h-3.5 text-amber-500" />
+            Light
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme('dark')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12.5px] font-medium transition-colors ${
+              theme === 'dark'
+                ? 'bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] border border-[var(--ec-border)]'
+                : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
+            }`}
+          >
+            <Moon className="w-3.5 h-3.5 text-[#38BDF8]" />
+            Dark
+          </button>
+        </div>
+
+        <div className="relative z-10 max-w-md w-full ec-card overflow-hidden">
+          <div className="px-8 sm:px-9 pt-8 pb-6 bg-gradient-to-r from-[#3867F4]/12 via-[#6554E8]/8 to-[#06B6D4]/8 dark:from-[#3867F4]/22 dark:via-[#6554E8]/14 dark:to-[#06B6D4]/10 border-b border-[var(--ec-border)] flex items-center gap-3.5">
+            <EduCoreMark className="w-11 h-11 shrink-0 rounded-[11px] shadow-md shadow-[#3867F4]/25" />
             <div>
-              <h1 className="text-[24px] font-bold text-slate-900 tracking-tight font-display leading-tight">
+              <h1 className="text-[23px] font-bold text-[var(--ec-text-primary)] tracking-tight font-display leading-tight">
                 EduCore
               </h1>
-              <p className="text-[13.5px] text-slate-600 mt-0.5">Academic Platform</p>
+              <p className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
+                Enterprise Education ERP
+              </p>
             </div>
           </div>
 
           <div className="p-8 sm:p-9 pt-6">
             <div className="mb-7">
-            <h2 className="text-[20px] font-semibold text-slate-900 tracking-[-0.01em]">
-              Institutional Sign In
-            </h2>
-            <p className="text-[15px] text-slate-600 mt-2 leading-relaxed">
-              Sign in with your verified Google Workspace or institutional email account to access
-              academics, administration, faculty, student, or guardian portals.
-            </p>
-          </div>
+              <h2 className="text-[20px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.015em]">
+                Institutional Sign In
+              </h2>
+              <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-2 leading-relaxed">
+                Sign in with your verified Google Workspace or institutional email account to access
+                academics, administration, faculty, student, or guardian portals.
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={signInWithGoogle}
-            className="ec-btn-primary w-full py-3 text-[15px]"
-          >
-            <ShieldCheck className="w-5 h-5" />
-            Sign in with Google
-          </button>
+            <button
+              type="button"
+              onClick={signInWithGoogle}
+              className="ec-btn-primary w-full py-3 text-[15px]"
+            >
+              <ShieldCheck className="w-5 h-5" />
+              Sign in with Google
+            </button>
 
-          <div className="mt-7 pt-5 border-t border-slate-100 text-[13.5px] text-slate-500 space-y-2 leading-relaxed">
-            <p>Role-based access control is enforced for all 11 institutional roles.</p>
-            <p>All session actions are verified and logged for institutional security.</p>
-          </div>
+            <div className="mt-7 pt-5 border-t border-[var(--ec-border)] text-[13px] text-[var(--ec-text-muted)] space-y-2 leading-relaxed">
+              <p>Role-based access control is enforced across all 11 institutional roles.</p>
+              <p>All session actions are verified and logged for institutional security.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -123,30 +161,62 @@ export function AuthGate() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F7FB] flex flex-col">
-      <header className="h-[68px] bg-white border-b border-slate-200/90 px-6 flex items-center justify-between">
+    <div className="min-h-screen bg-[var(--ec-bg)] flex flex-col">
+      <header className="h-[64px] bg-[var(--ec-sidebar-bg)] border-b border-[var(--ec-border)] px-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[10px] bg-blue-900 flex items-center justify-center text-white shadow-[0_2px_6px_rgba(30,58,138,0.25)]">
-            <GraduationCap className="w-5 h-5" />
-          </div>
+          <EduCoreMark className="w-9 h-9 shrink-0 rounded-[9px]" />
           <div>
-            <span className="font-bold text-slate-900 text-[18px] font-display">EduCore</span>
-            <span className="hidden sm:inline text-[13.5px] text-slate-500 ml-2.5">
-              Academic Platform
+            <span className="font-bold text-[var(--ec-text-primary)] text-[17px] font-display">
+              EduCore
+            </span>
+            <span className="hidden sm:inline text-[13px] text-[var(--ec-text-muted)] ml-2.5">
+              Education ERP
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div
+            className="inline-flex items-center p-0.5 rounded-[9px] bg-[var(--ec-surface-muted)] border border-[var(--ec-border)]"
+            role="group"
+            aria-label="Theme selector"
+          >
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              className={`p-1.5 rounded-[7px] transition-colors ${
+                theme === 'light'
+                  ? 'bg-[var(--ec-surface)] text-amber-600 border border-[var(--ec-border)]'
+                  : 'text-[var(--ec-text-muted)]'
+              }`}
+              aria-label="Light theme"
+            >
+              <Sun className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              className={`p-1.5 rounded-[7px] transition-colors ${
+                theme === 'dark'
+                  ? 'bg-[var(--ec-surface)] text-indigo-400 border border-[var(--ec-border)]'
+                  : 'text-[var(--ec-text-muted)]'
+              }`}
+              aria-label="Dark theme"
+            >
+              <Moon className="w-4 h-4" />
+            </button>
+          </div>
           <div className="hidden sm:flex items-center gap-2.5">
             <Avatar src={firebaseUser.photoURL || undefined} name={firebaseUser.displayName || 'User'} size="sm" />
             <div className="text-left">
-              <div className="text-[13.5px] font-semibold text-slate-900 leading-tight">
+              <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)] leading-tight">
                 {firebaseUser.displayName || 'Authenticated User'}
               </div>
-              <div className="text-[12.5px] text-slate-500 leading-tight">{firebaseUser.email}</div>
+              <div className="text-[12px] text-[var(--ec-text-secondary)] leading-tight">
+                {firebaseUser.email}
+              </div>
             </div>
           </div>
-          <button type="button" onClick={logout} className="ec-btn-secondary px-3.5 py-2 text-[13.5px]">
+          <button type="button" onClick={logout} className="ec-btn-secondary !px-3.5 !py-2 !text-[13px]">
             <LogOut className="w-4 h-4" />
             Sign Out
           </button>
@@ -157,7 +227,7 @@ export function AuthGate() {
         {pendingInvites.length > 0 && (
           <SectionCard
             variant="tinted-header"
-            accent="blue"
+            accent="indigo"
             title="Pending Institutional Invitations"
             subtitle={`Your email (${firebaseUser.email}) has been invited to join the following institution(s):`}
           >
@@ -165,21 +235,20 @@ export function AuthGate() {
               {pendingInvites.map((inv) => (
                 <div
                   key={inv.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-blue-200/80 rounded-[10px] bg-blue-50/35"
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border border-indigo-500/25 rounded-[10px] bg-indigo-500/8"
                 >
                   <div>
-                    <div className="text-[16px] font-semibold text-slate-900">
+                    <div className="text-[16px] font-semibold text-[var(--ec-text-primary)]">
                       {inv.institutionName || inv.institutionId}
                     </div>
-                    <div className="text-[14px] text-slate-600 mt-1">
-                      Assigned Role: <span className="font-semibold text-slate-800">{ROLE_LABELS[inv.role]}</span>
+                    <div className="text-[14px] text-[var(--ec-text-secondary)] mt-1">
+                      Assigned Role:{' '}
+                      <span className="font-semibold text-[var(--ec-text-primary)]">
+                        {ROLE_LABELS[inv.role]}
+                      </span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => claimInvite(inv)}
-                    className="ec-btn-primary shrink-0"
-                  >
+                  <button type="button" onClick={() => claimInvite(inv)} className="ec-btn-primary shrink-0">
                     <CheckCircle2 className="w-4 h-4" />
                     Accept &amp; Enter Portal
                   </button>
@@ -194,11 +263,7 @@ export function AuthGate() {
             title="Select Institution"
             subtitle="Choose an institution workspace to manage."
             action={
-              <button
-                type="button"
-                onClick={() => setCreating(true)}
-                className="ec-btn-primary"
-              >
+              <button type="button" onClick={() => setCreating(true)} className="ec-btn-primary">
                 <Plus className="w-4 h-4" />
                 New Institution
               </button>
@@ -213,12 +278,14 @@ export function AuthGate() {
                   className="text-left p-5 ec-card-interactive"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[10px] bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-800 shrink-0">
+                    <div className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white shadow-sm shadow-[#3867F4]/25 flex items-center justify-center shrink-0">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-semibold text-[16px] text-slate-900 truncate">{inst.name}</div>
-                      <div className="text-[13.5px] text-slate-500 mt-0.5 capitalize">
+                      <div className="font-semibold text-[16px] text-[var(--ec-text-primary)] truncate">
+                        {inst.name}
+                      </div>
+                      <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 capitalize">
                         {inst.type.replace(/_/g, ' ')} · {inst.currency} · {inst.timezone}
                       </div>
                     </div>
@@ -238,7 +305,7 @@ export function AuthGate() {
                 <button
                   type="button"
                   onClick={() => setCreating(false)}
-                  className="ec-btn-secondary px-3.5 py-2 text-[13.5px]"
+                  className="ec-btn-secondary !px-3.5 !py-2 !text-[13.5px]"
                 >
                   Back to list
                 </button>
@@ -246,7 +313,7 @@ export function AuthGate() {
             }
           >
             {errorMsg && (
-              <div className="mb-5 p-3.5 text-[14px] text-red-800 bg-red-50 border border-red-200 rounded-[10px]">
+              <div className="mb-5 p-3.5 text-[14px] text-rose-700 dark:text-rose-200 bg-rose-500/10 border border-rose-500/30 rounded-[10px]">
                 {errorMsg}
               </div>
             )}
@@ -307,11 +374,7 @@ export function AuthGate() {
               </FormField>
 
               <FormField label="Time Zone" required>
-                <select
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  className="ec-select"
-                >
+                <select value={timezone} onChange={(e) => setTimezone(e.target.value)} className="ec-select">
                   {!COMMON_TIMEZONES.includes(timezone) && <option value={timezone}>{timezone}</option>}
                   {COMMON_TIMEZONES.map((tz) => (
                     <option key={tz} value={tz}>
@@ -322,11 +385,7 @@ export function AuthGate() {
               </FormField>
 
               <FormField label="Currency" required>
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="ec-select"
-                >
+                <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="ec-select">
                   {COMMON_CURRENCIES.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -345,12 +404,8 @@ export function AuthGate() {
                 />
               </FormField>
 
-              <div className="sm:col-span-2 flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="ec-btn-primary px-6 py-2.5"
-                >
+              <div className="sm:col-span-2 flex items-center justify-end gap-3 pt-3 border-t border-[var(--ec-border)]">
+                <button type="submit" disabled={submitting} className="ec-btn-primary px-6 py-2.5">
                   {submitting ? 'Creating Workspace...' : 'Create Institution & Start Setup'}
                 </button>
               </div>

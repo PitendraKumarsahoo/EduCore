@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BedDouble, BookOpen, Building2, Bus, Home, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { BedDouble, BookOpen, Building2, Bus, Download, Home, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
 import {
   deleteInstDoc,
@@ -16,6 +16,7 @@ import {
   DataTable,
   EmptyState,
   FormField,
+  MetricRing,
   Modal,
   PageHeader,
   StatCard,
@@ -231,28 +232,94 @@ export function CampusServicesModule() {
 
   // ===================== VIEW: TRANSPORT =====================
   if (isTransport) {
+    const activeRoutesCount = routes.filter((r) => r.status === 'active').length;
+    const totalSeats = routes.reduce((sum, r) => sum + (r.capacity || 0), 0);
+    const totalAssignedSeats = routes.reduce((sum, r) => sum + (r.assignedStudentIds?.length || 0), 0);
+    const seatUtilPct = totalSeats > 0 ? Math.round((totalAssignedSeats / totalSeats) * 100) : 0;
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Campus Services"
           icon={Bus}
           title="Transport & Vehicles"
           subtitle="Manage buses, routes, pickup/drop stops, vehicle capacity, and student assignments."
           actions={
-            canCreate && (
-              <button
-                type="button"
-                onClick={() => {
-                  setRouteForm({ capacity: 40, status: 'active', stops: [] });
-                  setRouteOpen(true);
-                }}
-                className="ec-btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                Add Route / Vehicle
-              </button>
-            )
+            <>
+              {canExport && routes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      'transport_routes',
+                      ['Route Name', 'Vehicle Number', 'Vehicle Type', 'Driver Name', 'Driver Phone', 'Capacity', 'Assigned Students', 'Monthly Fee', 'Status'],
+                      routes.map((r) => [
+                        r.routeName,
+                        r.vehicleNumber,
+                        r.vehicleType || 'Bus',
+                        r.driverName || '',
+                        r.driverPhone || '',
+                        r.capacity,
+                        r.assignedStudentIds?.length || 0,
+                        r.monthlyFee ?? '',
+                        r.status,
+                      ]),
+                    )
+                  }
+                  className="ec-btn-secondary"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+              {canCreate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRouteForm({ capacity: 40, status: 'active', stops: [] });
+                    setRouteOpen(true);
+                  }}
+                  className="ec-btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Route / Vehicle
+                </button>
+              )}
+            </>
           }
         />
+
+        {routes.length > 0 && (
+          <div className="ec-card ec-tint-orange p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+              <div className="flex items-center gap-4">
+                <MetricRing percent={seatUtilPct} size={60} strokeWidth={6} color="#F59E0B" />
+                <div>
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Fleet Utilization</div>
+                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{seatUtilPct}%</div>
+                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+                    {totalAssignedSeats} of {totalSeats} seats filled
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Active Routes</div>
+                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{activeRoutesCount}</div>
+                <div className="text-[12px] text-[var(--ec-text-secondary)]">{routes.length} total vehicles configured</div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Total Fleet Capacity</div>
+                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{totalSeats}</div>
+                <div className="text-[12px] text-[var(--ec-text-secondary)]">Available seats across routes</div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Assigned Students</div>
+                <div className="text-[22px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{totalAssignedSeats}</div>
+                <div className="text-[12px] text-[var(--ec-text-secondary)]">{Math.max(0, totalSeats - totalAssignedSeats)} seats open</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {routes.length === 0 ? (
           <EmptyState
@@ -266,29 +333,38 @@ export function CampusServicesModule() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {routes.map((r) => {
               const assignedCount = r.assignedStudentIds?.length || 0;
+              const routeFillPct = r.capacity > 0 ? Math.min(100, Math.round((assignedCount / r.capacity) * 100)) : 0;
               return (
-                <div key={r.id} className="ec-card border-t-2 border-t-orange-600 p-5 sm:p-6 space-y-3.5">
+                <div key={r.id} className="ec-card p-5 sm:p-6 space-y-3.5 hover:border-[var(--ec-border-strong)] transition-colors">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-[17px] font-semibold text-slate-900">{r.routeName}</h3>
-                      <div className="text-[13.5px] text-slate-500 mt-1">
-                        Vehicle: <span className="font-mono font-medium text-slate-700">{r.vehicleNumber}</span> · Driver: {r.driverName || '—'} ({r.driverPhone || '—'})
+                      <h3 className="text-[17px] font-semibold text-[var(--ec-text-primary)]">{r.routeName}</h3>
+                      <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1">
+                        Vehicle: <span className="font-mono font-medium text-[var(--ec-text-primary)]">{r.vehicleNumber}</span> · Driver: {r.driverName || '—'} ({r.driverPhone || '—'})
                       </div>
                     </div>
                     <StatusBadge status={r.status} />
                   </div>
-                  <div className="text-[14px] text-slate-600 flex flex-wrap gap-5">
-                    <span>Capacity: <strong className="font-mono text-slate-900">{assignedCount} / {r.capacity}</strong></span>
-                    {r.monthlyFee !== undefined && (
-                      <span>Monthly Fee: <strong className="font-mono text-slate-900">{formatCurrency(r.monthlyFee, currency)}</strong></span>
-                    )}
+                  <div className="space-y-2">
+                    <div className="text-[14px] text-[var(--ec-text-secondary)] flex flex-wrap items-center justify-between gap-3">
+                      <span>Capacity: <strong className="font-mono text-[var(--ec-text-primary)]">{assignedCount} / {r.capacity}</strong> ({routeFillPct}%)</span>
+                      {r.monthlyFee !== undefined && (
+                        <span>Monthly Fee: <strong className="font-mono text-[var(--ec-text-primary)]">{formatCurrency(r.monthlyFee, currency)}</strong></span>
+                      )}
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#F97370] transition-all duration-300"
+                        style={{ width: `${routeFillPct}%` }}
+                      />
+                    </div>
                   </div>
                   {canEdit && (
-                    <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+                    <div className="flex items-center justify-between pt-3 border-t border-[var(--ec-border)]">
                       <button
                         type="button"
                         onClick={() => setAssignRoute(r)}
-                        className="text-[13.5px] font-semibold text-blue-800 hover:underline"
+                        className="text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                       >
                         Manage Assigned Students ({assignedCount})
                       </button>
@@ -296,7 +372,7 @@ export function CampusServicesModule() {
                         <button
                           type="button"
                           onClick={() => deleteInstDoc(institution!.id, 'transport_routes', r.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                          className="p-1.5 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded-[8px] hover:bg-rose-500/10 transition-colors"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -361,7 +437,7 @@ export function CampusServicesModule() {
             <FormField label={`Monthly Fee (${currency})`}>
               <input type="number" min={0} step="0.01" value={routeForm.monthlyFee ?? ''} onChange={(e) => setRouteForm((p) => ({ ...p, monthlyFee: e.target.value ? Number(e.target.value) : undefined }))} className="ec-input font-mono" />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setRouteOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" className="ec-btn-primary">Save Route</button>
             </div>
@@ -402,13 +478,13 @@ export function CampusServicesModule() {
               </div>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {(assignRoute.assignedStudentIds || []).length === 0 ? (
-                  <p className="text-[14px] text-slate-500">No students assigned to this route yet.</p>
+                  <p className="text-[14px] text-[var(--ec-text-secondary)]">No students assigned to this route yet.</p>
                 ) : (
                   (assignRoute.assignedStudentIds || []).map((sid) => {
                     const st = studentMap.get(sid);
                     return (
-                      <div key={sid} className="flex items-center justify-between p-3 border border-slate-200 rounded-[10px] text-[14.5px]">
-                        <span className="font-medium text-slate-900">{st ? `${st.firstName} ${st.lastName} (${st.studentCode})` : sid}</span>
+                      <div key={sid} className="flex items-center justify-between p-3 bg-[var(--ec-surface-elevated)] border border-[var(--ec-border)] rounded-[10px] text-[14.5px]">
+                        <span className="font-medium text-[var(--ec-text-primary)]">{st ? `${st.firstName} ${st.lastName} (${st.studentCode})` : sid}</span>
                         <button
                           type="button"
                           onClick={async () => {
@@ -417,7 +493,7 @@ export function CampusServicesModule() {
                             await saveInstDoc(institution.id, 'transport_routes', assignRoute.id, { ...assignRoute, assignedStudentIds: nextIds, updatedAt: nowIso() }, false);
                             setAssignRoute({ ...assignRoute, assignedStudentIds: nextIds });
                           }}
-                          className="text-[13.5px] font-medium text-red-700 hover:underline"
+                          className="text-[13.5px] font-medium text-rose-600 dark:text-rose-400 hover:underline"
                         >
                           Remove
                         </button>
@@ -437,10 +513,12 @@ export function CampusServicesModule() {
   if (isHostel) {
     const occupiedCount = allocations.filter((a) => a.status === 'occupied').length;
     const totalBeds = hostels.reduce((s, h) => s + h.totalBeds, 0);
+    const hostelOccupancyPct = totalBeds > 0 ? Math.round((occupiedCount / totalBeds) * 100) : 0;
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Campus Services"
           icon={Home}
           title="Hostel & Accommodation"
           subtitle="Manage residential buildings, room & bed capacity, student allocations, and check-ins."
@@ -467,10 +545,21 @@ export function CampusServicesModule() {
           }
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-          <StatCard label="Hostels" value={hostels.length} icon={Building2} accent="purple" />
-          <StatCard label="Occupied Beds" value={occupiedCount} icon={BedDouble} accent="indigo" />
-          <StatCard label="Vacant Beds" value={Math.max(0, totalBeds - occupiedCount)} icon={Home} accent="emerald" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 ec-card ec-tint-purple p-5 flex items-center gap-5">
+            <MetricRing percent={hostelOccupancyPct} size={64} strokeWidth={6} color="#8B5CF6" />
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Bed Occupancy</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{hostelOccupancyPct}%</div>
+              <div className="text-[13px] text-[var(--ec-text-secondary)]">
+                {occupiedCount} occupied · {Math.max(0, totalBeds - occupiedCount)} vacant of {totalBeds} beds
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <StatCard label="Hostel Buildings" value={hostels.length} icon={Building2} accent="purple" />
+            <StatCard label="Occupied Beds" value={occupiedCount} icon={BedDouble} accent="blue" />
+          </div>
         </div>
 
         {hostels.length === 0 ? (
@@ -486,17 +575,27 @@ export function CampusServicesModule() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {hostels.map((h) => {
                 const occ = allocations.filter((a) => a.hostelId === h.id && a.status === 'occupied').length;
+                const occPct = h.totalBeds > 0 ? Math.min(100, Math.round((occ / h.totalBeds) * 100)) : 0;
                 return (
-                  <div key={h.id} className="ec-card border-t-2 border-t-purple-600 p-5 space-y-2.5">
+                  <div key={h.id} className="ec-card p-5 space-y-3 hover:border-[var(--ec-border-strong)] transition-colors">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-[16px] font-semibold text-slate-900">{h.name}</h3>
-                        <div className="text-[13.5px] text-slate-500 mt-0.5">Warden: {h.wardenName || '—'}</div>
+                        <h3 className="text-[16px] font-semibold text-[var(--ec-text-primary)]">{h.name}</h3>
+                        <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">Warden: {h.wardenName || '—'}</div>
                       </div>
                       <StatusBadge status={h.status} />
                     </div>
-                    <div className="text-[14px] text-slate-600 pt-1">
-                      Occupancy: <span className="font-mono font-semibold text-slate-900">{occ} / {h.totalBeds} beds</span> · {h.totalRooms} rooms
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-[13.5px] text-[var(--ec-text-secondary)]">
+                        <span>Occupancy: <span className="font-mono font-semibold text-[var(--ec-text-primary)]">{occ} / {h.totalBeds} beds</span></span>
+                        <span className="font-mono text-[12.5px]">{h.totalRooms} rooms</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-300"
+                          style={{ width: `${occPct}%` }}
+                        />
+                      </div>
                     </div>
                   </div>
                 );
@@ -506,12 +605,34 @@ export function CampusServicesModule() {
             <DataTable
               rows={allocations}
               loading={hostelLoading}
+              searchPlaceholder="Search allocations by student, hostel, room..."
+              searchFilter={(a, q) =>
+                `${a.studentName || ''} ${a.hostelName || ''} ${a.roomNumber} ${a.bedNumber} ${a.status}`.toLowerCase().includes(q)
+              }
+              onExport={
+                canExport
+                  ? (rows) =>
+                      exportToCsv(
+                        'hostel_allocations',
+                        ['Student', 'Hostel', 'Room', 'Bed', 'Check-In Date', 'Check-Out Date', 'Status'],
+                        rows.map((a) => [
+                          a.studentName || a.studentId,
+                          a.hostelName || a.hostelId,
+                          a.roomNumber,
+                          a.bedNumber,
+                          a.checkInDate,
+                          a.checkOutDate || '',
+                          a.status,
+                        ]),
+                      )
+                  : undefined
+              }
               columns={[
-                { key: 'stu', header: 'Student', render: (a) => <span className="font-medium text-slate-900">{a.studentName || a.studentId}</span> },
-                { key: 'hostel', header: 'Hostel', render: (a) => a.hostelName || a.hostelId },
-                { key: 'room', header: 'Room / Bed', render: (a) => `Room ${a.roomNumber} · Bed ${a.bedNumber}` },
-                { key: 'in', header: 'Check-In', render: (a) => formatDate(a.checkInDate) },
-                { key: 'status', header: 'Status', render: (a) => <StatusBadge status={a.status} /> },
+                { key: 'stu', header: 'Student', sortValue: (a) => a.studentName || '', render: (a) => <span className="font-medium text-[var(--ec-text-primary)]">{a.studentName || a.studentId}</span> },
+                { key: 'hostel', header: 'Hostel', sortValue: (a) => a.hostelName || '', render: (a) => a.hostelName || a.hostelId },
+                { key: 'room', header: 'Room / Bed', sortValue: (a) => `${a.roomNumber} ${a.bedNumber}`, render: (a) => `Room ${a.roomNumber} · Bed ${a.bedNumber}` },
+                { key: 'in', header: 'Check-In', sortValue: (a) => a.checkInDate, render: (a) => formatDate(a.checkInDate) },
+                { key: 'status', header: 'Status', sortValue: (a) => a.status, render: (a) => <StatusBadge status={a.status} /> },
                 {
                   key: 'actions',
                   header: 'Action',
@@ -531,12 +652,12 @@ export function CampusServicesModule() {
                           );
                           pushToast('success', 'Student checked out.');
                         }}
-                        className="text-[13.5px] font-semibold text-blue-800 hover:underline"
+                        className="text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                       >
                         Check Out
                       </button>
                     ) : (
-                      <span className="text-[13px] text-slate-400">—</span>
+                      <span className="text-[13px] text-[var(--ec-text-muted)]">—</span>
                     ),
                 },
               ]}
@@ -592,7 +713,7 @@ export function CampusServicesModule() {
                 <input value={hostelForm.wardenPhone || ''} onChange={(e) => setHostelForm((p) => ({ ...p, wardenPhone: e.target.value }))} className="ec-input" />
               </FormField>
             </div>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setHostelOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" className="ec-btn-primary">Save Hostel</button>
             </div>
@@ -656,7 +777,7 @@ export function CampusServicesModule() {
                 <input required value={allocForm.bedNumber || ''} onChange={(e) => setAllocForm((p) => ({ ...p, bedNumber: e.target.value }))} className="ec-input" />
               </FormField>
             </div>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setAllocOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" className="ec-btn-primary">Allocate</button>
             </div>
@@ -667,9 +788,19 @@ export function CampusServicesModule() {
   }
 
   // ===================== VIEW: LIBRARY =====================
+  const totalCopies = libraryBooks.reduce((s, b) => s + (b.quantity || 0), 0);
+  const availableCopies = libraryBooks.reduce((s, b) => s + (b.availableQuantity || 0), 0);
+  const availPct = totalCopies > 0 ? Math.round((availableCopies / totalCopies) * 100) : 0;
+  const activeIssuedCount = libraryTransactions.filter((t) => t.status === 'issued').length;
+  const todayStr = todayDateStr();
+  const reservedOrOverdueCount = libraryTransactions.filter(
+    (t) => t.status === 'reserved' || (t.status === 'issued' && t.dueDate < todayStr),
+  ).length;
+
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Campus Services"
         icon={BookOpen}
         title="Library Management"
         subtitle="Manage book catalog, issue/return/renew/reserve workflows, and overdue fines."
@@ -687,6 +818,36 @@ export function CampusServicesModule() {
           )
         }
       />
+
+      <div className="ec-card ec-tint-teal p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+          <div className="flex items-center gap-4">
+            <MetricRing percent={availPct} size={60} strokeWidth={6} color="#0D9488" />
+            <div>
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F766E] dark:text-[#2DD4BF]">Shelf Availability</div>
+              <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{availPct}%</div>
+              <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+                {availableCopies} of {totalCopies} copies on shelf
+              </div>
+            </div>
+          </div>
+          <div className="p-3 rounded-[12px] ec-tint-teal border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F766E] dark:text-[#2DD4BF]">Catalog Titles</div>
+            <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{libraryBooks.length}</div>
+            <div className="text-[12px] text-[var(--ec-text-secondary)]">{totalCopies} total copies</div>
+          </div>
+          <div className="p-3 rounded-[12px] ec-tint-blue border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Currently Issued</div>
+            <div className="text-[22px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{activeIssuedCount}</div>
+            <div className="text-[12px] text-[var(--ec-text-secondary)]">Active loans</div>
+          </div>
+          <div className="p-3 rounded-[12px] ec-tint-orange border">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Reserved / Overdue</div>
+            <div className="text-[22px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{reservedOrOverdueCount}</div>
+            <div className="text-[12px] text-[var(--ec-text-secondary)]">{libraryTransactions.length} total logs</div>
+          </div>
+        </div>
+      </div>
 
       <Tabs
         value={libTab}
@@ -722,8 +883,8 @@ export function CampusServicesModule() {
               sortValue: (b) => b.title,
               render: (b) => (
                 <div>
-                  <div className="font-medium text-slate-900">{b.title}</div>
-                  <div className="text-[13px] text-slate-500">{b.author}</div>
+                  <div className="font-medium text-[var(--ec-text-primary)]">{b.title}</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)]">{b.author}</div>
                 </div>
               ),
             },
@@ -743,12 +904,12 @@ export function CampusServicesModule() {
                       setIssueBookTarget(b);
                       setBorrowerId('');
                     }}
-                    className="px-3 py-1.5 text-[13px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-[8px] hover:bg-blue-100 transition-colors"
+                    className="px-3 py-1.5 text-[13px] font-medium text-[var(--ec-primary-text)] bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] hover:opacity-90 transition-opacity"
                   >
                     {b.availableQuantity > 0 ? 'Issue' : 'Reserve'}
                   </button>
                 ) : (
-                  <span className="text-[13px] text-slate-400">—</span>
+                  <span className="text-[13px] text-[var(--ec-text-muted)]">—</span>
                 ),
             },
           ]}
@@ -768,20 +929,40 @@ export function CampusServicesModule() {
           loading={dataLoading}
           searchPlaceholder="Search transactions by book, borrower..."
           searchFilter={(t, q) => `${t.bookTitle || ''} ${t.borrowerName || ''} ${t.status}`.toLowerCase().includes(q)}
+          onExport={
+            canExport
+              ? (rows) =>
+                  exportToCsv(
+                    'library_transactions',
+                    ['Book Title', 'Borrower', 'Borrower Type', 'Issue Date', 'Due Date', 'Return Date', 'Fine', 'Status'],
+                    rows.map((t) => [
+                      t.bookTitle || t.bookId,
+                      t.borrowerName || t.borrowerId,
+                      t.borrowerType,
+                      t.issueDate,
+                      t.dueDate,
+                      t.returnDate || '',
+                      t.fineAmount ?? 0,
+                      t.status,
+                    ]),
+                  )
+              : undefined
+          }
           columns={[
-            { key: 'book', header: 'Book', render: (t) => <span className="font-medium text-slate-900">{t.bookTitle || t.bookId}</span> },
+            { key: 'book', header: 'Book', sortValue: (t) => t.bookTitle || '', render: (t) => <span className="font-medium text-[var(--ec-text-primary)]">{t.bookTitle || t.bookId}</span> },
             {
               key: 'borrower',
               header: 'Borrower',
+              sortValue: (t) => t.borrowerName || '',
               render: (t) => (
                 <div>
-                  <div className="font-medium text-slate-900">{t.borrowerName || t.borrowerId}</div>
-                  <div className="text-[13px] text-slate-500 capitalize">{t.borrowerType}</div>
+                  <div className="font-medium text-[var(--ec-text-primary)]">{t.borrowerName || t.borrowerId}</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)] capitalize">{t.borrowerType}</div>
                 </div>
               ),
             },
-            { key: 'issued', header: 'Issued / Due', render: (t) => <span className="text-[13.5px]">{formatDate(t.issueDate)} → {formatDate(t.dueDate)}</span> },
-            { key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
+            { key: 'issued', header: 'Issued / Due', sortValue: (t) => t.issueDate, render: (t) => <span className="text-[13.5px]">{formatDate(t.issueDate)} → {formatDate(t.dueDate)}</span> },
+            { key: 'status', header: 'Status', sortValue: (t) => t.status, render: (t) => <StatusBadge status={t.status} /> },
             {
               key: 'actions',
               header: 'Actions',
@@ -812,7 +993,7 @@ export function CampusServicesModule() {
                     </button>
                   </div>
                 ) : (
-                  <span className="text-[13.5px] text-slate-500">{t.fineAmount ? `Fine: ${formatCurrency(t.fineAmount, currency)}` : '—'}</span>
+                  <span className="text-[13.5px] text-[var(--ec-text-secondary)]">{t.fineAmount ? `Fine: ${formatCurrency(t.fineAmount, currency)}` : '—'}</span>
                 ),
             },
           ]}
@@ -846,7 +1027,7 @@ export function CampusServicesModule() {
               <input value={bookForm.publisher || ''} onChange={(e) => setBookForm((p) => ({ ...p, publisher: e.target.value }))} className="ec-input" />
             </FormField>
           </div>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setBookOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save Book</button>
           </div>
@@ -885,7 +1066,7 @@ export function CampusServicesModule() {
           <FormField label="Due Date" required>
             <input type="date" required value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="ec-input" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setIssueBookTarget(null)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Confirm</button>
           </div>
@@ -905,7 +1086,7 @@ export function CampusServicesModule() {
           <FormField label={`Fine Amount (${currency})`}>
             <input type="number" min={0} step="0.01" value={returnFine} onChange={(e) => setReturnFine(e.target.value)} className="ec-input font-mono" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setReturnTarget(null)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Complete Return</button>
           </div>

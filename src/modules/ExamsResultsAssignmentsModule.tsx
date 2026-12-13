@@ -24,6 +24,7 @@ import {
   EmptyState,
   FormField,
   FormSection,
+  MetricRing,
   Modal,
   PageHeader,
   SectionCard,
@@ -479,26 +480,81 @@ export function ExamsResultsAssignmentsModule() {
         ? assignments
         : assignments.filter((a) => students.some((s) => s.classId === a.classId));
 
+    const visibleAssignmentIds = new Set(visibleAssignments.map((a) => a.id));
+    const relevantSubmissions = submissions.filter((s) => visibleAssignmentIds.has(s.assignmentId));
+    const gradedCount = relevantSubmissions.filter((s) => s.status === 'graded').length;
+    const pendingGradingCount = relevantSubmissions.filter((s) => s.status !== 'graded').length;
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Assessment & Exams"
           icon={FileText}
           title="Homework & Assignments"
           subtitle="Create class assignments, upload study prompts, collect student submissions, and grade work."
           actions={
-            canCreate &&
-            isStaffTeacher && (
-              <button
-                type="button"
-                onClick={() => setAsgnModalOpen(true)}
-                className="ec-btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                New Assignment
-              </button>
-            )
+            <>
+              {canExport && visibleAssignments.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      'assignments',
+                      ['Title', 'Class', 'Subject', 'Due Date', 'Max Marks', 'Faculty', 'Submissions', 'Status'],
+                      visibleAssignments.map((a) => [
+                        a.title,
+                        classMap.get(a.classId) || a.classId,
+                        a.subjectName || subjectMap.get(a.subjectId)?.name || a.subjectId,
+                        a.dueDate,
+                        a.maxMarks ?? 100,
+                        a.facultyName || '',
+                        submissions.filter((s) => s.assignmentId === a.id).length,
+                        a.status,
+                      ]),
+                    )
+                  }
+                  className="ec-btn-secondary"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+              {canCreate && isStaffTeacher && (
+                <button
+                  type="button"
+                  onClick={() => setAsgnModalOpen(true)}
+                  className="ec-btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  New Assignment
+                </button>
+              )}
+            </>
           }
         />
+
+        {visibleAssignments.length > 0 && (
+          <div className="ec-card ec-tint-purple p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Active Assignments</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{visibleAssignments.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Submissions Received</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{relevantSubmissions.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Graded Work</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{gradedCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{pendingGradingCount}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {visibleAssignments.length === 0 ? (
           <EmptyState
@@ -514,28 +570,28 @@ export function ExamsResultsAssignmentsModule() {
               const mySub = submissions.find((s) => s.assignmentId === a.id && s.studentUid === userAccount?.uid);
               const totalSubs = submissions.filter((s) => s.assignmentId === a.id).length;
               return (
-                <div key={a.id} className="ec-card border-t-2 border-t-indigo-600 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div key={a.id} className="ec-card-interactive p-5 sm:p-6 flex flex-col justify-between gap-4">
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="text-[17px] font-semibold text-slate-900">{a.title}</h3>
-                        <div className="text-[13.5px] text-slate-500 mt-1">
+                        <h3 className="text-[17px] font-semibold text-[var(--ec-text-primary)]">{a.title}</h3>
+                        <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1">
                           {classMap.get(a.classId) || a.classId} · {a.subjectName || subjectMap.get(a.subjectId)?.name}
                         </div>
                       </div>
                       <StatusBadge status={a.status} />
                     </div>
-                    {a.description && <p className="text-[14.5px] text-slate-600 mt-3 leading-relaxed">{a.description}</p>}
-                    <div className="text-[13.5px] text-slate-500 mt-3.5 flex flex-wrap gap-4">
-                      <span>Due: <strong className="font-medium text-slate-700">{formatDate(a.dueDate)}</strong></span>
-                      <span>Max Marks: <strong className="font-medium text-slate-700 tabular-nums">{a.maxMarks ?? 100}</strong></span>
-                      <span>By: <strong className="font-medium text-slate-700">{a.facultyName || 'Faculty'}</strong></span>
+                    {a.description && <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-3 leading-relaxed">{a.description}</p>}
+                    <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-3.5 flex flex-wrap gap-4">
+                      <span>Due: <strong className="font-medium text-[var(--ec-text-primary)] tabular-nums">{formatDate(a.dueDate)}</strong></span>
+                      <span>Max Marks: <strong className="font-medium text-[var(--ec-text-primary)] tabular-nums">{a.maxMarks ?? 100}</strong></span>
+                      <span>By: <strong className="font-medium text-[var(--ec-text-primary)]">{a.facultyName || 'Faculty'}</strong></span>
                     </div>
                     {a.attachmentDataUrl && (
                       <a
                         href={a.attachmentDataUrl}
                         download={a.attachmentName || 'assignment'}
-                        className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-blue-800 hover:underline mt-3"
+                        className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--ec-primary-text)] hover:underline mt-3"
                       >
                         <Download className="w-4 h-4" />
                         {a.attachmentName || 'Download Attachment'}
@@ -543,15 +599,15 @@ export function ExamsResultsAssignmentsModule() {
                     )}
                   </div>
 
-                  <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="pt-3.5 border-t border-[var(--ec-border)] flex items-center justify-between gap-3">
                     {isStaffTeacher ? (
                       <>
-                        <span className="text-[13.5px] text-slate-600 font-medium">{totalSubs} submissions received</span>
+                        <span className="text-[13.5px] text-[var(--ec-text-secondary)] font-medium tabular-nums">{totalSubs} submissions received</span>
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() => setGradingAsgn(a)}
-                            className="px-3.5 py-1.5 text-[13.5px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-[8px] hover:bg-blue-100 transition-colors"
+                            className="px-3.5 py-1.5 text-[13.5px] font-medium text-[var(--ec-primary-text)] bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] hover:brightness-105 transition-all"
                           >
                             Review & Grade
                           </button>
@@ -559,7 +615,7 @@ export function ExamsResultsAssignmentsModule() {
                             <button
                               type="button"
                               onClick={() => deleteInstDoc(institution!.id, 'assignments', a.id)}
-                              className="p-2 text-slate-400 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                              className="p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-danger-text)] rounded-[8px] hover:bg-[var(--ec-danger-soft)] transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -572,13 +628,13 @@ export function ExamsResultsAssignmentsModule() {
                           <div className="flex items-center gap-2 text-[13.5px]">
                             <StatusBadge status={mySub.status} />
                             {mySub.marksAwarded !== undefined && (
-                              <span className="font-mono font-semibold text-slate-900">
+                              <span className="font-mono font-semibold text-[var(--ec-text-primary)] tabular-nums">
                                 Score: {mySub.marksAwarded} / {a.maxMarks ?? 100}
                               </span>
                             )}
                           </div>
                         ) : (
-                          <span className="text-[13.5px] text-slate-500">Not submitted yet</span>
+                          <span className="text-[13.5px] text-[var(--ec-text-secondary)]">Not submitted yet</span>
                         )}
                         {member?.role === 'student' && (
                           <button
@@ -683,10 +739,10 @@ export function ExamsResultsAssignmentsModule() {
                     pushToast('error', formatUserFriendlyError(err, 'Attachment too large.'));
                   }
                 }}
-                className="w-full text-[13.5px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-slate-300 file:text-[13px] file:font-medium file:bg-white file:text-slate-700 hover:file:bg-slate-50"
+                className="w-full text-[13.5px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
               />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setAsgnModalOpen(false)} className="ec-btn-secondary">
                 Cancel
               </button>
@@ -728,10 +784,10 @@ export function ExamsResultsAssignmentsModule() {
                     pushToast('error', formatUserFriendlyError(err, 'File too large.'));
                   }
                 }}
-                className="w-full text-[13.5px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-slate-300 file:text-[13px] file:font-medium file:bg-white file:text-slate-700 hover:file:bg-slate-50"
+                className="w-full text-[13.5px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
               />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setSubmitModalAsgn(null)} className="ec-btn-secondary">
                 Cancel
               </button>
@@ -753,22 +809,22 @@ export function ExamsResultsAssignmentsModule() {
           {gradingAsgn && (
             <div className="space-y-4">
               {submissions.filter((s) => s.assignmentId === gradingAsgn.id).length === 0 ? (
-                <p className="text-[14.5px] text-slate-500 py-4">No student submissions received yet.</p>
+                <p className="text-[14.5px] text-[var(--ec-text-secondary)] py-4">No student submissions received yet.</p>
               ) : (
                 submissions
                   .filter((s) => s.assignmentId === gradingAsgn.id)
                   .map((subm) => (
-                    <div key={subm.id} className="p-4 border border-slate-200 rounded-[10px] space-y-3 bg-white">
+                    <div key={subm.id} className="p-4 border border-[var(--ec-border)] rounded-[10px] space-y-3 bg-[var(--ec-surface-elevated)]">
                       <div className="flex items-center justify-between gap-2">
                         <div>
-                          <div className="font-semibold text-[15px] text-slate-900">{subm.studentName || subm.studentId}</div>
-                          <div className="text-[13px] text-slate-500 mt-0.5">Submitted: {formatDate(subm.submittedAt)}</div>
+                          <div className="font-semibold text-[15px] text-[var(--ec-text-primary)]">{subm.studentName || subm.studentId}</div>
+                          <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">Submitted: {formatDate(subm.submittedAt)}</div>
                         </div>
                         <StatusBadge status={subm.status} />
                       </div>
-                      {subm.notes && <div className="text-[14px] text-slate-700 bg-slate-50 p-3 rounded-[8px] border border-slate-100">{subm.notes}</div>}
+                      {subm.notes && <div className="text-[14px] text-[var(--ec-text-primary)] bg-[var(--ec-surface-muted)] p-3 rounded-[8px] border border-[var(--ec-border)]">{subm.notes}</div>}
                       {subm.attachmentDataUrl && (
-                        <a href={subm.attachmentDataUrl} download={subm.attachmentName || 'submission'} className="text-[13.5px] font-semibold text-blue-800 hover:underline inline-flex items-center gap-1.5">
+                        <a href={subm.attachmentDataUrl} download={subm.attachmentName || 'submission'} className="text-[13.5px] font-semibold text-[var(--ec-primary-text)] hover:underline inline-flex items-center gap-1.5">
                           <Download className="w-4 h-4" />
                           Download: {subm.attachmentName}
                         </a>
@@ -786,7 +842,7 @@ export function ExamsResultsAssignmentsModule() {
                               [subm.id]: { marks: e.target.value, feedback: p[subm.id]?.feedback ?? subm.feedback ?? '' },
                             }))
                           }
-                          className="w-28 px-3 py-2 text-[14px] border border-slate-300 rounded-[8px] font-mono"
+                          className="ec-input !w-28 !py-2 font-mono"
                         />
                         <input
                           type="text"
@@ -798,7 +854,7 @@ export function ExamsResultsAssignmentsModule() {
                               [subm.id]: { marks: p[subm.id]?.marks ?? String(subm.marksAwarded ?? ''), feedback: e.target.value },
                             }))
                           }
-                          className="flex-1 min-w-[180px] px-3 py-2 text-[14px] border border-slate-300 rounded-[8px]"
+                          className="ec-input flex-1 min-w-[180px] !py-2"
                         />
                         <button
                           type="button"
@@ -867,10 +923,17 @@ export function ExamsResultsAssignmentsModule() {
     }, [examMarks, students, classMap, institution?.gradingScale, activeResExam?.enableRanking]);
 
     const marksheetRow = studentSummaries.find((r) => r.studentId === marksheetStudentId);
+    const passedStudents = studentSummaries.filter((r) => r.resultStatus === 'pass').length;
+    const passRatePct = studentSummaries.length > 0 ? Math.round((passedStudents / studentSummaries.length) * 100) : 0;
+    const avgScorePct =
+      studentSummaries.length > 0
+        ? Math.round(studentSummaries.reduce((acc, r) => acc + r.percentage, 0) / studentSummaries.length)
+        : 0;
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Assessment & Exams"
           icon={Award}
           title="Results & Marksheets"
           subtitle="Enter subject marks, publish official results, compute GPA/grades, and print marksheets."
@@ -965,10 +1028,10 @@ export function ExamsResultsAssignmentsModule() {
             {selectedExamId && selectedSubjectId && (
               <div>
                 {eligibleStudentsForMarks.length === 0 ? (
-                  <p className="text-[14.5px] text-slate-500">No active students enrolled for this exam's class.</p>
+                  <p className="text-[14.5px] text-[var(--ec-text-secondary)]">No active students enrolled for this exam's class.</p>
                 ) : (
                   <div className="space-y-4">
-                    <div className="overflow-x-auto border border-slate-200 rounded-[10px]">
+                    <div className="overflow-x-auto border border-[var(--ec-border)] rounded-[10px]">
                       <table className="ec-table">
                         <thead className="ec-thead">
                           <tr>
@@ -990,10 +1053,10 @@ export function ExamsResultsAssignmentsModule() {
                             const rem = draft ? draft.remarks : existing?.remarks || '';
                             return (
                               <tr key={stu.id} className="ec-tr">
-                                <td className="ec-td font-medium text-slate-900">
+                                <td className="ec-td font-medium text-[var(--ec-text-primary)]">
                                   {stu.firstName} {stu.lastName}
                                 </td>
-                                <td className="ec-td font-mono text-[13px] text-slate-500">{stu.rollNumber || stu.studentCode}</td>
+                                <td className="ec-td font-mono text-[13px] text-[var(--ec-text-secondary)]">{stu.rollNumber || stu.studentCode}</td>
                                 <td className="ec-td">
                                   <input
                                     type="number"
@@ -1008,7 +1071,7 @@ export function ExamsResultsAssignmentsModule() {
                                         [stu.id]: { marks: e.target.value, absent, remarks: rem },
                                       }))
                                     }
-                                    className="w-28 px-3 py-1.5 text-[14.5px] border border-slate-300 rounded-[8px] font-mono disabled:bg-slate-100"
+                                    className="ec-input !w-28 !py-1.5 font-mono"
                                   />
                                 </td>
                                 <td className="ec-td">
@@ -1021,7 +1084,7 @@ export function ExamsResultsAssignmentsModule() {
                                         [stu.id]: { marks: val, absent: e.target.checked, remarks: rem },
                                       }))
                                     }
-                                    className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                                    className="rounded border-[var(--ec-border-strong)] text-[var(--ec-primary)] focus:ring-[var(--ec-primary)]"
                                   />
                                 </td>
                                 <td className="ec-td">
@@ -1034,7 +1097,7 @@ export function ExamsResultsAssignmentsModule() {
                                         [stu.id]: { marks: val, absent, remarks: e.target.value },
                                       }))
                                     }
-                                    className="w-full max-w-xs px-3 py-1.5 text-[14px] border border-slate-300 rounded-[8px]"
+                                    className="ec-input max-w-xs !py-1.5 !text-[14px]"
                                   />
                                 </td>
                               </tr>
@@ -1058,6 +1121,39 @@ export function ExamsResultsAssignmentsModule() {
               </div>
             )}
           </SectionCard>
+        )}
+
+        {/* Result Cohort Overview Strip */}
+        {activeResExam && (
+          <div className="ec-card ec-tint-purple p-5 no-print">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+              <div className="flex items-center gap-4">
+                <MetricRing percent={passRatePct} size={60} strokeWidth={6} color="#8B5CF6" />
+                <div>
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Pass Rate</div>
+                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{passRatePct}%</div>
+                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+                    {passedStudents} of {studentSummaries.length} cleared
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Cohort Average</div>
+                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{avgScorePct}%</div>
+                <div className="text-[12px] text-[var(--ec-text-secondary)]">Across evaluated papers</div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Students Evaluated</div>
+                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{studentSummaries.length}</div>
+                <div className="text-[12px] text-[var(--ec-text-secondary)]">{examMarks.length} subject mark entries</div>
+              </div>
+              <div className="p-3 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399] mb-1.5">Publication State</div>
+                <StatusBadge status={activeResExam.status} />
+                <div className="text-[12px] text-[var(--ec-text-secondary)] mt-1 truncate">{activeResExam.name}</div>
+              </div>
+            </div>
+          </div>
         )}
 
         {/* Consolidated Results Table */}
@@ -1085,7 +1181,7 @@ export function ExamsResultsAssignmentsModule() {
           }
         >
           {studentSummaries.length === 0 ? (
-            <div className="p-10 text-center text-[15px] text-slate-500">
+            <div className="p-10 text-center text-[15px] text-[var(--ec-text-secondary)]">
               {isStaffTeacher
                 ? 'No marks entered for this examination yet.'
                 : 'No published examination results available yet.'}
@@ -1109,11 +1205,11 @@ export function ExamsResultsAssignmentsModule() {
                   {studentSummaries.map((r) => (
                     <tr key={r.studentId} className="ec-tr">
                       {activeResExam?.enableRanking && (
-                        <td className="ec-td font-mono font-semibold text-slate-800">#{r.rank}</td>
+                        <td className="ec-td font-mono font-semibold text-[var(--ec-primary-text)] tabular-nums">#{r.rank}</td>
                       )}
                       <td className="ec-td">
-                        <div className="font-medium text-slate-900">{r.studentName}</div>
-                        <div className="text-[13px] text-slate-500">Roll: {r.rollNumber}</div>
+                        <div className="font-medium text-[var(--ec-text-primary)]">{r.studentName}</div>
+                        <div className="text-[13px] text-[var(--ec-text-secondary)]">Roll: {r.rollNumber}</div>
                       </td>
                       <td className="ec-td">{r.className}</td>
                       <td className="ec-td text-right font-mono tabular-nums">
@@ -1121,8 +1217,8 @@ export function ExamsResultsAssignmentsModule() {
                       </td>
                       <td className="ec-td text-right font-mono tabular-nums">{r.percentage}%</td>
                       <td className="ec-td">
-                        <span className="font-semibold text-slate-900">{r.grade}</span>
-                        {r.gpa > 0 && <span className="text-[13px] text-slate-500 ml-1">({r.gpa} GPA)</span>}
+                        <span className="font-semibold text-[var(--ec-text-primary)]">{r.grade}</span>
+                        {r.gpa > 0 && <span className="text-[13px] text-[var(--ec-text-secondary)] ml-1 tabular-nums">({r.gpa} GPA)</span>}
                       </td>
                       <td className="ec-td">
                         <StatusBadge status={r.resultStatus} />
@@ -1131,7 +1227,7 @@ export function ExamsResultsAssignmentsModule() {
                         <button
                           type="button"
                           onClick={() => setMarksheetStudentId(r.studentId)}
-                          className="text-[13.5px] font-semibold text-blue-800 hover:underline"
+                          className="text-[13.5px] font-semibold text-[var(--ec-primary-text)] hover:underline"
                         >
                           View Marksheet
                         </button>
@@ -1162,47 +1258,47 @@ export function ExamsResultsAssignmentsModule() {
           }
         >
           {marksheetRow && (
-            <div className="print-surface space-y-5 text-[14.5px]">
+            <div className="print-surface bg-white text-slate-900 p-6 rounded-[12px] border border-slate-200 space-y-5 text-[14.5px]">
               <div className="text-center border-b border-slate-200 pb-4">
                 <div className="text-[20px] font-bold text-slate-900">{institution?.name}</div>
                 <div className="text-[13.5px] text-slate-500 mt-0.5">{activeResExam?.name} · Official Result Sheet</div>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-[13.5px] bg-slate-50 p-4 rounded-[10px] border border-slate-200">
+              <div className="grid grid-cols-2 gap-3 text-[13.5px] bg-slate-50 text-slate-700 p-4 rounded-[10px] border border-slate-200">
                 <div>Student Name: <span className="font-semibold text-slate-900">{marksheetRow.studentName}</span></div>
-                <div>Roll Number: <span className="font-mono">{marksheetRow.rollNumber}</span></div>
-                <div>Class: {marksheetRow.className}</div>
+                <div>Roll Number: <span className="font-mono text-slate-900">{marksheetRow.rollNumber}</span></div>
+                <div>Class: <span className="text-slate-900">{marksheetRow.className}</span></div>
                 <div className="flex items-center gap-2">
                   <span>Overall Outcome:</span>
                   <StatusBadge status={marksheetRow.resultStatus} size="sm" />
                 </div>
               </div>
               <div className="border border-slate-200 rounded-[10px] overflow-hidden">
-                <table className="ec-table">
-                  <thead className="ec-thead">
+                <table className="w-full text-left border-collapse text-[14px]">
+                  <thead className="bg-slate-100 border-b border-slate-200">
                     <tr>
-                      <th className="ec-th">Subject</th>
-                      <th className="ec-th text-right">Max Marks</th>
-                      <th className="ec-th text-right">Pass Marks</th>
-                      <th className="ec-th text-right">Obtained</th>
-                      <th className="ec-th">Grade</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider">Subject</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Max Marks</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Pass Marks</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Obtained</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider">Grade</th>
                     </tr>
                   </thead>
-                  <tbody className="ec-tbody">
+                  <tbody className="divide-y divide-slate-200 bg-white text-slate-800">
                     {marksheetRow.marks.map((m) => (
-                      <tr key={m.id} className="ec-tr">
-                        <td className="ec-td">{subjectMap.get(m.subjectId)?.name || m.subjectId}</td>
-                        <td className="ec-td text-right tabular-nums">{m.maxMarks}</td>
-                        <td className="ec-td text-right tabular-nums">{m.passingMarks ?? 0}</td>
-                        <td className="ec-td text-right font-mono tabular-nums">
+                      <tr key={m.id}>
+                        <td className="py-3 px-4">{subjectMap.get(m.subjectId)?.name || m.subjectId}</td>
+                        <td className="py-3 px-4 text-right tabular-nums">{m.maxMarks}</td>
+                        <td className="py-3 px-4 text-right tabular-nums">{m.passingMarks ?? 0}</td>
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium">
                           {m.isAbsent ? 'ABS' : m.marksObtained}
                         </td>
-                        <td className="ec-td font-medium">{m.grade || '—'}</td>
+                        <td className="py-3 px-4 font-medium">{m.grade || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <div className="flex flex-wrap justify-between items-center gap-3 p-4 border border-slate-200 rounded-[10px] bg-slate-50 text-[14px] font-semibold">
+              <div className="flex flex-wrap justify-between items-center gap-3 p-4 border border-slate-200 rounded-[10px] bg-slate-50 text-slate-900 text-[14px] font-semibold">
                 <span>Grand Total: {marksheetRow.totalObtained} / {marksheetRow.totalMax}</span>
                 <span>Percentage: {marksheetRow.percentage}%</span>
                 <span>Grade: {marksheetRow.grade}</span>
@@ -1215,14 +1311,56 @@ export function ExamsResultsAssignmentsModule() {
   }
 
   // ===================== VIEW: EXAMINATIONS =====================
+  const scheduledExamsCount = examinations.filter((ex) => ex.status === 'scheduled' || ex.status === 'ongoing').length;
+  const publishedExamsCount = examinations.filter((ex) => ex.status === 'published').length;
+  const totalExamPapers = examinations.reduce((sum, ex) => sum + (ex.subjects?.length || 0), 0);
+
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Assessment & Exams"
         icon={FileText}
         title="Examinations & Scheduling"
         subtitle="Configure internal, mid-term, semester, practical, and final exams with subject timetables."
         actions={
           <>
+            {canExport && examinations.length > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  exportToCsv(
+                    'examinations_schedule',
+                    ['Exam Name', 'Exam Type', 'Class', 'Start Date', 'End Date', 'Subject', 'Paper Date', 'Start Time', 'End Time', 'Room', 'Invigilator', 'Max Marks', 'Passing Marks', 'Status'],
+                    examinations.flatMap((ex) => {
+                      const clsName = classMap.get(ex.classId || '') || 'All Classes';
+                      if (!ex.subjects || ex.subjects.length === 0) {
+                        return [[ex.name, ex.examType.replace(/_/g, ' '), clsName, ex.startDate || '', ex.endDate || '', '', '', '', '', '', '', '', '', ex.status]];
+                      }
+                      return ex.subjects.map((sub) => [
+                        ex.name,
+                        ex.examType.replace(/_/g, ' '),
+                        clsName,
+                        ex.startDate || '',
+                        ex.endDate || '',
+                        sub.subjectName,
+                        sub.examDate,
+                        sub.startTime,
+                        sub.endTime,
+                        sub.room || '',
+                        sub.invigilatorName || '',
+                        sub.maxMarks,
+                        sub.passingMarks,
+                        ex.status,
+                      ]);
+                    }),
+                  )
+                }
+                className="ec-btn-secondary"
+              >
+                <Download className="w-4 h-4" />
+                Export CSV
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.print()}
@@ -1245,6 +1383,29 @@ export function ExamsResultsAssignmentsModule() {
         }
       />
 
+      {examinations.length > 0 && (
+        <div className="ec-card ec-tint-pink p-5 no-print">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="p-3.5 rounded-[12px] ec-tint-pink border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#BE185D] dark:text-[#F472B6]">Exam Cycles</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{examinations.length}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Scheduled / Ongoing</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{scheduledExamsCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Published Cycles</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{publishedExamsCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Total Subject Papers</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{totalExamPapers}</div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {examinations.length === 0 ? (
         <EmptyState
           icon={Award}
@@ -1256,14 +1417,14 @@ export function ExamsResultsAssignmentsModule() {
       ) : (
         <div className="space-y-5 print-surface">
           {examinations.map((ex) => (
-            <div key={ex.id} className="ec-card overflow-hidden border-t-2 border-t-purple-600">
-              <div className="px-5 sm:px-6 py-4 bg-purple-50/40 border-b border-purple-200/70 flex flex-wrap items-center justify-between gap-3">
+            <div key={ex.id} className="ec-card overflow-hidden">
+              <div className="px-5 sm:px-6 py-4 bg-[var(--ec-surface-elevated)] border-b border-[var(--ec-border)] flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <h3 className="text-[17px] font-semibold text-slate-900">{ex.name}</h3>
+                    <h3 className="text-[17px] font-semibold text-[var(--ec-text-primary)]">{ex.name}</h3>
                     <StatusBadge status={ex.status} />
                   </div>
-                  <div className="text-[13.5px] text-slate-500 mt-1 capitalize">
+                  <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1 capitalize">
                     {ex.examType.replace(/_/g, ' ')} · {classMap.get(ex.classId || '') || 'All Classes'} ·{' '}
                     {ex.startDate ? `${formatDate(ex.startDate)} – ${formatDate(ex.endDate)}` : 'Dates TBA'}
                   </div>
@@ -1286,7 +1447,7 @@ export function ExamsResultsAssignmentsModule() {
                       <button
                         type="button"
                         onClick={() => setDeleteExam(ex)}
-                        className="p-2 text-slate-500 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                        className="p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-danger-text)] rounded-[8px] hover:bg-[var(--ec-danger-soft)] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1311,19 +1472,19 @@ export function ExamsResultsAssignmentsModule() {
                     <tbody className="ec-tbody">
                       {ex.subjects.map((sub, i) => (
                         <tr key={i} className="ec-tr">
-                          <td className="ec-td font-medium text-slate-900">{sub.subjectName}</td>
-                          <td className="ec-td">{formatDate(sub.examDate)}</td>
-                          <td className="ec-td font-mono text-[13px]">{sub.startTime} – {sub.endTime}</td>
+                          <td className="ec-td font-medium text-[var(--ec-text-primary)]">{sub.subjectName}</td>
+                          <td className="ec-td tabular-nums">{formatDate(sub.examDate)}</td>
+                          <td className="ec-td font-mono text-[13px] tabular-nums">{sub.startTime} – {sub.endTime}</td>
                           <td className="ec-td">{sub.room || '—'}</td>
                           <td className="ec-td">{sub.invigilatorName || '—'}</td>
-                          <td className="ec-td text-right font-mono text-[13.5px]">{sub.maxMarks} / {sub.passingMarks}</td>
+                          <td className="ec-td text-right font-mono text-[13.5px] tabular-nums">{sub.maxMarks} / {sub.passingMarks}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ) : (
-                <div className="px-6 py-4 text-[14px] text-slate-500">No subject schedules added to this exam yet.</div>
+                <div className="px-6 py-4 text-[14px] text-[var(--ec-text-secondary)]">No subject schedules added to this exam yet.</div>
               )}
             </div>
           ))}
@@ -1420,12 +1581,12 @@ export function ExamsResultsAssignmentsModule() {
                   ))}
                 </select>
               </FormField>
-              <label className="flex items-center gap-2.5 text-[14px] font-medium text-slate-700 pt-7 cursor-pointer">
+              <label className="flex items-center gap-2.5 text-[14px] font-medium text-[var(--ec-text-secondary)] pt-7 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={Boolean(examForm.enableRanking)}
                   onChange={(e) => setExamForm((p) => ({ ...p, enableRanking: e.target.checked }))}
-                  className="rounded border-slate-300 text-blue-800 focus:ring-blue-700"
+                  className="rounded border-[var(--ec-border-strong)] text-[var(--ec-primary)] focus:ring-[var(--ec-primary)]"
                 />
                 Enable Student Ranking
               </label>
@@ -1437,14 +1598,14 @@ export function ExamsResultsAssignmentsModule() {
               <button
                 type="button"
                 onClick={addSubjectRowToExam}
-                className="px-3.5 py-1.5 text-[13.5px] font-medium text-blue-800 bg-blue-50 border border-blue-200 rounded-[8px] hover:bg-blue-100 transition-colors"
+                className="px-3.5 py-1.5 text-[13.5px] font-medium text-[var(--ec-primary-text)] bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] rounded-[8px] hover:brightness-105 transition-all"
               >
                 + Add Subject Paper
               </button>
             </div>
             <div className="space-y-2.5 max-h-64 overflow-y-auto">
               {(examForm.subjects || []).map((row, idx) => (
-                <div key={idx} className="grid grid-cols-2 md:grid-cols-6 gap-2.5 p-3 bg-slate-50 border border-slate-200 rounded-[10px]">
+                <div key={idx} className="grid grid-cols-2 md:grid-cols-6 gap-2.5 p-3 ec-surface-subtle">
                   <select
                     value={row.subjectId}
                     onChange={(e) => {
@@ -1459,7 +1620,7 @@ export function ExamsResultsAssignmentsModule() {
                       };
                       setExamForm((p) => ({ ...p, subjects: next }));
                     }}
-                    className="px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                    className="ec-select !px-2.5 !py-2 !text-[13.5px]"
                   >
                     <option value="">Subject</option>
                     {subjects.map((s) => (
@@ -1476,7 +1637,7 @@ export function ExamsResultsAssignmentsModule() {
                       next[idx] = { ...row, examDate: e.target.value };
                       setExamForm((p) => ({ ...p, subjects: next }));
                     }}
-                    className="px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                    className="ec-input !px-2.5 !py-2 !text-[13.5px]"
                   />
                   <input
                     type="time"
@@ -1486,7 +1647,7 @@ export function ExamsResultsAssignmentsModule() {
                       next[idx] = { ...row, startTime: e.target.value };
                       setExamForm((p) => ({ ...p, subjects: next }));
                     }}
-                    className="px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                    className="ec-input !px-2.5 !py-2 !text-[13.5px]"
                   />
                   <input
                     placeholder="Room"
@@ -1496,7 +1657,7 @@ export function ExamsResultsAssignmentsModule() {
                       next[idx] = { ...row, room: e.target.value };
                       setExamForm((p) => ({ ...p, subjects: next }));
                     }}
-                    className="px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                    className="ec-input !px-2.5 !py-2 !text-[13.5px]"
                   />
                   <select
                     value={row.invigilatorId || ''}
@@ -1510,7 +1671,7 @@ export function ExamsResultsAssignmentsModule() {
                       };
                       setExamForm((p) => ({ ...p, subjects: next }));
                     }}
-                    className="px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                    className="ec-select !px-2.5 !py-2 !text-[13.5px]"
                   >
                     <option value="">Invigilator</option>
                     {facultyList.map((f) => (
@@ -1529,7 +1690,7 @@ export function ExamsResultsAssignmentsModule() {
                         next[idx] = { ...row, maxMarks: Number(e.target.value) };
                         setExamForm((p) => ({ ...p, subjects: next }));
                       }}
-                      className="w-20 px-2.5 py-2 text-[13.5px] border border-slate-300 rounded-[8px] bg-white"
+                      className="ec-input !w-20 !px-2.5 !py-2 !text-[13.5px]"
                       title="Max Marks"
                     />
                     <button
@@ -1540,7 +1701,7 @@ export function ExamsResultsAssignmentsModule() {
                           subjects: (p.subjects || []).filter((_, i) => i !== idx),
                         }))
                       }
-                      className="text-red-600 text-[16px] px-1.5 hover:bg-red-50 rounded"
+                      className="text-[var(--ec-danger-text)] text-[16px] px-1.5 hover:bg-[var(--ec-danger-soft)] rounded"
                       aria-label="Remove paper"
                     >
                       ×
@@ -1551,7 +1712,7 @@ export function ExamsResultsAssignmentsModule() {
             </div>
           </FormSection>
 
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setExamModalOpen(false)} className="ec-btn-secondary">
               Cancel
             </button>

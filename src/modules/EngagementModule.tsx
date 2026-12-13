@@ -28,7 +28,8 @@ import {
   nowIso,
   todayDateStr,
 } from '../utils/format';
-import { EmptyState, FormField, LoadingState, Modal, PageHeader, StatusBadge } from '../components/ui/Primitives';
+import { exportToCsv } from '../utils/csv';
+import { EmptyState, FormField, LoadingState, MetricRing, Modal, PageHeader, StatusBadge } from '../components/ui/Primitives';
 import type { CalendarEvent, DocumentRecord, MessageItem, Notice } from '../types';
 
 export function EngagementModule() {
@@ -54,6 +55,7 @@ export function EngagementModule() {
 
   const canCreate = can(activeModule, 'create');
   const canDelete = can(activeModule, 'delete');
+  const canExport = can(activeModule, 'export');
   const isAdminMgr = ['super_admin', 'institution_admin', 'principal', 'vice_principal', 'hod'].includes(
     member?.role || '',
   );
@@ -169,29 +171,83 @@ export function EngagementModule() {
   // ===================== VIEW: CALENDAR =====================
   if (isCalendar) {
     const sortedEvents = [...calendarEvents].sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const today = todayDateStr();
+    const upcomingEventsCount = sortedEvents.filter((ev) => ev.startDate >= today).length;
+    const examEventsCount = sortedEvents.filter((ev) => ev.eventType === 'exam').length;
+    const holidayEventsCount = sortedEvents.filter((ev) => ev.eventType === 'holiday').length;
+
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Communication & Events"
           icon={Calendar}
           title="Academic Calendar"
           subtitle="Manage academic milestones, examination periods, holidays, meetings, and deadlines."
           actions={
-            canCreate &&
-            isAdminMgr && (
-              <button
-                type="button"
-                onClick={() => {
-                  setEventForm({ eventType: 'academic', audience: 'all', startDate: todayDateStr() });
-                  setEventOpen(true);
-                }}
-                className="ec-btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                Add Event
-              </button>
-            )
+            <>
+              {canExport && sortedEvents.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      'calendar_events',
+                      ['Title', 'Type', 'Start Date', 'End Date', 'Audience', 'Location', 'Description'],
+                      sortedEvents.map((ev) => [
+                        ev.title,
+                        ev.eventType.replace(/_/g, ' '),
+                        ev.startDate,
+                        ev.endDate || '',
+                        ev.audience,
+                        ev.location || '',
+                        ev.description || '',
+                      ]),
+                    )
+                  }
+                  className="ec-btn-secondary"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+              {canCreate && isAdminMgr && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEventForm({ eventType: 'academic', audience: 'all', startDate: todayDateStr() });
+                    setEventOpen(true);
+                  }}
+                  className="ec-btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Event
+                </button>
+              )}
+            </>
           }
         />
+
+        {sortedEvents.length > 0 && (
+          <div className="ec-card ec-tint-pink p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="p-3.5 rounded-[12px] ec-tint-pink border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#BE185D] dark:text-[#F472B6]">Total Events</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{sortedEvents.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Upcoming</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{upcomingEventsCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Exam Milestones</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{examEventsCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Holidays</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{holidayEventsCount}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {sortedEvents.length === 0 ? (
           <EmptyState
@@ -204,25 +260,25 @@ export function EngagementModule() {
         ) : (
           <div className="space-y-4">
             {sortedEvents.map((ev) => (
-              <div key={ev.id} className="ec-card border-t-2 border-t-violet-600 p-5 flex items-start justify-between gap-4">
+              <div key={ev.id} className="ec-card p-5 flex items-start justify-between gap-4 hover:border-[var(--ec-border-strong)] transition-colors">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-mono text-[13px] font-semibold text-violet-800 bg-violet-50 border border-violet-200 px-2.5 py-0.5 rounded-[6px]">
+                    <span className="font-mono text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 bg-[var(--ec-primary-soft)] border border-[var(--ec-primary-border)] px-2.5 py-0.5 rounded-[6px]">
                       {formatDate(ev.startDate)}
                       {ev.endDate && ev.endDate !== ev.startDate ? ` – ${formatDate(ev.endDate)}` : ''}
                     </span>
-                    <span className="text-[13px] uppercase font-semibold text-slate-500">{ev.eventType.replace(/_/g, ' ')}</span>
-                    <span className="text-[13px] text-slate-400">· Audience: {ev.audience}</span>
+                    <span className="text-[13px] uppercase font-semibold text-[var(--ec-text-secondary)]">{ev.eventType.replace(/_/g, ' ')}</span>
+                    <span className="text-[13px] text-[var(--ec-text-muted)]">· Audience: {ev.audience}</span>
                   </div>
-                  <h3 className="text-[17px] font-semibold text-slate-900 mt-2">{ev.title}</h3>
-                  {ev.description && <p className="text-[14.5px] text-slate-600 mt-1.5 leading-relaxed">{ev.description}</p>}
-                  {ev.location && <div className="text-[13.5px] text-slate-500 mt-1.5">Location: {ev.location}</div>}
+                  <h3 className="text-[17px] font-semibold text-[var(--ec-text-primary)] mt-2">{ev.title}</h3>
+                  {ev.description && <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-1.5 leading-relaxed">{ev.description}</p>}
+                  {ev.location && <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1.5">Location: {ev.location}</div>}
                 </div>
                 {canDelete && (
                   <button
                     type="button"
                     onClick={() => deleteInstDoc(institution!.id, 'calendar_events', ev.id)}
-                    className="p-2 text-slate-400 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                    className="p-2 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded-[8px] hover:bg-rose-500/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -307,7 +363,7 @@ export function EngagementModule() {
             <FormField label="Description">
               <textarea rows={2} value={eventForm.description || ''} onChange={(e) => setEventForm((p) => ({ ...p, description: e.target.value }))} className="ec-textarea" />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setEventOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" disabled={saving} className="ec-btn-primary">Save Event</button>
             </div>
@@ -323,31 +379,82 @@ export function EngagementModule() {
       ...employees.filter((e) => e.userUid).map((e) => ({ uid: e.userUid!, label: `${e.firstName} ${e.lastName} (${e.designation || e.staffType})` })),
       ...students.filter((s) => s.userUid).map((s) => ({ uid: s.userUid!, label: `${s.firstName} ${s.lastName} (Student · ${s.studentCode})` })),
     ];
+    const directMsgCount = mergedMessages.filter((m) => Boolean(m.recipientUid)).length;
+    const broadcastMsgCount = mergedMessages.length - directMsgCount;
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Communication & Events"
           icon={MessageSquare}
           title="Communication & Messaging"
           subtitle="Direct in-app institutional messaging between staff, faculty, students, and parents."
           actions={
-            canCreate && (
-              <button
-                type="button"
-                onClick={() => setMsgOpen(true)}
-                className="ec-btn-primary"
-              >
-                <Send className="w-4 h-4" />
-                New Message
-              </button>
-            )
+            <>
+              {canExport && mergedMessages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      'messages',
+                      ['Sent At', 'Sender', 'Recipient / Audience', 'Channel', 'Subject', 'Message'],
+                      mergedMessages.map((m) => [
+                        m.createdAt,
+                        m.senderName || m.senderUid,
+                        m.recipientName || m.targetAudience || m.recipientUid || 'All',
+                        m.channel.replace(/_/g, ' '),
+                        m.subject,
+                        m.body,
+                      ]),
+                    )
+                  }
+                  className="ec-btn-secondary"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+              {canCreate && (
+                <button
+                  type="button"
+                  onClick={() => setMsgOpen(true)}
+                  className="ec-btn-primary"
+                >
+                  <Send className="w-4 h-4" />
+                  New Message
+                </button>
+              )}
+            </>
           }
         />
 
-        <div className="ec-card p-4 bg-blue-50/50 border-blue-200/80 flex items-start gap-3 text-[14px] text-slate-700">
-          <Info className="w-5 h-5 text-blue-700 shrink-0 mt-0.5" />
+        {mergedMessages.length > 0 && (
+          <div className="ec-card ec-tint-cyan p-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Message Threads</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{mergedMessages.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Direct Messages</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{directMsgCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Broadcast Logs</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{broadcastMsgCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Linked Contacts</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{contactOptions.length}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="ec-card p-4 bg-[var(--ec-primary-soft)] border-[var(--ec-primary-border)] flex items-start gap-3 text-[14px] text-[var(--ec-text-secondary)]">
+          <Info className="w-5 h-5 text-[var(--ec-primary-text)] shrink-0 mt-0.5" />
           <div>
-            <span className="font-semibold text-slate-900">Channel Status:</span> In-app notifications and direct messages deliver immediately. External Email/SMS gateway dispatch is not configured, so Email/SMS options log messages in-app only.
+            <span className="font-semibold text-[var(--ec-text-primary)]">Channel Status:</span> In-app notifications and direct messages deliver immediately. External Email/SMS gateway dispatch is not configured, so Email/SMS options log messages in-app only.
           </div>
         </div>
 
@@ -362,17 +469,17 @@ export function EngagementModule() {
         ) : (
           <div className="space-y-4">
             {mergedMessages.map((m) => (
-              <div key={m.id} className="ec-card p-5 hover:border-blue-200 transition-colors">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px] text-slate-500">
+              <div key={m.id} className="ec-card p-5 hover:border-[var(--ec-border-strong)] transition-colors">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px] text-[var(--ec-text-secondary)]">
                   <div>
-                    <span className="font-semibold text-slate-800">{m.senderName || m.senderUid}</span>
+                    <span className="font-semibold text-[var(--ec-text-primary)]">{m.senderName || m.senderUid}</span>
                     {' → '}
-                    <span className="font-semibold text-slate-800">{m.recipientName || m.targetAudience || m.recipientUid || 'All'}</span>
+                    <span className="font-semibold text-[var(--ec-text-primary)]">{m.recipientName || m.targetAudience || m.recipientUid || 'All'}</span>
                   </div>
                   <span>{formatDateTime(m.createdAt)}</span>
                 </div>
-                <h3 className="text-[16px] font-semibold text-slate-900 mt-1.5">{m.subject}</h3>
-                <p className="text-[14.5px] text-slate-600 mt-1.5 whitespace-pre-wrap leading-relaxed">{m.body}</p>
+                <h3 className="text-[16px] font-semibold text-[var(--ec-text-primary)] mt-1.5">{m.subject}</h3>
+                <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-1.5 whitespace-pre-wrap leading-relaxed">{m.body}</p>
               </div>
             ))}
           </div>
@@ -439,7 +546,7 @@ export function EngagementModule() {
             <FormField label="Message" required>
               <textarea required rows={4} value={msgBody} onChange={(e) => setMsgBody(e.target.value)} className="ec-textarea" />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setMsgOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" disabled={saving} className="ec-btn-primary">Send</button>
             </div>
@@ -452,30 +559,87 @@ export function EngagementModule() {
   // ===================== VIEW: DOCUMENTS =====================
   if (isDocs) {
     const docTypes = institution?.documentTypes || ['ID Proof', 'Marksheet', 'Transfer Certificate', 'Birth Certificate'];
+    const verifiedDocsCount = documents.filter((d) => d.verified).length;
+    const pendingDocsCount = documents.length - verifiedDocsCount;
+    const verifiedPct = documents.length > 0 ? Math.round((verifiedDocsCount / documents.length) * 100) : 0;
 
     return (
       <div className="space-y-6">
         <PageHeader
+          eyebrow="Communication & Events"
           icon={FolderLock}
           title="Documents & Certificates"
           subtitle="Upload, verify, and download student, employee, and institutional records (max 320 KB per file)."
           actions={
-            canCreate && (
-              <button
-                type="button"
-                onClick={() => {
-                  setDocFile(null);
-                  setDocTitle('');
-                  setDocOpen(true);
-                }}
-                className="ec-btn-primary"
-              >
-                <Plus className="w-4 h-4" />
-                Upload Document
-              </button>
-            )
+            <>
+              {canExport && documents.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportToCsv(
+                      'documents',
+                      ['Title', 'File Name', 'Document Type', 'Owner Type', 'Owner', 'Verified', 'Uploaded At'],
+                      documents.map((d) => [
+                        d.title,
+                        d.fileName,
+                        d.documentType,
+                        d.ownerType,
+                        d.ownerName || d.ownerId,
+                        d.verified ? 'Verified' : 'Pending',
+                        d.createdAt,
+                      ]),
+                    )
+                  }
+                  className="ec-btn-secondary"
+                >
+                  <Download className="w-4 h-4" />
+                  Export CSV
+                </button>
+              )}
+              {canCreate && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDocFile(null);
+                    setDocTitle('');
+                    setDocOpen(true);
+                  }}
+                  className="ec-btn-primary"
+                >
+                  <Plus className="w-4 h-4" />
+                  Upload Document
+                </button>
+              )}
+            </>
           }
         />
+
+        {documents.length > 0 && (
+          <div className="ec-card ec-tint-cyan p-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+              <div className="flex items-center gap-4">
+                <MetricRing percent={verifiedPct} size={60} strokeWidth={6} color="#06B6D4" />
+                <div>
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Verification Rate</div>
+                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{verifiedPct}%</div>
+                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">{verifiedDocsCount} verified files</div>
+                </div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Total Documents</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{documents.length}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{pendingDocsCount}</div>
+              </div>
+              <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Accepted Types</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{docTypes.length}</div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {docsLoading && documents.length === 0 ? (
           <LoadingState variant="table" columns={5} />
@@ -504,12 +668,12 @@ export function EngagementModule() {
                   {documents.map((d) => (
                     <tr key={d.id} className="ec-tr">
                       <td className="ec-td">
-                        <div className="font-medium text-slate-900">{d.title}</div>
-                        <div className="text-[13px] text-slate-500">{d.fileName}</div>
+                        <div className="font-medium text-[var(--ec-text-primary)]">{d.title}</div>
+                        <div className="text-[13px] text-[var(--ec-text-secondary)]">{d.fileName}</div>
                       </td>
                       <td className="ec-td">
-                        <div className="text-slate-900">{d.ownerName || d.ownerId}</div>
-                        <div className="text-[13px] text-slate-500 capitalize">{d.ownerType}</div>
+                        <div className="text-[var(--ec-text-primary)]">{d.ownerName || d.ownerId}</div>
+                        <div className="text-[13px] text-[var(--ec-text-secondary)] capitalize">{d.ownerType}</div>
                       </td>
                       <td className="ec-td">{d.documentType}</td>
                       <td className="ec-td">
@@ -524,14 +688,14 @@ export function EngagementModule() {
                                 await saveInstDoc(institution!.id, 'documents', d.id, { ...d, verified: true }, false);
                                 pushToast('success', 'Document verified.');
                               }}
-                              className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-emerald-700 hover:underline"
+                              className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
                             >
                               <CheckCircle2 className="w-4 h-4" />
                               Verify
                             </button>
                           )}
                           {d.dataUrl && (
-                            <a href={d.dataUrl} download={d.fileName} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-blue-800 hover:underline">
+                            <a href={d.dataUrl} download={d.fileName} className="inline-flex items-center gap-1 text-[13.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
                               <Download className="w-4 h-4" />
                               Download
                             </a>
@@ -540,7 +704,7 @@ export function EngagementModule() {
                             <button
                               type="button"
                               onClick={() => deleteInstDoc(institution!.id, 'documents', d.id)}
-                              className="p-1.5 text-slate-400 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                              className="p-1.5 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded-[8px] hover:bg-rose-500/10 transition-colors"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -661,10 +825,10 @@ export function EngagementModule() {
                     pushToast('error', formatUserFriendlyError(err, 'File exceeds 320 KB limit.'));
                   }
                 }}
-                className="w-full text-[13.5px] text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-slate-300 file:text-[13px] file:font-medium file:bg-white file:text-slate-700 hover:file:bg-slate-50"
+                className="w-full text-[13.5px] text-[var(--ec-text-secondary)] file:mr-3 file:py-2 file:px-3 file:rounded-[8px] file:border file:border-[var(--ec-border-strong)] file:text-[13px] file:font-medium file:bg-[var(--ec-surface-elevated)] file:text-[var(--ec-text-primary)] hover:file:bg-[var(--ec-surface-subtle)]"
               />
             </FormField>
-            <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+            <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
               <button type="button" onClick={() => setDocOpen(false)} className="ec-btn-secondary">Cancel</button>
               <button type="submit" disabled={saving} className="ec-btn-primary">Upload</button>
             </div>
@@ -675,29 +839,82 @@ export function EngagementModule() {
   }
 
   // ===================== VIEW: NOTICES =====================
+  const publishedNoticesCount = notices.filter((n) => n.status === 'published').length;
+  const draftNoticesCount = notices.filter((n) => n.status === 'draft').length;
+  const targetedNoticesCount = notices.filter((n) => n.targetAudience !== 'all').length;
+
   return (
     <div className="space-y-6">
       <PageHeader
+        eyebrow="Communication & Events"
         icon={Megaphone}
         title="Notice Board"
         subtitle="Publish institutional circulars, announcements, and targeted notices."
         actions={
-          canCreate &&
-          isAdminMgr && (
-            <button
-              type="button"
-              onClick={() => {
-                setNoticeForm({ targetAudience: 'all', status: 'published', publishDate: todayDateStr() });
-                setNoticeOpen(true);
-              }}
-              className="ec-btn-primary"
-            >
-              <Plus className="w-4 h-4" />
-              Publish Notice
-            </button>
-          )
+          <>
+            {canExport && notices.length > 0 && (
+              <button
+                type="button"
+                onClick={() =>
+                  exportToCsv(
+                    'notices',
+                    ['Title', 'Audience', 'Publish Date', 'Expiry Date', 'Author', 'Status', 'Content'],
+                    notices.map((n) => [
+                      n.title,
+                      n.targetAudience,
+                      n.publishDate || n.createdAt.slice(0, 10),
+                      n.expiryDate || '',
+                      n.authorName || 'Administration',
+                      n.status,
+                      n.content,
+                    ]),
+                  )
+                }
+                className="ec-btn-secondary"
+              >
+                <Download className="w-4 h-4" />
+                Export CSV
+              </button>
+            )}
+            {canCreate && isAdminMgr && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNoticeForm({ targetAudience: 'all', status: 'published', publishDate: todayDateStr() });
+                  setNoticeOpen(true);
+                }}
+                className="ec-btn-primary"
+              >
+                <Plus className="w-4 h-4" />
+                Publish Notice
+              </button>
+            )}
+          </>
         }
       />
+
+      {notices.length > 0 && (
+        <div className="ec-card ec-tint-coral p-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="p-3.5 rounded-[12px] ec-tint-coral border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#DC2626] dark:text-[#FCA5A5]">Total Circulars</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{notices.length}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Published</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{publishedNoticesCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-orange border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Drafts</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{draftNoticesCount}</div>
+            </div>
+            <div className="p-3.5 rounded-[12px] ec-tint-purple border">
+              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Targeted Notices</div>
+              <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{targetedNoticesCount}</div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {notices.length === 0 ? (
         <EmptyState
@@ -710,14 +927,14 @@ export function EngagementModule() {
       ) : (
         <div className="space-y-4">
           {notices.map((n) => (
-            <div key={n.id} className="ec-card border-t-2 border-t-blue-700 p-5 sm:p-6">
+            <div key={n.id} className="ec-card p-5 sm:p-6 hover:border-[var(--ec-border-strong)] transition-colors">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <h3 className="text-[17px] font-semibold text-slate-900">{n.title}</h3>
+                    <h3 className="text-[17px] font-semibold text-[var(--ec-text-primary)]">{n.title}</h3>
                     <StatusBadge status={n.status} />
                   </div>
-                  <div className="text-[13.5px] text-slate-500 mt-1 capitalize">
+                  <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-1 capitalize">
                     Audience: {n.targetAudience} · Published {formatDate(n.publishDate || n.createdAt)} · By {n.authorName || 'Administration'}
                   </div>
                 </div>
@@ -725,13 +942,13 @@ export function EngagementModule() {
                   <button
                     type="button"
                     onClick={() => deleteInstDoc(institution!.id, 'notices', n.id)}
-                    className="p-2 text-slate-400 hover:text-red-700 rounded-[8px] hover:bg-red-50 transition-colors"
+                    className="p-2 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded-[8px] hover:bg-rose-500/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              <p className="text-[14.5px] text-slate-700 mt-3.5 whitespace-pre-wrap leading-relaxed">{n.content}</p>
+              <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-3.5 whitespace-pre-wrap leading-relaxed">{n.content}</p>
             </div>
           ))}
         </div>
@@ -820,7 +1037,7 @@ export function EngagementModule() {
           <FormField label="Message Content" required>
             <textarea required rows={4} value={noticeForm.content || ''} onChange={(e) => setNoticeForm((p) => ({ ...p, content: e.target.value }))} className="ec-textarea" />
           </FormField>
-          <div className="flex justify-end gap-2.5 pt-4 border-t border-slate-200">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[var(--ec-border)]">
             <button type="button" onClick={() => setNoticeOpen(false)} className="ec-btn-secondary">Cancel</button>
             <button type="submit" disabled={saving} className="ec-btn-primary">Save Notice</button>
           </div>

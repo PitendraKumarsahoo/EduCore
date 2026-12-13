@@ -16,6 +16,7 @@ import {
 } from '../lib/db';
 import { formatUserFriendlyError } from '../lib/firestore-error';
 import { hasModulePermission } from '../config/permissions';
+import type { ThemeMode } from '../config/theme';
 import { nowIso } from '../utils/format';
 import type {
   AcademicClass,
@@ -69,6 +70,9 @@ interface AppContextValue {
   setActiveYearId: (id: string) => void;
   activeModule: ModuleKey;
   setActiveModule: (mod: ModuleKey) => void;
+  theme: ThemeMode;
+  setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
   isSuperAdmin: boolean;
   can: (mod: ModuleKey, action?: PermissionAction) => boolean;
   signInWithGoogle: () => Promise<void>;
@@ -140,7 +144,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [pendingInvites, setPendingInvites] = useState<UserInvite[]>([]);
   const [activeYearId, setActiveYearId] = useState<string>('');
   const [activeModule, setActiveModule] = useState<ModuleKey>('dashboard');
+  const [theme, setThemeState] = useState<ThemeMode>(() => {
+    try {
+      return localStorage.getItem('educore_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem('educore_theme', theme);
+    } catch {
+      // ignore storage failure
+    }
+  }, [theme]);
+
+  const setTheme = useCallback((mode: ThemeMode) => {
+    setThemeState(mode);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   // Live datasets
   const [academicYears, setAcademicYears] = useState<AcademicYear[]>([]);
@@ -697,6 +730,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActiveYearId,
         activeModule,
         setActiveModule,
+        theme,
+        setTheme,
+        toggleTheme,
         isSuperAdmin,
         can,
         signInWithGoogle,
