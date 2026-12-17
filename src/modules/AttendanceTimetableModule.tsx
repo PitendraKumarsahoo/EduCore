@@ -1,6 +1,20 @@
 import React, { useMemo, useState } from 'react';
-import { CalendarCheck, Check, CheckCircle2, Clock, Download, Plus, Printer, Trash2 } from 'lucide-react';
+import {
+  AlertTriangle,
+  Building2,
+  CalendarCheck,
+  Check,
+  CheckCircle2,
+  Clock,
+  Download,
+  Edit2,
+  Plus,
+  Printer,
+  Trash2,
+  UserCheck,
+} from 'lucide-react';
 import { useApp } from '../contexts/AppContext';
+import { getSubjectColorStyle } from '../config/theme';
 import { deleteInstDoc, saveInstDoc, writeAuditLog } from '../lib/db';
 import { formatUserFriendlyError } from '../lib/firestore-error';
 import { formatDate, generateId, nowIso, todayDateStr } from '../utils/format';
@@ -29,8 +43,50 @@ const DAYS: TimetableSlot['dayOfWeek'][] = [
   'Saturday',
 ];
 
+const DAY_HEADER_ACCENTS: Record<TimetableSlot['dayOfWeek'], string> = {
+  Monday: 'from-[#4361EE]/14 via-[#5B55E7]/6 to-transparent border-[#4361EE]/25',
+  Tuesday: 'from-[#8054E9]/14 via-[#5B55E7]/6 to-transparent border-[#8054E9]/25',
+  Wednesday: 'from-[#06B6D4]/14 via-[#4361EE]/6 to-transparent border-[#06B6D4]/25',
+  Thursday: 'from-[#0DAD9B]/14 via-[#10B981]/6 to-transparent border-[#0DAD9B]/25',
+  Friday: 'from-[#F59E0B]/14 via-[#F05D78]/6 to-transparent border-[#F59E0B]/25',
+  Saturday: 'from-[#F05D78]/14 via-[#8054E9]/6 to-transparent border-[#F05D78]/25',
+  Sunday: 'from-[#5B55E7]/14 via-[#8054E9]/6 to-transparent border-[#5B55E7]/25',
+};
+
 function timesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
   return aStart < bEnd && bStart < aEnd;
+}
+
+function findSlotConflict(
+  candidate: Partial<TimetableSlot>,
+  allSlots: TimetableSlot[],
+): string | null {
+  if (!candidate.dayOfWeek || !candidate.startTime || !candidate.endTime) return null;
+  if (candidate.endTime <= candidate.startTime) {
+    return 'End time must be strictly after start time.';
+  }
+  const sameDaySlots = allSlots.filter(
+    (s) => s.status === 'active' && s.dayOfWeek === candidate.dayOfWeek && s.id !== candidate.id,
+  );
+  for (const existing of sameDaySlots) {
+    if (!timesOverlap(candidate.startTime, candidate.endTime, existing.startTime, existing.endTime)) {
+      continue;
+    }
+    if (candidate.facultyId && existing.facultyId === candidate.facultyId) {
+      return `Faculty conflict: ${existing.facultyName || 'This teacher'} is already scheduled ${existing.startTime}–${existing.endTime}.`;
+    }
+    if (candidate.room?.trim() && existing.room?.toLowerCase() === candidate.room.trim().toLowerCase()) {
+      return `Room conflict: Room "${existing.room}" is already occupied ${existing.startTime}–${existing.endTime}.`;
+    }
+    if (
+      candidate.classId &&
+      existing.classId === candidate.classId &&
+      (existing.sectionId || '') === (candidate.sectionId || '')
+    ) {
+      return `Class/Section conflict: Another period is already scheduled ${existing.startTime}–${existing.endTime}.`;
+    }
+  }
+  return null;
 }
 
 export function AttendanceTimetableModule() {
@@ -53,6 +109,7 @@ export function AttendanceTimetableModule() {
 
   const isTimetable = activeModule === 'timetable';
   const canCreate = can(activeModule, 'create');
+  const canUpdate = can(activeModule, 'edit');
   const canDelete = can(activeModule, 'delete');
   const canExport = can(activeModule, 'export');
   const isStaff = ['super_admin', 'institution_admin', 'principal', 'vice_principal', 'hod', 'teacher', 'accountant', 'librarian', 'receptionist'].includes(
@@ -217,43 +274,10 @@ export function AttendanceTimetableModule() {
       pushToast('error', 'Class, subject, start time, and end time are required.');
       return;
     }
-    if (slotForm.endTime <= slotForm.startTime) {
-      pushToast('error', 'End time must be after start time.');
+    const conflictMsg = findSlotConflict(slotForm, timetables);
+    if (conflictMsg) {
+      pushToast('error', conflictMsg);
       return;
-    }
-
-    // Conflict validation against existing active timetable slots on the same day
-    const sameDaySlots = timetables.filter(
-      (s) => s.status === 'active' && s.dayOfWeek === slotForm.dayOfWeek && s.id !== slotForm.id,
-    );
-    for (const existing of sameDaySlots) {
-      if (!timesOverlap(slotForm.startTime, slotForm.endTime, existing.startTime, existing.endTime)) {
-        continue;
-      }
-      if (slotForm.facultyId && existing.facultyId === slotForm.facultyId) {
-        pushToast(
-          'error',
-          `Faculty conflict: ${existing.facultyName || 'This teacher'} is already scheduled ${existing.startTime}-${existing.endTime}.`,
-        );
-        return;
-      }
-      if (slotForm.room?.trim() && existing.room?.toLowerCase() === slotForm.room.trim().toLowerCase()) {
-        pushToast(
-          'error',
-          `Room conflict: Room "${existing.room}" is already occupied ${existing.startTime}-${existing.endTime}.`,
-        );
-        return;
-      }
-      if (
-        existing.classId === slotForm.classId &&
-        (existing.sectionId || '') === (slotForm.sectionId || '')
-      ) {
-        pushToast(
-          'error',
-          `Class/Section conflict: Another class is already scheduled ${existing.startTime}-${existing.endTime}.`,
-        );
-        return;
-      }
     }
 
     setSavingSlot(true);
@@ -325,6 +349,20 @@ export function AttendanceTimetableModule() {
     () => Array.from(new Set(timetables.map((t) => t.room).filter(Boolean) as string[])),
     [timetables],
   );
+
+  const liveModalConflict = useMemo(
+    () => (slotModalOpen ? findSlotConflict(slotForm, timetables) : null),
+    [slotModalOpen, slotForm, timetables],
+  );
+
+  const detectedConflictsCount = useMemo(() => {
+    const activeSlots = timetables.filter((s) => s.status === 'active');
+    let count = 0;
+    for (let i = 0; i < activeSlots.length; i += 1) {
+      if (findSlotConflict(activeSlots[i], activeSlots)) count += 1;
+    }
+    return count;
+  }, [timetables]);
 
   if (isTimetable) {
     const activeSlotCount = filteredSlots.length;
@@ -398,40 +436,82 @@ export function AttendanceTimetableModule() {
           }
         />
 
-        <div className="ec-card ec-tint-cyan p-5 no-print">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-5 items-center">
+        {/* Scheduling Overview Strip */}
+        <div className="ec-card ec-tint-cyan p-5 sm:p-6 no-print">
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-5 items-center">
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Scheduled Periods</div>
-              <div className="text-[24px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{activeSlotCount}</div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#67E8F9]">
+                Active Slots
+              </div>
+              <div className="text-[30px] font-bold font-display tracking-tight text-[#2F4CD6] dark:text-[#9CB4FF] tabular-nums mt-0.5 leading-none">
+                {activeSlotCount}
+              </div>
             </div>
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Classes Covered</div>
-              <div className="text-[24px] font-bold font-display tracking-tight text-[#6D28D9] dark:text-[#A78BFA] tabular-nums mt-0.5">{coveredClassesCount}</div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-secondary)]">
+                Classes Covered
+              </div>
+              <div className="text-[30px] font-bold font-display tracking-tight text-[#6538D4] dark:text-[#D2C2FF] tabular-nums mt-0.5 leading-none">
+                {coveredClassesCount}
+              </div>
             </div>
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Faculty Scheduled</div>
-              <div className="text-[24px] font-bold font-display tracking-tight text-[#059669] dark:text-[#34D399] tabular-nums mt-0.5">{assignedFacultyCount}</div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-secondary)]">
+                Faculty Scheduled
+              </div>
+              <div className="text-[30px] font-bold font-display tracking-tight text-[#0A7D70] dark:text-[#5EEAD4] tabular-nums mt-0.5 leading-none">
+                {assignedFacultyCount}
+              </div>
             </div>
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">Rooms Active</div>
-              <div className="text-[24px] font-bold font-display tracking-tight text-[#D97706] dark:text-[#FBBF24] tabular-nums mt-0.5">{activeRoomsCount}</div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-secondary)]">
+                Rooms Active
+              </div>
+              <div className="text-[30px] font-bold font-display tracking-tight text-[#B45309] dark:text-[#FCD34D] tabular-nums mt-0.5 leading-none">
+                {activeRoomsCount}
+              </div>
+            </div>
+            <div>
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-secondary)]">
+                Conflicts
+              </div>
+              <div
+                className={`text-[30px] font-bold font-display tracking-tight tabular-nums mt-0.5 leading-none ${
+                  detectedConflictsCount > 0
+                    ? 'text-[#C81E47] dark:text-[#FDA4AF]'
+                    : 'text-[#047857] dark:text-[#6EE7B7]'
+                }`}
+              >
+                {detectedConflictsCount}
+              </div>
             </div>
             <div className="col-span-2 lg:col-span-1">
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)] mb-2">Weekly Load</div>
-              <div className="flex items-end gap-1.5 h-8">
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-secondary)] mb-2">
+                Weekly Load
+              </div>
+              <div className="flex items-end gap-1.5 h-10">
                 {DAYS.map((day, idx) => {
                   const count = filteredSlots.filter((s) => s.dayOfWeek === day).length;
-                  const hPct = count === 0 ? 12 : Math.max(20, Math.round((count / maxDaySlots) * 100));
-                  const barGrad = ['from-[#3867F4] to-[#38BDF8]', 'from-[#6554E8] to-[#8B5CF6]', 'from-[#06B6D4] to-[#0D9488]', 'from-[#10B981] to-[#38BDF8]', 'from-[#8B5CF6] to-[#EC4899]', 'from-[#F59E0B] to-[#F97370]', 'from-[#EC4899] to-[#F97370]'][idx % 7];
+                  const hPct = count === 0 ? 14 : Math.max(22, Math.round((count / maxDaySlots) * 100));
+                  const barGrad = [
+                    'from-[#4361EE] to-[#06B6D4]',
+                    'from-[#5B55E7] to-[#8054E9]',
+                    'from-[#06B6D4] to-[#0DAD9B]',
+                    'from-[#10B981] to-[#0DAD9B]',
+                    'from-[#8054E9] to-[#F05D78]',
+                    'from-[#F59E0B] to-[#F05D78]',
+                  ][idx % 6];
                   return (
                     <div key={day} className="flex-1 flex flex-col items-center gap-1" title={`${day}: ${count} periods`}>
-                      <div className="w-full bg-[var(--ec-surface-subtle)] rounded-sm h-5 flex items-end overflow-hidden">
+                      <div className="w-full bg-[var(--ec-surface-subtle)] rounded-sm h-6 flex items-end overflow-hidden">
                         <div
                           className={`w-full rounded-sm bg-gradient-to-t ${barGrad} transition-all`}
                           style={{ height: `${hPct}%` }}
                         />
                       </div>
-                      <span className="text-[10px] font-mono text-[var(--ec-text-muted)]">{day.slice(0, 2)}</span>
+                      <span className="text-[12px] font-mono font-semibold text-[var(--ec-text-secondary)]">
+                        {day.slice(0, 2)}
+                      </span>
                     </div>
                   );
                 })}
@@ -455,7 +535,7 @@ export function AttendanceTimetableModule() {
                   { key: 'room', label: 'By Room' },
                 ]}
               />
-              <div className="w-full sm:w-72">
+              <div className="w-full sm:w-80">
                 <select
                   value={ttFilterId}
                   onChange={(e) => setTtFilterId(e.target.value)}
@@ -492,59 +572,139 @@ export function AttendanceTimetableModule() {
           <EmptyState
             icon={Clock}
             title="No timetable slots scheduled"
-            description="Add class periods with subject, faculty, and room details. Overlapping conflicts are prevented automatically."
+            description="Add class periods with subject, faculty, and room details. Overlapping faculty, room, and class conflicts are prevented automatically."
             actionLabel={canCreate ? 'Add Timetable Slot' : undefined}
-            onAction={canCreate ? () => setSlotModalOpen(true) : undefined}
+            onAction={
+              canCreate
+                ? () => {
+                    setSlotForm({
+                      dayOfWeek: 'Monday',
+                      startTime: '09:00',
+                      endTime: '10:00',
+                      classId: classes[0]?.id || '',
+                      status: 'active',
+                    });
+                    setSlotModalOpen(true);
+                  }
+                : undefined
+            }
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 print-surface">
             {DAYS.map((day) => {
               const daySlots = filteredSlots.filter((s) => s.dayOfWeek === day);
               return (
-                <div key={day} className="ec-card overflow-hidden">
-                  <div className="px-5 py-3.5 bg-[var(--ec-surface-elevated)] border-b border-[var(--ec-border)] flex items-center justify-between">
-                    <span className="text-[16px] font-semibold text-[var(--ec-text-primary)]">{day}</span>
-                    <span className="text-[13px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
+                <div key={day} className="ec-card overflow-hidden flex flex-col">
+                  <div
+                    className={`px-5 py-4 bg-gradient-to-r ${DAY_HEADER_ACCENTS[day]} border-b flex items-center justify-between`}
+                  >
+                    <span className="text-[18px] font-bold text-[var(--ec-text-primary)] font-display">
+                      {day}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-[7px] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] text-[13px] font-semibold text-[var(--ec-text-primary)] tabular-nums">
                       {daySlots.length} {daySlots.length === 1 ? 'period' : 'periods'}
                     </span>
                   </div>
-                  <div className="p-4 space-y-3">
+                  <div className="p-4 space-y-3 flex-1">
                     {daySlots.length === 0 ? (
-                      <div className="text-[14px] text-[var(--ec-text-muted)] py-5 text-center">No scheduled periods</div>
-                    ) : (
-                      daySlots.map((slot) => (
-                        <div
-                          key={slot.id}
-                          className="p-3.5 border border-[var(--ec-border)] rounded-[10px] hover:border-emerald-500/40 hover:bg-[var(--ec-surface-elevated)] bg-[var(--ec-surface-muted)] transition-colors"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
-                              {slot.startTime} – {slot.endTime}
-                            </span>
-                            {canDelete && (
-                              <button
-                                type="button"
-                                onClick={() => setDeleteSlot(slot)}
-                                className="p-1 text-[var(--ec-text-muted)] hover:text-rose-600 dark:hover:text-rose-400 rounded hover:bg-rose-500/10 transition-colors no-print"
-                                title="Delete slot"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                          <div className="font-semibold text-[var(--ec-text-primary)] text-[15px] mt-1.5">
-                            {slot.subjectName || subjectMap.get(slot.subjectId) || slot.subjectId}
-                          </div>
-                          <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
-                            {classMap.get(slot.classId) || slot.classId}
-                            {slot.sectionId ? ` · ${sectionMap.get(slot.sectionId) || ''}` : ''}
-                          </div>
-                          <div className="text-[13px] text-[var(--ec-text-secondary)] flex items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--ec-border)]">
-                            <span>{slot.facultyName || 'Faculty TBA'}</span>
-                            {slot.room && <span className="font-mono">Room {slot.room}</span>}
-                          </div>
+                      <div className="py-10 px-4 text-center rounded-[12px] border border-dashed border-[var(--ec-border-strong)] bg-[var(--ec-surface-muted)]">
+                        <Clock className="w-5 h-5 text-[var(--ec-text-muted)] mx-auto mb-2" />
+                        <div className="text-[14px] font-medium text-[var(--ec-text-secondary)]">
+                          No periods scheduled
                         </div>
-                      ))
+                        {canCreate && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSlotForm({
+                                dayOfWeek: day,
+                                startTime: '09:00',
+                                endTime: '10:00',
+                                classId: classes[0]?.id || '',
+                                status: 'active',
+                              });
+                              setSlotModalOpen(true);
+                            }}
+                            className="mt-2.5 text-[13.5px] font-semibold text-[#4361EE] dark:text-[#9CB4FF] hover:underline no-print"
+                          >
+                            + Add {day} period
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      daySlots.map((slot) => {
+                        const subjLabel = slot.subjectName || subjectMap.get(slot.subjectId) || slot.subjectId;
+                        const subjStyle = getSubjectColorStyle(slot.subjectId || subjLabel || 'subject');
+                        return (
+                          <div
+                            key={slot.id}
+                            className={`relative overflow-hidden p-4 border rounded-[12px] ${subjStyle.border} ${subjStyle.cardBg} transition-all hover:shadow-md`}
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${subjStyle.accentBar}`}
+                            />
+                            <div className="pl-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[7px] border font-mono text-[13px] font-semibold tabular-nums ${subjStyle.badge}`}
+                                >
+                                  <Clock className="w-3.5 h-3.5" />
+                                  {slot.startTime} – {slot.endTime}
+                                </span>
+                                {(canUpdate || canDelete) && (
+                                  <div className="flex items-center gap-1 no-print">
+                                    {canUpdate && (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setSlotForm(slot);
+                                          setSlotModalOpen(true);
+                                        }}
+                                        className="p-1.5 text-[var(--ec-text-secondary)] hover:text-[#4361EE] dark:hover:text-[#9CB4FF] rounded-[7px] hover:bg-[var(--ec-surface)] transition-colors"
+                                        title="Edit slot"
+                                        aria-label="Edit slot"
+                                      >
+                                        <Edit2 className="w-4 h-4" />
+                                      </button>
+                                    )}
+                                    {canDelete && (
+                                      <button
+                                        type="button"
+                                        onClick={() => setDeleteSlot(slot)}
+                                        className="p-1.5 text-[var(--ec-text-secondary)] hover:text-[#F05D78] rounded-[7px] hover:bg-[#F05D78]/12 transition-colors"
+                                        title="Delete slot"
+                                        aria-label="Delete slot"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div className="font-bold text-[var(--ec-text-primary)] text-[16px] mt-2 font-display leading-snug">
+                                {subjLabel}
+                              </div>
+                              <div className="text-[14px] font-medium text-[var(--ec-text-secondary)] mt-0.5">
+                                {classMap.get(slot.classId) || slot.classId}
+                                {slot.sectionId ? ` · ${sectionMap.get(slot.sectionId) || ''}` : ''}
+                              </div>
+                              <div className="text-[13.5px] text-[var(--ec-text-secondary)] flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-[var(--ec-border)]">
+                                <span className="inline-flex items-center gap-1.5 truncate">
+                                  <UserCheck className={`w-3.5 h-3.5 shrink-0 ${subjStyle.text}`} />
+                                  <span className="truncate">{slot.facultyName || 'Faculty TBA'}</span>
+                                </span>
+                                {slot.room && (
+                                  <span className="inline-flex items-center gap-1 font-mono font-semibold text-[var(--ec-text-primary)] shrink-0">
+                                    <Building2 className="w-3.5 h-3.5 text-[var(--ec-text-muted)]" />
+                                    {slot.room}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                 </div>
@@ -553,8 +713,19 @@ export function AttendanceTimetableModule() {
           </div>
         )}
 
-        <Modal open={slotModalOpen} onClose={() => setSlotModalOpen(false)} title="Add Timetable Slot" size="md">
+        <Modal
+          open={slotModalOpen}
+          onClose={() => setSlotModalOpen(false)}
+          title={slotForm.id ? 'Edit Timetable Slot' : 'Add Timetable Slot'}
+          size="md"
+        >
           <form onSubmit={handleSaveSlot} className="space-y-4">
+            {liveModalConflict && (
+              <div className="p-3.5 rounded-[10px] border border-[#F05D78]/40 bg-[#F05D78]/12 flex items-start gap-2.5 text-[14px] text-[#C81E47] dark:text-[#FDA4AF]">
+                <AlertTriangle className="w-4.5 h-4.5 shrink-0 mt-0.5" />
+                <span>{liveModalConflict}</span>
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField label="Day" required>
                 <select
@@ -666,10 +837,10 @@ export function AttendanceTimetableModule() {
               </button>
               <button
                 type="submit"
-                disabled={savingSlot}
+                disabled={savingSlot || Boolean(liveModalConflict)}
                 className="ec-btn-primary"
               >
-                {savingSlot ? 'Checking & Saving...' : 'Save Slot'}
+                {savingSlot ? 'Checking & Saving...' : slotForm.id ? 'Update Slot' : 'Save Slot'}
               </button>
             </div>
           </form>
@@ -726,12 +897,16 @@ export function AttendanceTimetableModule() {
           }
         />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 ec-card ec-tint-emerald p-5 flex items-center gap-5">
-            <MetricRing percent={pct} size={68} strokeWidth={6} color="#10B981" />
+          <div className="lg:col-span-5 ec-card ec-tint-emerald p-6 flex items-center gap-5">
+            <MetricRing percent={pct} size={72} strokeWidth={6.5} color="#10B981" />
             <div>
-              <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Attendance Rate</div>
-              <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{pct}%</div>
-              <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">
+              <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#047857] dark:text-[#6EE7B7]">
+                Attendance Rate
+              </div>
+              <div className="text-[32px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5 leading-none">
+                {pct}%
+              </div>
+              <div className="text-[14px] text-[var(--ec-text-secondary)] mt-1.5">
                 {presentCount} present out of {attendance.length} logged sessions
               </div>
             </div>
@@ -862,18 +1037,18 @@ export function AttendanceTimetableModule() {
       />
 
       {rowsToMark.length > 0 && (
-        <div className="ec-card ec-tint-emerald p-5 no-print">
+        <div className="ec-card ec-tint-emerald p-5 sm:p-6 no-print">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="flex items-center gap-4">
-              <MetricRing percent={livePresentPct} size={60} strokeWidth={6} color="#10B981" />
+              <MetricRing percent={livePresentPct} size={68} strokeWidth={6} color="#10B981" />
               <div>
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">
+                <div className="text-[13px] font-bold uppercase tracking-[0.06em] text-[#047857] dark:text-[#6EE7B7]">
                   Session Attendance Pulse · {formatDate(attDate)}
                 </div>
-                <div className="text-[20px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">
                   {livePresent} of {rowsToMark.length} Present
                 </div>
-                <div className="text-[13px] text-[var(--ec-text-secondary)]">
+                <div className="text-[14px] text-[var(--ec-text-secondary)]">
                   {Object.keys(draftStatuses).length > 0
                     ? `${Object.keys(draftStatuses).length} unsaved changes ready`
                     : `${existingDayMap.size} saved records for selection`}
@@ -881,21 +1056,21 @@ export function AttendanceTimetableModule() {
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t sm:border-t-0 sm:border-l border-[var(--ec-border)] pt-4 sm:pt-0 sm:pl-6">
-              <div className="px-3 py-2 rounded-[10px] ec-tint-emerald border">
-                <div className="text-[11.5px] font-semibold text-[#059669] dark:text-[#34D399]">Present</div>
-                <div className="text-[18px] font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">{livePresent}</div>
+              <div className="px-3.5 py-2.5 rounded-[11px] ec-tint-emerald border">
+                <div className="text-[13px] font-semibold text-[#047857] dark:text-[#6EE7B7]">Present</div>
+                <div className="text-[22px] font-bold font-display text-[#10B981] tabular-nums mt-0.5">{livePresent}</div>
               </div>
-              <div className="px-3 py-2 rounded-[10px] ec-tint-coral border">
-                <div className="text-[11.5px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">Absent</div>
-                <div className="text-[18px] font-bold font-display text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">{liveAbsent}</div>
+              <div className="px-3.5 py-2.5 rounded-[11px] ec-tint-coral border">
+                <div className="text-[13px] font-semibold text-[#C81E47] dark:text-[#FDA4AF]">Absent</div>
+                <div className="text-[22px] font-bold font-display text-[#F05D78] tabular-nums mt-0.5">{liveAbsent}</div>
               </div>
-              <div className="px-3 py-2 rounded-[10px] ec-tint-orange border">
-                <div className="text-[11.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Late</div>
-                <div className="text-[18px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{liveLate}</div>
+              <div className="px-3.5 py-2.5 rounded-[11px] ec-tint-orange border">
+                <div className="text-[13px] font-semibold text-[#B45309] dark:text-[#FCD34D]">Late</div>
+                <div className="text-[22px] font-bold font-display text-[#F59E0B] tabular-nums mt-0.5">{liveLate}</div>
               </div>
-              <div className="px-3 py-2 rounded-[10px] ec-tint-blue border">
-                <div className="text-[11.5px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">Leave / Off</div>
-                <div className="text-[18px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-0.5">{liveOther}</div>
+              <div className="px-3.5 py-2.5 rounded-[11px] ec-tint-blue border">
+                <div className="text-[13px] font-semibold text-[#2F4CD6] dark:text-[#9CB4FF]">Leave / Off</div>
+                <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-0.5">{liveOther}</div>
               </div>
             </div>
           </div>

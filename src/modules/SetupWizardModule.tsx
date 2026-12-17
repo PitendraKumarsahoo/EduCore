@@ -437,20 +437,20 @@ export function SetupWizardModule() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Stepper Sidebar */}
-        <div className="lg:col-span-3 ec-card p-3.5 h-fit">
-          <div className="px-2.5 pb-3 mb-2 border-b border-[var(--ec-border)]">
-            <div className="flex items-center justify-between text-[12.5px] font-semibold text-[var(--ec-text-secondary)]">
+        <div className="lg:col-span-3 ec-card p-4 h-fit">
+          <div className="px-2.5 pb-3.5 mb-2.5 border-b border-[var(--ec-border)]">
+            <div className="flex items-center justify-between text-[13.5px] font-semibold text-[var(--ec-text-secondary)]">
               <span>Setup Progress</span>
               <span className="font-mono text-[var(--ec-text-primary)] tabular-nums">{step} / {SETUP_STEPS.length}</span>
             </div>
-            <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden mt-2">
+            <div className="h-2.5 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden mt-2.5">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#3867F4] via-[#6554E8] to-[#06B6D4] transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-[#4361EE] via-[#8054E9] to-[#06B6D4] transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             {SETUP_STEPS.map((label, idx) => {
               const num = idx + 1;
               const isCurrent = step === num;
@@ -460,16 +460,16 @@ export function SetupWizardModule() {
                   key={label}
                   type="button"
                   onClick={() => setStep(num)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-[14px] rounded-[10px] text-left transition-colors ${
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-[14.5px] rounded-[10px] text-left transition-colors ${
                     isCurrent
                       ? 'bg-[var(--ec-primary-soft)] text-[var(--ec-primary-text)] font-semibold border border-[var(--ec-primary-border)]'
                       : 'text-[var(--ec-text-secondary)] hover:bg-[var(--ec-surface-elevated)] hover:text-[var(--ec-text-primary)] font-medium border border-transparent'
                   }`}
                 >
                   <span
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-mono shrink-0 ${
+                    className={`w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-mono shrink-0 ${
                       isCurrent
-                        ? 'bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white shadow-sm'
+                        ? 'bg-gradient-to-br from-[#4361EE] to-[#8054E9] text-white shadow-sm'
                         : isPast
                           ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                           : 'bg-[var(--ec-surface-muted)] text-[var(--ec-text-secondary)] border border-[var(--ec-border)]'

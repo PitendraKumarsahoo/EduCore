@@ -290,32 +290,32 @@ export function CampusServicesModule() {
         />
 
         {routes.length > 0 && (
-          <div className="ec-card ec-tint-orange p-5">
+          <div className="ec-card ec-tint-orange p-5 sm:p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
               <div className="flex items-center gap-4">
-                <MetricRing percent={seatUtilPct} size={60} strokeWidth={6} color="#F59E0B" />
+                <MetricRing percent={seatUtilPct} size={66} strokeWidth={6} color="#F59E0B" />
                 <div>
-                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Fleet Utilization</div>
-                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{seatUtilPct}%</div>
-                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+                  <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Fleet Utilization</div>
+                  <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{seatUtilPct}%</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)]">
                     {totalAssignedSeats} of {totalSeats} seats filled
                   </div>
                 </div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-emerald border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Active Routes</div>
-                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{activeRoutesCount}</div>
-                <div className="text-[12px] text-[var(--ec-text-secondary)]">{routes.length} total vehicles configured</div>
+              <div className="p-4 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Active Routes</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{activeRoutesCount}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{routes.length} total vehicles configured</div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-cyan border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Total Fleet Capacity</div>
-                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{totalSeats}</div>
-                <div className="text-[12px] text-[var(--ec-text-secondary)]">Available seats across routes</div>
+              <div className="p-4 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Total Fleet Capacity</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{totalSeats}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">Available seats across routes</div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-blue border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Assigned Students</div>
-                <div className="text-[22px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{totalAssignedSeats}</div>
-                <div className="text-[12px] text-[var(--ec-text-secondary)]">{Math.max(0, totalSeats - totalAssignedSeats)} seats open</div>
+              <div className="p-4 rounded-[12px] ec-tint-blue border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#4361EE] dark:text-[#86A6FF]">Assigned Students</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[#4361EE] dark:text-[#86A6FF] tabular-nums mt-0.5">{totalAssignedSeats}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{Math.max(0, totalSeats - totalAssignedSeats)} seats open</div>
               </div>
             </div>
           </div>
@@ -354,7 +354,7 @@ export function CampusServicesModule() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#F97370] transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#F05D78] transition-all duration-300"
                         style={{ width: `${routeFillPct}%` }}
                       />
                     </div>
@@ -546,12 +546,12 @@ export function CampusServicesModule() {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 ec-card ec-tint-purple p-5 flex items-center gap-5">
-            <MetricRing percent={hostelOccupancyPct} size={64} strokeWidth={6} color="#8B5CF6" />
+          <div className="lg:col-span-5 ec-card ec-tint-purple p-5 sm:p-6 flex items-center gap-5">
+            <MetricRing percent={hostelOccupancyPct} size={68} strokeWidth={6} color="#8054E9" />
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Bed Occupancy</div>
-              <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{hostelOccupancyPct}%</div>
-              <div className="text-[13px] text-[var(--ec-text-secondary)]">
+              <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#8054E9] dark:text-[#C4B5FD]">Bed Occupancy</div>
+              <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{hostelOccupancyPct}%</div>
+              <div className="text-[13.5px] text-[var(--ec-text-secondary)]">
                 {occupiedCount} occupied · {Math.max(0, totalBeds - occupiedCount)} vacant of {totalBeds} beds
               </div>
             </div>
@@ -588,11 +588,11 @@ export function CampusServicesModule() {
                     <div className="space-y-1.5 pt-1">
                       <div className="flex items-center justify-between text-[13.5px] text-[var(--ec-text-secondary)]">
                         <span>Occupancy: <span className="font-mono font-semibold text-[var(--ec-text-primary)]">{occ} / {h.totalBeds} beds</span></span>
-                        <span className="font-mono text-[12.5px]">{h.totalRooms} rooms</span>
+                        <span className="font-mono text-[13px]">{h.totalRooms} rooms</span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-[var(--ec-surface-subtle)] overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-300"
+                          className="h-full rounded-full bg-gradient-to-r from-[#8054E9] to-[#F05D78] transition-all duration-300"
                           style={{ width: `${occPct}%` }}
                         />
                       </div>
@@ -819,32 +819,32 @@ export function CampusServicesModule() {
         }
       />
 
-      <div className="ec-card ec-tint-teal p-5">
+      <div className="ec-card ec-tint-teal p-5 sm:p-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
           <div className="flex items-center gap-4">
-            <MetricRing percent={availPct} size={60} strokeWidth={6} color="#0D9488" />
+            <MetricRing percent={availPct} size={66} strokeWidth={6} color="#0DAD9B" />
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F766E] dark:text-[#2DD4BF]">Shelf Availability</div>
-              <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{availPct}%</div>
-              <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+              <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#0DAD9B] dark:text-[#2DD4BF]">Shelf Availability</div>
+              <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{availPct}%</div>
+              <div className="text-[13px] text-[var(--ec-text-secondary)]">
                 {availableCopies} of {totalCopies} copies on shelf
               </div>
             </div>
           </div>
-          <div className="p-3 rounded-[12px] ec-tint-teal border">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0F766E] dark:text-[#2DD4BF]">Catalog Titles</div>
-            <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{libraryBooks.length}</div>
-            <div className="text-[12px] text-[var(--ec-text-secondary)]">{totalCopies} total copies</div>
+          <div className="p-4 rounded-[12px] ec-tint-teal border">
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#0DAD9B] dark:text-[#2DD4BF]">Catalog Titles</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{libraryBooks.length}</div>
+            <div className="text-[13px] text-[var(--ec-text-secondary)]">{totalCopies} total copies</div>
           </div>
-          <div className="p-3 rounded-[12px] ec-tint-blue border">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Currently Issued</div>
-            <div className="text-[22px] font-bold font-display tracking-tight text-[#2954D9] dark:text-[#60A5FA] tabular-nums mt-0.5">{activeIssuedCount}</div>
-            <div className="text-[12px] text-[var(--ec-text-secondary)]">Active loans</div>
+          <div className="p-4 rounded-[12px] ec-tint-blue border">
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#4361EE] dark:text-[#86A6FF]">Currently Issued</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-[#4361EE] dark:text-[#86A6FF] tabular-nums mt-0.5">{activeIssuedCount}</div>
+            <div className="text-[13px] text-[var(--ec-text-secondary)]">Active loans</div>
           </div>
-          <div className="p-3 rounded-[12px] ec-tint-orange border">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Reserved / Overdue</div>
-            <div className="text-[22px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{reservedOrOverdueCount}</div>
-            <div className="text-[12px] text-[var(--ec-text-secondary)]">{libraryTransactions.length} total logs</div>
+          <div className="p-4 rounded-[12px] ec-tint-orange border">
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Reserved / Overdue</div>
+            <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{reservedOrOverdueCount}</div>
+            <div className="text-[13px] text-[var(--ec-text-secondary)]">{libraryTransactions.length} total logs</div>
           </div>
         </div>
       </div>

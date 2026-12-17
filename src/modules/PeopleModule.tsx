@@ -332,37 +332,37 @@ export function PeopleModule() {
           }
         />
 
-        <div className="ec-card ec-tint-teal p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="ec-card ec-tint-teal p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
           <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
-            <MetricRing percent={approvalRate} size={64} strokeWidth={6} color="#0D9488" />
+            <MetricRing percent={approvalRate} size={68} strokeWidth={6} color="#0DAD9B" />
             <div>
-              <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#0F766E] dark:text-[#2DD4BF]">
+              <div className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[#0DAD9B] dark:text-[#2DD4BF]">
                 Approval Ratio
               </div>
-              <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+              <div className="text-[26px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
                 {leaveRequests.length} Requests
               </div>
-              <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+              <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
                 {decided > 0 ? `${approvalRate}% of reviewed approved` : 'No reviewed requests yet'}
               </div>
             </div>
           </div>
           <div className="lg:col-span-8 grid grid-cols-3 gap-3.5">
-            <div className="p-3.5 rounded-[12px] ec-tint-orange border">
-              <div className="text-[12.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
-              <div className="text-[20px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
+            <div className="p-4 rounded-[12px] ec-tint-orange border">
+              <div className="text-[13px] font-semibold text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
+              <div className="text-[24px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
                 {leavePending}
               </div>
             </div>
-            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
-              <div className="text-[12.5px] font-semibold text-[#059669] dark:text-[#34D399]">Approved</div>
-              <div className="text-[20px] font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">
+            <div className="p-4 rounded-[12px] ec-tint-emerald border">
+              <div className="text-[13px] font-semibold text-[#059669] dark:text-[#34D399]">Approved</div>
+              <div className="text-[24px] font-bold font-display text-emerald-600 dark:text-emerald-400 tabular-nums mt-1">
                 {leaveApproved}
               </div>
             </div>
-            <div className="p-3.5 rounded-[12px] ec-tint-coral border">
-              <div className="text-[12.5px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">Rejected</div>
-              <div className="text-[20px] font-bold font-display text-rose-600 dark:text-rose-400 tabular-nums mt-1">
+            <div className="p-4 rounded-[12px] ec-tint-coral border">
+              <div className="text-[13px] font-semibold text-[#F05D78] dark:text-[#FCA5A5]">Rejected</div>
+              <div className="text-[24px] font-bold font-display text-rose-600 dark:text-rose-400 tabular-nums mt-1">
                 {leaveRejected}
               </div>
             </div>
@@ -655,57 +655,57 @@ export function PeopleModule() {
         }
       />
 
-      <div className={`ec-card ${staffTypeFilter === 'faculty' ? 'ec-tint-purple' : 'ec-tint-teal'} p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center`}>
+      <div className={`ec-card ${staffTypeFilter === 'faculty' ? 'ec-tint-purple' : 'ec-tint-teal'} p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center`}>
         <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
           <MetricRing
             percent={activeRosterPct}
-            size={64}
+            size={68}
             strokeWidth={6}
-            color={staffTypeFilter === 'faculty' ? '#8B5CF6' : '#0D9488'}
+            color={staffTypeFilter === 'faculty' ? '#8054E9' : '#0DAD9B'}
           />
           <div>
             <div
-              className={`text-[11.5px] font-semibold uppercase tracking-[0.07em] ${
+              className={`text-[12.5px] font-semibold uppercase tracking-[0.07em] ${
                 staffTypeFilter === 'faculty'
-                  ? 'text-[#6D28D9] dark:text-[#A78BFA]'
-                  : 'text-[#0F766E] dark:text-[#2DD4BF]'
+                  ? 'text-[#8054E9] dark:text-[#C4B5FD]'
+                  : 'text-[#0DAD9B] dark:text-[#2DD4BF]'
               }`}
             >
               {staffTypeFilter === 'faculty' ? 'Faculty Availability' : 'Staff Availability'}
             </div>
-            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[26px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
               {filteredEmployees.length} {staffTypeFilter === 'faculty' ? 'Faculty' : 'Staff'}
             </div>
-            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
               {activeRoster} active · {activeRosterPct}% on duty
             </div>
           </div>
         </div>
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-          <div className="p-3.5 rounded-[12px] ec-tint-blue border">
-            <div className="text-[12.5px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">Full-Time Staff</div>
-            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+          <div className="p-4 rounded-[12px] ec-tint-blue border">
+            <div className="text-[13px] font-semibold text-[#4361EE] dark:text-[#86A6FF]">Full-Time Staff</div>
+            <div className="text-[24px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
               {fullTimeCount}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">
               {filteredEmployees.length - fullTimeCount} part-time / contract
             </div>
           </div>
-          <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
-            <div className="text-[12.5px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">
+          <div className="p-4 rounded-[12px] ec-tint-cyan border">
+            <div className="text-[13px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">
               {staffTypeFilter === 'faculty' ? 'Departments Represented' : 'Staff Categories'}
             </div>
-            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+            <div className="text-[24px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
               {groupCount}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Active organizational units</div>
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">Active organizational units</div>
           </div>
-          <div className="p-3.5 rounded-[12px] ec-tint-orange border col-span-2 sm:col-span-1">
-            <div className="text-[12.5px] font-semibold text-[#D97706] dark:text-[#FBBF24]">On Leave / Inactive</div>
-            <div className="text-[20px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
+          <div className="p-4 rounded-[12px] ec-tint-orange border col-span-2 sm:col-span-1">
+            <div className="text-[13px] font-semibold text-[#D97706] dark:text-[#FBBF24]">On Leave / Inactive</div>
+            <div className="text-[24px] font-bold font-display text-amber-600 dark:text-amber-400 tabular-nums mt-1">
               {filteredEmployees.length - activeRoster}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Require coverage tracking</div>
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">Require coverage tracking</div>
           </div>
         </div>
       </div>
@@ -1539,12 +1539,12 @@ export function PeopleModule() {
       >
         {idCardEmp && institution && (
           <div className="print-surface max-w-sm mx-auto border border-slate-300 rounded-[12px] overflow-hidden bg-white shadow-sm">
-            <div className="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-[#11182D] via-[#1C2B57] to-[#4361EE] text-white px-5 py-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[15px] font-bold">{institution.name}</div>
-                <div className="text-[12px] text-slate-300">Official Staff / Faculty Card</div>
+                <div className="text-[15.5px] font-bold">{institution.name}</div>
+                <div className="text-[12.5px] text-white/80">Official Staff / Faculty Card</div>
               </div>
-              <span className="text-[12px] font-mono bg-slate-800 px-2.5 py-1 rounded-[6px]">{idCardEmp.employeeCode}</span>
+              <span className="text-[12.5px] font-mono bg-white/15 px-2.5 py-1 rounded-[6px]">{idCardEmp.employeeCode}</span>
             </div>
             <div className="p-5 flex gap-4 items-center">
               {idCardEmp.photoUrl ? (

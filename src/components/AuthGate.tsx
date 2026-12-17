@@ -57,58 +57,58 @@ export function AuthGate() {
       <div className="min-h-screen bg-[var(--ec-bg)] flex flex-col justify-center items-center p-6 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_15%_15%,rgba(56,103,244,0.14),transparent_42%),radial-gradient(circle_at_85%_85%,rgba(139,92,246,0.12),transparent_45%)] dark:bg-[radial-gradient(circle_at_15%_15%,rgba(56,103,244,0.22),transparent_42%),radial-gradient(circle_at_85%_85%,rgba(139,92,246,0.18),transparent_45%)]"
+          className="pointer-events-none fixed inset-0 bg-[radial-gradient(circle_at_12%_12%,rgba(67,97,238,0.18),transparent_44%),radial-gradient(circle_at_88%_86%,rgba(128,84,233,0.16),transparent_46%),radial-gradient(circle_at_82%_14%,rgba(6,182,212,0.12),transparent_36%)] dark:bg-[radial-gradient(circle_at_12%_12%,rgba(67,97,238,0.28),transparent_44%),radial-gradient(circle_at_88%_86%,rgba(128,84,233,0.24),transparent_46%),radial-gradient(circle_at_82%_14%,rgba(6,182,212,0.16),transparent_36%)]"
         />
         <div
-          className="absolute top-5 right-5 z-10 inline-flex items-center p-0.5 rounded-[9px] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] shadow-xs"
+          className="absolute top-5 right-5 z-10 inline-flex items-center p-1 rounded-[10px] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] shadow-sm"
           role="group"
           aria-label="Theme selector"
         >
           <button
             type="button"
             onClick={() => setTheme('light')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13.5px] font-semibold transition-colors ${
               theme === 'light'
                 ? 'bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] border border-[var(--ec-border)]'
                 : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
             }`}
           >
-            <Sun className="w-3.5 h-3.5 text-amber-500" />
+            <Sun className="w-4 h-4 text-[#F59E0B]" />
             Light
           </button>
           <button
             type="button"
             onClick={() => setTheme('dark')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[12.5px] font-medium transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13.5px] font-semibold transition-colors ${
               theme === 'dark'
                 ? 'bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] border border-[var(--ec-border)]'
                 : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
             }`}
           >
-            <Moon className="w-3.5 h-3.5 text-[#38BDF8]" />
+            <Moon className="w-4 h-4 text-[#06B6D4]" />
             Dark
           </button>
         </div>
 
-        <div className="relative z-10 max-w-md w-full ec-card overflow-hidden">
-          <div className="px-8 sm:px-9 pt-8 pb-6 bg-gradient-to-r from-[#3867F4]/12 via-[#6554E8]/8 to-[#06B6D4]/8 dark:from-[#3867F4]/22 dark:via-[#6554E8]/14 dark:to-[#06B6D4]/10 border-b border-[var(--ec-border)] flex items-center gap-3.5">
-            <EduCoreMark className="w-11 h-11 shrink-0 rounded-[11px] shadow-md shadow-[#3867F4]/25" />
+        <div className="relative z-10 max-w-lg w-full ec-card overflow-hidden">
+          <div className="px-8 sm:px-9 pt-8 pb-6 bg-gradient-to-r from-[#11182D] via-[#1C2B57] to-[#4361EE] border-b border-white/15 flex items-center gap-4 text-white">
+            <EduCoreMark className="w-12 h-12 shrink-0 rounded-[12px] shadow-lg shadow-[#4361EE]/40 ring-1 ring-white/20" />
             <div>
-              <h1 className="text-[23px] font-bold text-[var(--ec-text-primary)] tracking-tight font-display leading-tight">
+              <h1 className="text-[26px] font-extrabold text-white tracking-tight font-display leading-tight">
                 EduCore
               </h1>
-              <p className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
-                Enterprise Education ERP
+              <p className="text-[14px] text-[#9CB4FF] font-medium mt-0.5">
+                Enterprise Education ERP Platform
               </p>
             </div>
           </div>
 
-          <div className="p-8 sm:p-9 pt-6">
+          <div className="p-8 sm:p-9 pt-7">
             <div className="mb-7">
-              <h2 className="text-[20px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.015em]">
+              <h2 className="text-[22px] font-bold text-[var(--ec-text-primary)] tracking-[-0.02em] font-display">
                 Institutional Sign In
               </h2>
-              <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-2 leading-relaxed">
+              <p className="text-[15px] text-[var(--ec-text-secondary)] mt-2 leading-relaxed">
                 Sign in with your verified Google Workspace or institutional email account to access
                 academics, administration, faculty, student, or guardian portals.
               </p>
@@ -117,13 +117,13 @@ export function AuthGate() {
             <button
               type="button"
               onClick={signInWithGoogle}
-              className="ec-btn-primary w-full py-3 text-[15px]"
+              className="ec-btn-primary w-full py-3.5 text-[15.5px]"
             >
               <ShieldCheck className="w-5 h-5" />
               Sign in with Google
             </button>
 
-            <div className="mt-7 pt-5 border-t border-[var(--ec-border)] text-[13px] text-[var(--ec-text-muted)] space-y-2 leading-relaxed">
+            <div className="mt-7 pt-5 border-t border-[var(--ec-border)] text-[13.5px] text-[var(--ec-text-secondary)] space-y-2 leading-relaxed">
               <p>Role-based access control is enforced across all 11 institutional roles.</p>
               <p>All session actions are verified and logged for institutional security.</p>
             </div>
@@ -162,31 +162,31 @@ export function AuthGate() {
 
   return (
     <div className="min-h-screen bg-[var(--ec-bg)] flex flex-col">
-      <header className="h-[64px] bg-[var(--ec-sidebar-bg)] border-b border-[var(--ec-border)] px-6 flex items-center justify-between">
+      <header className="h-[68px] ec-sidebar-shell border-b border-white/12 px-6 flex items-center justify-between text-white">
         <div className="flex items-center gap-3">
-          <EduCoreMark className="w-9 h-9 shrink-0 rounded-[9px]" />
+          <EduCoreMark className="w-10 h-10 shrink-0 rounded-[10px] shadow-md shadow-[#4361EE]/30" />
           <div>
-            <span className="font-bold text-[var(--ec-text-primary)] text-[17px] font-display">
+            <span className="font-bold text-white text-[18px] font-display tracking-tight">
               EduCore
             </span>
-            <span className="hidden sm:inline text-[13px] text-[var(--ec-text-muted)] ml-2.5">
+            <span className="hidden sm:inline text-[13.5px] text-[#9CB4FF] font-medium ml-2.5">
               Education ERP
             </span>
           </div>
         </div>
         <div className="flex items-center gap-3 sm:gap-4">
           <div
-            className="inline-flex items-center p-0.5 rounded-[9px] bg-[var(--ec-surface-muted)] border border-[var(--ec-border)]"
+            className="inline-flex items-center p-0.5 rounded-[10px] bg-white/10 border border-white/15"
             role="group"
             aria-label="Theme selector"
           >
             <button
               type="button"
               onClick={() => setTheme('light')}
-              className={`p-1.5 rounded-[7px] transition-colors ${
+              className={`p-1.5 rounded-[8px] transition-colors ${
                 theme === 'light'
-                  ? 'bg-[var(--ec-surface)] text-amber-600 border border-[var(--ec-border)]'
-                  : 'text-[var(--ec-text-muted)]'
+                  ? 'bg-white text-[#F59E0B] shadow-xs'
+                  : 'text-slate-300 hover:text-white'
               }`}
               aria-label="Light theme"
             >
@@ -195,10 +195,10 @@ export function AuthGate() {
             <button
               type="button"
               onClick={() => setTheme('dark')}
-              className={`p-1.5 rounded-[7px] transition-colors ${
+              className={`p-1.5 rounded-[8px] transition-colors ${
                 theme === 'dark'
-                  ? 'bg-[var(--ec-surface)] text-indigo-400 border border-[var(--ec-border)]'
-                  : 'text-[var(--ec-text-muted)]'
+                  ? 'bg-[#4361EE] text-white shadow-xs'
+                  : 'text-slate-300 hover:text-white'
               }`}
               aria-label="Dark theme"
             >
@@ -208,15 +208,19 @@ export function AuthGate() {
           <div className="hidden sm:flex items-center gap-2.5">
             <Avatar src={firebaseUser.photoURL || undefined} name={firebaseUser.displayName || 'User'} size="sm" />
             <div className="text-left">
-              <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)] leading-tight">
+              <div className="text-[14px] font-semibold text-white leading-tight">
                 {firebaseUser.displayName || 'Authenticated User'}
               </div>
-              <div className="text-[12px] text-[var(--ec-text-secondary)] leading-tight">
+              <div className="text-[13px] text-slate-300 leading-tight">
                 {firebaseUser.email}
               </div>
             </div>
           </div>
-          <button type="button" onClick={logout} className="ec-btn-secondary !px-3.5 !py-2 !text-[13px]">
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-white/10 hover:bg-white/18 border border-white/15 text-[14px] font-semibold text-white transition-colors"
+          >
             <LogOut className="w-4 h-4" />
             Sign Out
           </button>
@@ -278,7 +282,7 @@ export function AuthGate() {
                   className="text-left p-5 ec-card-interactive"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white shadow-sm shadow-[#3867F4]/25 flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-[11px] bg-gradient-to-br from-[#4361EE] via-[#5B55E7] to-[#8054E9] text-white shadow-sm shadow-[#4361EE]/30 flex items-center justify-center shrink-0">
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">

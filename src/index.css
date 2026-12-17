@@ -3,460 +3,466 @@
 
 @layer base {
   :root {
-    --font-display: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* ======================================================================
-       LIGHT MODE: CRISP SKY CANVAS & LUMINOUS SURFACES
+       LIGHT MODE: COOL SLATE-BLUE CANVAS & CRISP ELEVATED SURFACES
        ====================================================================== */
-    --ec-bg: #F4F7FE;
-    --ec-sidebar-bg: #ECF1FD;
-    --ec-main-bg: #F4F7FE;
+    --ec-bg: #E7EEF8;
+    --ec-sidebar-bg: #11182D;
+    --ec-sidebar-from: #11182D;
+    --ec-sidebar-to: #192440;
+    --ec-main-bg: #E7EEF8;
     --ec-surface: #FFFFFF;
-    --ec-surface-elevated: #F5F7FF;
-    --ec-surface-muted: #EBF0FC;
-    --ec-surface-subtle: #E1E8FA;
-    --ec-border: #DCE3F5;
-    --ec-border-strong: #C4D0EE;
+    --ec-surface-elevated: #F2F6FE;
+    --ec-surface-muted: #E6EEFC;
+    --ec-surface-subtle: #D8E3F8;
+    --ec-border: #C7D5EE;
+    --ec-border-strong: #AEC0E4;
     --ec-text-primary: #0F172A;
-    --ec-text-secondary: #475569;
-    --ec-text-muted: #64748B;
+    --ec-text-secondary: #3E4C63;
+    --ec-text-muted: #5C6B84;
 
-    /* Brand & Vibrant SaaS Palette */
-    --ec-primary: #3867F4;
-    --ec-primary-hover: #2954D9;
-    --ec-primary-indigo: #6554E8;
-    --ec-primary-soft: rgba(56, 103, 244, 0.1);
-    --ec-primary-border: rgba(56, 103, 244, 0.25);
-    --ec-primary-text: #2954D9;
+    /* Exact Brand & Enterprise Color Palette */
+    --ec-primary: #4361EE;
+    --ec-primary-hover: #3451D1;
+    --ec-primary-indigo: #5B55E7;
+    --ec-primary-violet: #8054E9;
+    --ec-primary-soft: rgba(67, 97, 238, 0.12);
+    --ec-primary-border: rgba(67, 97, 238, 0.3);
+    --ec-primary-text: #2F4CD6;
     --ec-secondary-accent: #06B6D4;
 
     /* Palette Anchors */
-    --ec-royal-blue: #3867F4;
-    --ec-indigo: #6554E8;
-    --ec-violet: #8B5CF6;
+    --ec-royal-blue: #4361EE;
+    --ec-indigo: #5B55E7;
+    --ec-violet: #8054E9;
     --ec-cyan: #06B6D4;
-    --ec-teal: #0D9488;
+    --ec-teal: #0DAD9B;
     --ec-emerald: #10B981;
     --ec-orange: #F59E0B;
-    --ec-coral: #F97370;
-    --ec-rose: #EC4899;
-    --ec-sky: #38BDF8;
+    --ec-coral: #F05D78;
+    --ec-rose: #F05D78;
+    --ec-sky: #06B6D4;
 
     /* Secondary Structural Tokens */
-    --ec-secondary: #1E293B;
-    --ec-secondary-hover: #E6ECFB;
-    --ec-secondary-soft: #EBF0FC;
-    --ec-secondary-border: #C4D0EE;
+    --ec-secondary: #192440;
+    --ec-secondary-hover: #E3ECFC;
+    --ec-secondary-soft: #EAF0FD;
+    --ec-secondary-border: #B0C2E6;
     --ec-secondary-text: #1E293B;
 
     /* Semantic Status Tokens */
     --ec-success: #10B981;
-    --ec-success-soft: rgba(16, 185, 129, 0.11);
-    --ec-success-border: rgba(16, 185, 129, 0.3);
+    --ec-success-soft: rgba(16, 185, 129, 0.13);
+    --ec-success-border: rgba(16, 185, 129, 0.34);
     --ec-success-text: #047857;
 
     --ec-warning: #F59E0B;
-    --ec-warning-soft: rgba(245, 158, 11, 0.12);
-    --ec-warning-border: rgba(245, 158, 11, 0.32);
+    --ec-warning-soft: rgba(245, 158, 11, 0.14);
+    --ec-warning-border: rgba(245, 158, 11, 0.36);
     --ec-warning-text: #B45309;
 
-    --ec-danger: #F97370;
-    --ec-danger-soft: rgba(249, 115, 112, 0.12);
-    --ec-danger-border: rgba(249, 115, 112, 0.34);
-    --ec-danger-text: #C81E3B;
+    --ec-danger: #F05D78;
+    --ec-danger-soft: rgba(240, 93, 120, 0.13);
+    --ec-danger-border: rgba(240, 93, 120, 0.36);
+    --ec-danger-text: #BE123C;
 
     --ec-info: #06B6D4;
-    --ec-info-soft: rgba(6, 182, 212, 0.1);
-    --ec-info-border: rgba(6, 182, 212, 0.28);
+    --ec-info-soft: rgba(6, 182, 212, 0.12);
+    --ec-info-border: rgba(6, 182, 212, 0.32);
     --ec-info-text: #0E7490;
 
-    --ec-skeleton-base: #E2E8F8;
-    --ec-skeleton-shine: #F1F5FE;
-    --ec-row-hover: rgba(56, 103, 244, 0.05);
-    --ec-row-stripe: rgba(235, 240, 252, 0.42);
-    --ec-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.045), 0 4px 12px -4px rgba(56, 103, 244, 0.06);
-    --ec-shadow-hover: 0 14px 28px -12px rgba(56, 103, 244, 0.2), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+    --ec-skeleton-base: #D9E4F8;
+    --ec-skeleton-shine: #EEF4FE;
+    --ec-row-hover: rgba(67, 97, 238, 0.065);
+    --ec-row-stripe: rgba(235, 241, 253, 0.52);
+    --ec-shadow-card: 0 2px 6px rgba(17, 24, 45, 0.05), 0 8px 20px -8px rgba(67, 97, 238, 0.1);
+    --ec-shadow-hover: 0 16px 32px -12px rgba(67, 97, 238, 0.24), 0 6px 14px -4px rgba(17, 24, 45, 0.08);
 
     /* Module-Specific Vibrant Accent Tokens (Light) */
-    --acc-dashboard: #6554E8;
-    --acc-dashboard-end: #3867F4;
-    --acc-dashboard-soft: rgba(101, 84, 232, 0.1);
-    --acc-dashboard-border: rgba(101, 84, 232, 0.26);
-    --acc-dashboard-text: #4F3FE0;
+    --acc-dashboard: #5B55E7;
+    --acc-dashboard-end: #8054E9;
+    --acc-dashboard-soft: rgba(91, 85, 231, 0.12);
+    --acc-dashboard-border: rgba(91, 85, 231, 0.3);
+    --acc-dashboard-text: #463FD4;
 
-    --acc-setup-wizard: #3867F4;
+    --acc-setup-wizard: #4361EE;
     --acc-setup-wizard-end: #06B6D4;
-    --acc-setup-wizard-soft: rgba(56, 103, 244, 0.1);
-    --acc-setup-wizard-border: rgba(56, 103, 244, 0.26);
-    --acc-setup-wizard-text: #2954D9;
+    --acc-setup-wizard-soft: rgba(67, 97, 238, 0.12);
+    --acc-setup-wizard-border: rgba(67, 97, 238, 0.3);
+    --acc-setup-wizard-text: #2F4CD6;
 
-    --acc-admissions: #8B5CF6;
-    --acc-admissions-end: #6554E8;
-    --acc-admissions-soft: rgba(139, 92, 246, 0.1);
-    --acc-admissions-border: rgba(139, 92, 246, 0.26);
-    --acc-admissions-text: #6D28D9;
+    --acc-admissions: #8054E9;
+    --acc-admissions-end: #5B55E7;
+    --acc-admissions-soft: rgba(128, 84, 233, 0.12);
+    --acc-admissions-border: rgba(128, 84, 233, 0.3);
+    --acc-admissions-text: #6538D4;
 
-    --acc-students: #3867F4;
-    --acc-students-end: #38BDF8;
-    --acc-students-soft: rgba(56, 103, 244, 0.1);
-    --acc-students-border: rgba(56, 103, 244, 0.26);
-    --acc-students-text: #2954D9;
+    --acc-students: #4361EE;
+    --acc-students-end: #8054E9;
+    --acc-students-soft: rgba(67, 97, 238, 0.12);
+    --acc-students-border: rgba(67, 97, 238, 0.3);
+    --acc-students-text: #2F4CD6;
 
-    --acc-faculty: #8B5CF6;
-    --acc-faculty-end: #EC4899;
-    --acc-faculty-soft: rgba(139, 92, 246, 0.1);
-    --acc-faculty-border: rgba(139, 92, 246, 0.26);
-    --acc-faculty-text: #6D28D9;
+    --acc-faculty: #8054E9;
+    --acc-faculty-end: #F05D78;
+    --acc-faculty-soft: rgba(128, 84, 233, 0.12);
+    --acc-faculty-border: rgba(128, 84, 233, 0.3);
+    --acc-faculty-text: #6538D4;
 
-    --acc-staff: #0D9488;
-    --acc-staff-end: #06B6D4;
-    --acc-staff-soft: rgba(13, 148, 136, 0.1);
-    --acc-staff-border: rgba(13, 148, 136, 0.26);
-    --acc-staff-text: #0F766E;
+    --acc-staff: #0DAD9B;
+    --acc-staff-end: #10B981;
+    --acc-staff-soft: rgba(13, 173, 155, 0.12);
+    --acc-staff-border: rgba(13, 173, 155, 0.32);
+    --acc-staff-text: #0A7D70;
 
-    --acc-leave: #F97370;
-    --acc-leave-end: #EC4899;
-    --acc-leave-soft: rgba(249, 115, 112, 0.11);
-    --acc-leave-border: rgba(249, 115, 112, 0.28);
-    --acc-leave-text: #C81E3B;
+    --acc-leave: #F05D78;
+    --acc-leave-end: #8054E9;
+    --acc-leave-soft: rgba(240, 93, 120, 0.13);
+    --acc-leave-border: rgba(240, 93, 120, 0.34);
+    --acc-leave-text: #C81E47;
 
     --acc-academics: #06B6D4;
-    --acc-academics-end: #6554E8;
-    --acc-academics-soft: rgba(6, 182, 212, 0.1);
-    --acc-academics-border: rgba(6, 182, 212, 0.26);
+    --acc-academics-end: #4361EE;
+    --acc-academics-soft: rgba(6, 182, 212, 0.12);
+    --acc-academics-border: rgba(6, 182, 212, 0.32);
     --acc-academics-text: #0E7490;
 
     --acc-attendance: #10B981;
-    --acc-attendance-end: #0D9488;
-    --acc-attendance-soft: rgba(16, 185, 129, 0.1);
-    --acc-attendance-border: rgba(16, 185, 129, 0.26);
+    --acc-attendance-end: #0DAD9B;
+    --acc-attendance-soft: rgba(16, 185, 129, 0.12);
+    --acc-attendance-border: rgba(16, 185, 129, 0.32);
     --acc-attendance-text: #047857;
 
-    --acc-timetable: #0EA5E9;
-    --acc-timetable-end: #3867F4;
-    --acc-timetable-soft: rgba(56, 189, 248, 0.12);
-    --acc-timetable-border: rgba(56, 189, 248, 0.3);
-    --acc-timetable-text: #0369A1;
+    --acc-timetable: #06B6D4;
+    --acc-timetable-end: #4361EE;
+    --acc-timetable-soft: rgba(6, 182, 212, 0.13);
+    --acc-timetable-border: rgba(6, 182, 212, 0.34);
+    --acc-timetable-text: #0E7490;
 
-    --acc-examinations: #EC4899;
-    --acc-examinations-end: #8B5CF6;
-    --acc-examinations-soft: rgba(236, 72, 153, 0.1);
-    --acc-examinations-border: rgba(236, 72, 153, 0.26);
-    --acc-examinations-text: #BE185D;
+    --acc-examinations: #8054E9;
+    --acc-examinations-end: #F05D78;
+    --acc-examinations-soft: rgba(128, 84, 233, 0.12);
+    --acc-examinations-border: rgba(128, 84, 233, 0.3);
+    --acc-examinations-text: #6538D4;
 
-    --acc-results: #6554E8;
-    --acc-results-end: #8B5CF6;
-    --acc-results-soft: rgba(101, 84, 232, 0.1);
-    --acc-results-border: rgba(101, 84, 232, 0.26);
-    --acc-results-text: #4F3FE0;
+    --acc-results: #5B55E7;
+    --acc-results-end: #8054E9;
+    --acc-results-soft: rgba(91, 85, 231, 0.12);
+    --acc-results-border: rgba(91, 85, 231, 0.3);
+    --acc-results-text: #463FD4;
 
-    --acc-assignments: #8B5CF6;
-    --acc-assignments-end: #3867F4;
-    --acc-assignments-soft: rgba(139, 92, 246, 0.1);
-    --acc-assignments-border: rgba(139, 92, 246, 0.26);
-    --acc-assignments-text: #6D28D9;
+    --acc-assignments: #8054E9;
+    --acc-assignments-end: #4361EE;
+    --acc-assignments-soft: rgba(128, 84, 233, 0.12);
+    --acc-assignments-border: rgba(128, 84, 233, 0.3);
+    --acc-assignments-text: #6538D4;
 
     --acc-fees: #F59E0B;
-    --acc-fees-end: #F97370;
-    --acc-fees-soft: rgba(245, 158, 11, 0.11);
-    --acc-fees-border: rgba(245, 158, 11, 0.28);
+    --acc-fees-end: #F05D78;
+    --acc-fees-soft: rgba(245, 158, 11, 0.13);
+    --acc-fees-border: rgba(245, 158, 11, 0.34);
     --acc-fees-text: #B45309;
 
     --acc-accounting: #10B981;
-    --acc-accounting-end: #06B6D4;
-    --acc-accounting-soft: rgba(16, 185, 129, 0.1);
-    --acc-accounting-border: rgba(16, 185, 129, 0.26);
+    --acc-accounting-end: #0DAD9B;
+    --acc-accounting-soft: rgba(16, 185, 129, 0.12);
+    --acc-accounting-border: rgba(16, 185, 129, 0.32);
     --acc-accounting-text: #047857;
 
-    --acc-library: #0D9488;
+    --acc-library: #0DAD9B;
     --acc-library-end: #10B981;
-    --acc-library-soft: rgba(13, 148, 136, 0.1);
-    --acc-library-border: rgba(13, 148, 136, 0.26);
-    --acc-library-text: #0F766E;
+    --acc-library-soft: rgba(13, 173, 155, 0.12);
+    --acc-library-border: rgba(13, 173, 155, 0.32);
+    --acc-library-text: #0A7D70;
 
     --acc-transport: #F59E0B;
     --acc-transport-end: #EA580C;
-    --acc-transport-soft: rgba(245, 158, 11, 0.11);
-    --acc-transport-border: rgba(245, 158, 11, 0.28);
-    --acc-transport-text: #C2410C;
+    --acc-transport-soft: rgba(245, 158, 11, 0.13);
+    --acc-transport-border: rgba(245, 158, 11, 0.34);
+    --acc-transport-text: #B45309;
 
-    --acc-hostel: #8B5CF6;
-    --acc-hostel-end: #6554E8;
-    --acc-hostel-soft: rgba(139, 92, 246, 0.1);
-    --acc-hostel-border: rgba(139, 92, 246, 0.26);
-    --acc-hostel-text: #6D28D9;
+    --acc-hostel: #8054E9;
+    --acc-hostel-end: #5B55E7;
+    --acc-hostel-soft: rgba(128, 84, 233, 0.12);
+    --acc-hostel-border: rgba(128, 84, 233, 0.3);
+    --acc-hostel-text: #6538D4;
 
-    --acc-communication: #0284C7;
-    --acc-communication-end: #3867F4;
-    --acc-communication-soft: rgba(56, 189, 248, 0.12);
-    --acc-communication-border: rgba(56, 189, 248, 0.3);
-    --acc-communication-text: #0369A1;
+    --acc-communication: #06B6D4;
+    --acc-communication-end: #4361EE;
+    --acc-communication-soft: rgba(6, 182, 212, 0.12);
+    --acc-communication-border: rgba(6, 182, 212, 0.32);
+    --acc-communication-text: #0E7490;
 
-    --acc-notices: #F97370;
+    --acc-notices: #F05D78;
     --acc-notices-end: #F59E0B;
-    --acc-notices-soft: rgba(249, 115, 112, 0.11);
-    --acc-notices-border: rgba(249, 115, 112, 0.28);
-    --acc-notices-text: #C81E3B;
+    --acc-notices-soft: rgba(240, 93, 120, 0.13);
+    --acc-notices-border: rgba(240, 93, 120, 0.34);
+    --acc-notices-text: #C81E47;
 
-    --acc-calendar: #EC4899;
-    --acc-calendar-end: #8B5CF6;
-    --acc-calendar-soft: rgba(236, 72, 153, 0.1);
-    --acc-calendar-border: rgba(236, 72, 153, 0.26);
-    --acc-calendar-text: #BE185D;
+    --acc-calendar: #8054E9;
+    --acc-calendar-end: #F05D78;
+    --acc-calendar-soft: rgba(128, 84, 233, 0.12);
+    --acc-calendar-border: rgba(128, 84, 233, 0.3);
+    --acc-calendar-text: #6538D4;
 
-    --acc-reports: #6554E8;
+    --acc-reports: #5B55E7;
     --acc-reports-end: #06B6D4;
-    --acc-reports-soft: rgba(101, 84, 232, 0.1);
-    --acc-reports-border: rgba(101, 84, 232, 0.26);
-    --acc-reports-text: #4F3FE0;
+    --acc-reports-soft: rgba(91, 85, 231, 0.12);
+    --acc-reports-border: rgba(91, 85, 231, 0.3);
+    --acc-reports-text: #463FD4;
 
     --acc-documents: #06B6D4;
-    --acc-documents-end: #3867F4;
-    --acc-documents-soft: rgba(6, 182, 212, 0.1);
-    --acc-documents-border: rgba(6, 182, 212, 0.26);
+    --acc-documents-end: #4361EE;
+    --acc-documents-soft: rgba(6, 182, 212, 0.12);
+    --acc-documents-border: rgba(6, 182, 212, 0.32);
     --acc-documents-text: #0E7490;
 
-    --acc-users-roles: #3867F4;
-    --acc-users-roles-end: #6554E8;
-    --acc-users-roles-soft: rgba(56, 103, 244, 0.1);
-    --acc-users-roles-border: rgba(56, 103, 244, 0.26);
-    --acc-users-roles-text: #2954D9;
+    --acc-users-roles: #4361EE;
+    --acc-users-roles-end: #5B55E7;
+    --acc-users-roles-soft: rgba(67, 97, 238, 0.12);
+    --acc-users-roles-border: rgba(67, 97, 238, 0.3);
+    --acc-users-roles-text: #2F4CD6;
 
-    --acc-audit-logs: #F97370;
-    --acc-audit-logs-end: #EC4899;
-    --acc-audit-logs-soft: rgba(249, 115, 112, 0.11);
-    --acc-audit-logs-border: rgba(249, 115, 112, 0.28);
-    --acc-audit-logs-text: #C81E3B;
+    --acc-audit-logs: #F05D78;
+    --acc-audit-logs-end: #8054E9;
+    --acc-audit-logs-soft: rgba(240, 93, 120, 0.13);
+    --acc-audit-logs-border: rgba(240, 93, 120, 0.34);
+    --acc-audit-logs-text: #C81E47;
 
-    --acc-settings: #6554E8;
-    --acc-settings-end: #3867F4;
-    --acc-settings-soft: rgba(101, 84, 232, 0.1);
-    --acc-settings-border: rgba(101, 84, 232, 0.26);
-    --acc-settings-text: #4F3FE0;
+    --acc-settings: #5B55E7;
+    --acc-settings-end: #4361EE;
+    --acc-settings-soft: rgba(91, 85, 231, 0.12);
+    --acc-settings-border: rgba(91, 85, 231, 0.3);
+    --acc-settings-text: #463FD4;
 
     --page-accent: var(--ec-primary);
-    --page-accent-end: var(--ec-primary-indigo);
+    --page-accent-end: var(--ec-primary-violet);
     --page-accent-soft: var(--ec-primary-soft);
     --page-accent-border: var(--ec-primary-border);
     --page-accent-text: var(--ec-primary-text);
   }
 
   /* ========================================================================
-     DARK MODE: DEEP MIDNIGHT NAVY & VIBRANT COLORFUL ACCENTS
-     ======================================================================== */
+     DARK MODE: DEEP MIDNIGHT NAVY & RICH CONTROLLED COLOR ACCENTS
+     ====================================================================== */
   .dark {
-    --ec-bg: #080D1B;
-    --ec-sidebar-bg: #0B1224;
-    --ec-main-bg: #080D1B;
-    --ec-surface: #111A30;
-    --ec-surface-elevated: #172340;
-    --ec-surface-muted: #0E1629;
-    --ec-surface-subtle: #1D2B4C;
-    --ec-border: #1F2E50;
-    --ec-border-strong: #2E416E;
-    --ec-text-primary: #F1F5F9;
-    --ec-text-secondary: #94A3B8;
-    --ec-text-muted: #64748B;
+    --ec-bg: #0A1124;
+    --ec-sidebar-bg: #11182D;
+    --ec-sidebar-from: #11182D;
+    --ec-sidebar-to: #192440;
+    --ec-main-bg: #0A1124;
+    --ec-surface: #131E3A;
+    --ec-surface-elevated: #192440;
+    --ec-surface-muted: #101932;
+    --ec-surface-subtle: #223056;
+    --ec-border: #25345B;
+    --ec-border-strong: #354A7D;
+    --ec-text-primary: #F8FAFC;
+    --ec-text-secondary: #CBD5E1;
+    --ec-text-muted: #94A3B8;
 
-    --ec-primary: #4F78FF;
-    --ec-primary-hover: #3867F4;
-    --ec-primary-indigo: #7C6DF2;
-    --ec-primary-soft: rgba(79, 120, 255, 0.16);
-    --ec-primary-border: rgba(79, 120, 255, 0.36);
-    --ec-primary-text: #93B4FF;
+    --ec-primary: #4361EE;
+    --ec-primary-hover: #5B55E7;
+    --ec-primary-indigo: #5B55E7;
+    --ec-primary-violet: #8054E9;
+    --ec-primary-soft: rgba(67, 97, 238, 0.2);
+    --ec-primary-border: rgba(91, 85, 231, 0.42);
+    --ec-primary-text: #9CB4FF;
     --ec-secondary-accent: #06B6D4;
 
-    --ec-secondary: #172340;
-    --ec-secondary-hover: #213054;
-    --ec-secondary-soft: rgba(148, 163, 184, 0.12);
-    --ec-secondary-border: #2E416E;
+    --ec-secondary: #192440;
+    --ec-secondary-hover: #24335A;
+    --ec-secondary-soft: rgba(148, 163, 184, 0.14);
+    --ec-secondary-border: #354A7D;
     --ec-secondary-text: #E2E8F0;
 
     --ec-success: #10B981;
-    --ec-success-soft: rgba(16, 185, 129, 0.16);
-    --ec-success-border: rgba(16, 185, 129, 0.36);
+    --ec-success-soft: rgba(16, 185, 129, 0.18);
+    --ec-success-border: rgba(16, 185, 129, 0.38);
     --ec-success-text: #6EE7B7;
 
     --ec-warning: #F59E0B;
-    --ec-warning-soft: rgba(245, 158, 11, 0.16);
-    --ec-warning-border: rgba(245, 158, 11, 0.36);
+    --ec-warning-soft: rgba(245, 158, 11, 0.18);
+    --ec-warning-border: rgba(245, 158, 11, 0.38);
     --ec-warning-text: #FCD34D;
 
-    --ec-danger: #F97370;
-    --ec-danger-soft: rgba(249, 115, 112, 0.16);
-    --ec-danger-border: rgba(249, 115, 112, 0.36);
-    --ec-danger-text: #FCA5A5;
+    --ec-danger: #F05D78;
+    --ec-danger-soft: rgba(240, 93, 120, 0.18);
+    --ec-danger-border: rgba(240, 93, 120, 0.38);
+    --ec-danger-text: #FDA4AF;
 
-    --ec-info: #38BDF8;
-    --ec-info-soft: rgba(56, 189, 248, 0.16);
-    --ec-info-border: rgba(56, 189, 248, 0.36);
-    --ec-info-text: #7DD3FC;
+    --ec-info: #06B6D4;
+    --ec-info-soft: rgba(6, 182, 212, 0.18);
+    --ec-info-border: rgba(6, 182, 212, 0.38);
+    --ec-info-text: #67E8F9;
 
-    --ec-skeleton-base: #172340;
-    --ec-skeleton-shine: #223258;
-    --ec-row-hover: rgba(56, 103, 244, 0.11);
-    --ec-row-stripe: rgba(14, 22, 41, 0.55);
-    --ec-shadow-card: 0 2px 6px rgba(3, 6, 16, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-    --ec-shadow-hover: 0 16px 32px -12px rgba(3, 6, 16, 0.82), 0 0 0 1px rgba(79, 120, 255, 0.28);
+    --ec-skeleton-base: #192440;
+    --ec-skeleton-shine: #26365E;
+    --ec-row-hover: rgba(67, 97, 238, 0.13);
+    --ec-row-stripe: rgba(16, 25, 50, 0.62);
+    --ec-shadow-card: 0 4px 12px rgba(4, 7, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    --ec-shadow-hover: 0 18px 36px -12px rgba(4, 7, 18, 0.85), 0 0 0 1px rgba(91, 85, 231, 0.36);
 
     /* Module-Specific Accent Tokens (Dark) */
-    --acc-dashboard: #6554E8;
-    --acc-dashboard-end: #3867F4;
-    --acc-dashboard-soft: rgba(101, 84, 232, 0.17);
-    --acc-dashboard-border: rgba(124, 109, 242, 0.36);
-    --acc-dashboard-text: #B8B2FF;
+    --acc-dashboard: #5B55E7;
+    --acc-dashboard-end: #8054E9;
+    --acc-dashboard-soft: rgba(91, 85, 231, 0.22);
+    --acc-dashboard-border: rgba(128, 84, 233, 0.42);
+    --acc-dashboard-text: #C4BFFF;
 
-    --acc-setup-wizard: #3867F4;
+    --acc-setup-wizard: #4361EE;
     --acc-setup-wizard-end: #06B6D4;
-    --acc-setup-wizard-soft: rgba(56, 103, 244, 0.17);
-    --acc-setup-wizard-border: rgba(56, 103, 244, 0.36);
-    --acc-setup-wizard-text: #93B4FF;
+    --acc-setup-wizard-soft: rgba(67, 97, 238, 0.22);
+    --acc-setup-wizard-border: rgba(67, 97, 238, 0.42);
+    --acc-setup-wizard-text: #9CB4FF;
 
-    --acc-admissions: #8B5CF6;
-    --acc-admissions-end: #6554E8;
-    --acc-admissions-soft: rgba(139, 92, 246, 0.17);
-    --acc-admissions-border: rgba(139, 92, 246, 0.36);
-    --acc-admissions-text: #C4B5FD;
+    --acc-admissions: #8054E9;
+    --acc-admissions-end: #5B55E7;
+    --acc-admissions-soft: rgba(128, 84, 233, 0.22);
+    --acc-admissions-border: rgba(128, 84, 233, 0.42);
+    --acc-admissions-text: #D2C2FF;
 
-    --acc-students: #3867F4;
-    --acc-students-end: #38BDF8;
-    --acc-students-soft: rgba(56, 103, 244, 0.17);
-    --acc-students-border: rgba(56, 103, 244, 0.36);
-    --acc-students-text: #93B4FF;
+    --acc-students: #4361EE;
+    --acc-students-end: #8054E9;
+    --acc-students-soft: rgba(67, 97, 238, 0.22);
+    --acc-students-border: rgba(67, 97, 238, 0.42);
+    --acc-students-text: #9CB4FF;
 
-    --acc-faculty: #8B5CF6;
-    --acc-faculty-end: #EC4899;
-    --acc-faculty-soft: rgba(139, 92, 246, 0.17);
-    --acc-faculty-border: rgba(139, 92, 246, 0.36);
-    --acc-faculty-text: #C4B5FD;
+    --acc-faculty: #8054E9;
+    --acc-faculty-end: #F05D78;
+    --acc-faculty-soft: rgba(128, 84, 233, 0.22);
+    --acc-faculty-border: rgba(128, 84, 233, 0.42);
+    --acc-faculty-text: #D2C2FF;
 
-    --acc-staff: #0D9488;
-    --acc-staff-end: #06B6D4;
-    --acc-staff-soft: rgba(13, 148, 136, 0.17);
-    --acc-staff-border: rgba(20, 184, 166, 0.36);
+    --acc-staff: #0DAD9B;
+    --acc-staff-end: #10B981;
+    --acc-staff-soft: rgba(13, 173, 155, 0.22);
+    --acc-staff-border: rgba(13, 173, 155, 0.42);
     --acc-staff-text: #5EEAD4;
 
-    --acc-leave: #F97370;
-    --acc-leave-end: #EC4899;
-    --acc-leave-soft: rgba(249, 115, 112, 0.16);
-    --acc-leave-border: rgba(249, 115, 112, 0.36);
-    --acc-leave-text: #FCA5A5;
+    --acc-leave: #F05D78;
+    --acc-leave-end: #8054E9;
+    --acc-leave-soft: rgba(240, 93, 120, 0.22);
+    --acc-leave-border: rgba(240, 93, 120, 0.42);
+    --acc-leave-text: #FDA4AF;
 
     --acc-academics: #06B6D4;
-    --acc-academics-end: #6554E8;
-    --acc-academics-soft: rgba(6, 182, 212, 0.16);
-    --acc-academics-border: rgba(6, 182, 212, 0.36);
+    --acc-academics-end: #4361EE;
+    --acc-academics-soft: rgba(6, 182, 212, 0.2);
+    --acc-academics-border: rgba(6, 182, 212, 0.42);
     --acc-academics-text: #67E8F9;
 
     --acc-attendance: #10B981;
-    --acc-attendance-end: #0D9488;
-    --acc-attendance-soft: rgba(16, 185, 129, 0.16);
-    --acc-attendance-border: rgba(16, 185, 129, 0.36);
+    --acc-attendance-end: #0DAD9B;
+    --acc-attendance-soft: rgba(16, 185, 129, 0.2);
+    --acc-attendance-border: rgba(16, 185, 129, 0.42);
     --acc-attendance-text: #6EE7B7;
 
-    --acc-timetable: #38BDF8;
-    --acc-timetable-end: #3867F4;
-    --acc-timetable-soft: rgba(56, 189, 248, 0.16);
-    --acc-timetable-border: rgba(56, 189, 248, 0.36);
-    --acc-timetable-text: #7DD3FC;
+    --acc-timetable: #06B6D4;
+    --acc-timetable-end: #4361EE;
+    --acc-timetable-soft: rgba(6, 182, 212, 0.2);
+    --acc-timetable-border: rgba(6, 182, 212, 0.42);
+    --acc-timetable-text: #67E8F9;
 
-    --acc-examinations: #EC4899;
-    --acc-examinations-end: #8B5CF6;
-    --acc-examinations-soft: rgba(236, 72, 153, 0.16);
-    --acc-examinations-border: rgba(236, 72, 153, 0.36);
-    --acc-examinations-text: #F9A8D4;
+    --acc-examinations: #8054E9;
+    --acc-examinations-end: #F05D78;
+    --acc-examinations-soft: rgba(128, 84, 233, 0.22);
+    --acc-examinations-border: rgba(128, 84, 233, 0.42);
+    --acc-examinations-text: #D2C2FF;
 
-    --acc-results: #6554E8;
-    --acc-results-end: #8B5CF6;
-    --acc-results-soft: rgba(101, 84, 232, 0.17);
-    --acc-results-border: rgba(124, 109, 242, 0.36);
-    --acc-results-text: #B8B2FF;
+    --acc-results: #5B55E7;
+    --acc-results-end: #8054E9;
+    --acc-results-soft: rgba(91, 85, 231, 0.22);
+    --acc-results-border: rgba(128, 84, 233, 0.42);
+    --acc-results-text: #C4BFFF;
 
-    --acc-assignments: #8B5CF6;
-    --acc-assignments-end: #3867F4;
-    --acc-assignments-soft: rgba(139, 92, 246, 0.17);
-    --acc-assignments-border: rgba(139, 92, 246, 0.36);
-    --acc-assignments-text: #C4B5FD;
+    --acc-assignments: #8054E9;
+    --acc-assignments-end: #4361EE;
+    --acc-assignments-soft: rgba(128, 84, 233, 0.22);
+    --acc-assignments-border: rgba(128, 84, 233, 0.42);
+    --acc-assignments-text: #D2C2FF;
 
     --acc-fees: #F59E0B;
-    --acc-fees-end: #F97370;
-    --acc-fees-soft: rgba(245, 158, 11, 0.16);
-    --acc-fees-border: rgba(245, 158, 11, 0.36);
+    --acc-fees-end: #F05D78;
+    --acc-fees-soft: rgba(245, 158, 11, 0.2);
+    --acc-fees-border: rgba(245, 158, 11, 0.42);
     --acc-fees-text: #FCD34D;
 
     --acc-accounting: #10B981;
-    --acc-accounting-end: #06B6D4;
-    --acc-accounting-soft: rgba(16, 185, 129, 0.16);
-    --acc-accounting-border: rgba(16, 185, 129, 0.36);
+    --acc-accounting-end: #0DAD9B;
+    --acc-accounting-soft: rgba(16, 185, 129, 0.2);
+    --acc-accounting-border: rgba(16, 185, 129, 0.42);
     --acc-accounting-text: #6EE7B7;
 
-    --acc-library: #0D9488;
+    --acc-library: #0DAD9B;
     --acc-library-end: #10B981;
-    --acc-library-soft: rgba(13, 148, 136, 0.17);
-    --acc-library-border: rgba(20, 184, 166, 0.36);
+    --acc-library-soft: rgba(13, 173, 155, 0.22);
+    --acc-library-border: rgba(13, 173, 155, 0.42);
     --acc-library-text: #5EEAD4;
 
     --acc-transport: #F59E0B;
     --acc-transport-end: #EA580C;
-    --acc-transport-soft: rgba(245, 158, 11, 0.16);
-    --acc-transport-border: rgba(245, 158, 11, 0.36);
+    --acc-transport-soft: rgba(245, 158, 11, 0.2);
+    --acc-transport-border: rgba(245, 158, 11, 0.42);
     --acc-transport-text: #FCD34D;
 
-    --acc-hostel: #8B5CF6;
-    --acc-hostel-end: #6554E8;
-    --acc-hostel-soft: rgba(139, 92, 246, 0.17);
-    --acc-hostel-border: rgba(139, 92, 246, 0.36);
-    --acc-hostel-text: #C4B5FD;
+    --acc-hostel: #8054E9;
+    --acc-hostel-end: #5B55E7;
+    --acc-hostel-soft: rgba(128, 84, 233, 0.22);
+    --acc-hostel-border: rgba(128, 84, 233, 0.42);
+    --acc-hostel-text: #D2C2FF;
 
-    --acc-communication: #38BDF8;
-    --acc-communication-end: #3867F4;
-    --acc-communication-soft: rgba(56, 189, 248, 0.16);
-    --acc-communication-border: rgba(56, 189, 248, 0.36);
-    --acc-communication-text: #7DD3FC;
+    --acc-communication: #06B6D4;
+    --acc-communication-end: #4361EE;
+    --acc-communication-soft: rgba(6, 182, 212, 0.2);
+    --acc-communication-border: rgba(6, 182, 212, 0.42);
+    --acc-communication-text: #67E8F9;
 
-    --acc-notices: #F97370;
+    --acc-notices: #F05D78;
     --acc-notices-end: #F59E0B;
-    --acc-notices-soft: rgba(249, 115, 112, 0.16);
-    --acc-notices-border: rgba(249, 115, 112, 0.36);
-    --acc-notices-text: #FCA5A5;
+    --acc-notices-soft: rgba(240, 93, 120, 0.22);
+    --acc-notices-border: rgba(240, 93, 120, 0.42);
+    --acc-notices-text: #FDA4AF;
 
-    --acc-calendar: #EC4899;
-    --acc-calendar-end: #8B5CF6;
-    --acc-calendar-soft: rgba(236, 72, 153, 0.16);
-    --acc-calendar-border: rgba(236, 72, 153, 0.36);
-    --acc-calendar-text: #F9A8D4;
+    --acc-calendar: #8054E9;
+    --acc-calendar-end: #F05D78;
+    --acc-calendar-soft: rgba(128, 84, 233, 0.22);
+    --acc-calendar-border: rgba(128, 84, 233, 0.42);
+    --acc-calendar-text: #D2C2FF;
 
-    --acc-reports: #6554E8;
+    --acc-reports: #5B55E7;
     --acc-reports-end: #06B6D4;
-    --acc-reports-soft: rgba(101, 84, 232, 0.17);
-    --acc-reports-border: rgba(124, 109, 242, 0.36);
-    --acc-reports-text: #B8B2FF;
+    --acc-reports-soft: rgba(91, 85, 231, 0.22);
+    --acc-reports-border: rgba(128, 84, 233, 0.42);
+    --acc-reports-text: #C4BFFF;
 
     --acc-documents: #06B6D4;
-    --acc-documents-end: #3867F4;
-    --acc-documents-soft: rgba(6, 182, 212, 0.16);
-    --acc-documents-border: rgba(6, 182, 212, 0.36);
+    --acc-documents-end: #4361EE;
+    --acc-documents-soft: rgba(6, 182, 212, 0.2);
+    --acc-documents-border: rgba(6, 182, 212, 0.42);
     --acc-documents-text: #67E8F9;
 
-    --acc-users-roles: #3867F4;
-    --acc-users-roles-end: #6554E8;
-    --acc-users-roles-soft: rgba(56, 103, 244, 0.17);
-    --acc-users-roles-border: rgba(56, 103, 244, 0.36);
-    --acc-users-roles-text: #93B4FF;
+    --acc-users-roles: #4361EE;
+    --acc-users-roles-end: #5B55E7;
+    --acc-users-roles-soft: rgba(67, 97, 238, 0.22);
+    --acc-users-roles-border: rgba(67, 97, 238, 0.42);
+    --acc-users-roles-text: #9CB4FF;
 
-    --acc-audit-logs: #F97370;
-    --acc-audit-logs-end: #EC4899;
-    --acc-audit-logs-soft: rgba(249, 115, 112, 0.16);
-    --acc-audit-logs-border: rgba(249, 115, 112, 0.36);
-    --acc-audit-logs-text: #FCA5A5;
+    --acc-audit-logs: #F05D78;
+    --acc-audit-logs-end: #8054E9;
+    --acc-audit-logs-soft: rgba(240, 93, 120, 0.22);
+    --acc-audit-logs-border: rgba(240, 93, 120, 0.42);
+    --acc-audit-logs-text: #FDA4AF;
 
-    --acc-settings: #6554E8;
-    --acc-settings-end: #3867F4;
-    --acc-settings-soft: rgba(101, 84, 232, 0.17);
-    --acc-settings-border: rgba(124, 109, 242, 0.36);
-    --acc-settings-text: #B8B2FF;
+    --acc-settings: #5B55E7;
+    --acc-settings-end: #4361EE;
+    --acc-settings-soft: rgba(91, 85, 231, 0.22);
+    --acc-settings-border: rgba(128, 84, 233, 0.42);
+    --acc-settings-text: #C4BFFF;
   }
 
   html {
@@ -466,8 +472,8 @@
   html,
   body {
     font-family: var(--font-sans);
-    font-size: 14.5px;
-    line-height: 1.5;
+    font-size: 15.5px;
+    line-height: 1.55;
     background-color: var(--ec-bg);
     color: var(--ec-text-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
@@ -515,22 +521,34 @@
 }
 
 @layer components {
-  /* Colorful Enterprise Workspace Page Header */
+  /* Deep Navy Sidebar Shell (consistent rich institutional identity in Light & Dark) */
+  .ec-sidebar-shell {
+    background: linear-gradient(180deg, #11182D 0%, #151F38 56%, #192440 100%);
+    color: #F8FAFC;
+    border-right: 1px solid rgba(148, 163, 184, 0.14);
+    box-shadow: 4px 0 28px -8px rgba(17, 24, 45, 0.36);
+  }
+
+  /* Rich Controlled-Gradient Page Header */
   .ec-page-header {
-    background: linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(255, 255, 255, 0.85) 62%, var(--ec-surface) 100%);
+    background:
+      radial-gradient(circle at 96% 18%, var(--page-accent-soft) 0%, transparent 44%),
+      linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(255, 255, 255, 0.94) 58%, var(--ec-surface) 100%);
     border: 1px solid var(--page-accent-border);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: var(--ec-shadow-card);
   }
   .dark .ec-page-header {
-    background: linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(17, 26, 48, 0.94) 65%, var(--ec-surface) 100%);
+    background:
+      radial-gradient(circle at 96% 18%, var(--page-accent-soft) 0%, transparent 44%),
+      linear-gradient(135deg, var(--page-accent-soft) 0%, rgba(25, 36, 64, 0.96) 62%, var(--ec-surface) 100%);
   }
 
   .ec-page-header-icon {
     background: linear-gradient(135deg, var(--page-accent) 0%, var(--page-accent-end, var(--page-accent)) 100%);
     border-color: transparent;
     color: #FFFFFF;
-    box-shadow: 0 6px 14px -4px var(--page-accent-border);
+    box-shadow: 0 8px 18px -5px var(--page-accent-border);
   }
 
   /* Tone Fallbacks for explicit PageHeader accent overrides */
@@ -806,164 +824,162 @@
   .ec-card {
     background-color: var(--ec-surface);
     border: 1px solid var(--ec-border);
-    border-radius: 13px;
+    border-radius: 15px;
     box-shadow: var(--ec-shadow-card);
   }
 
   .ec-card-elevated {
     background-color: var(--ec-surface-elevated);
     border: 1px solid var(--ec-border-strong);
-    border-radius: 13px;
+    border-radius: 15px;
     box-shadow: var(--ec-shadow-card);
   }
 
   .ec-card-interactive {
     background-color: var(--ec-surface);
     border: 1px solid var(--ec-border);
-    border-radius: 13px;
+    border-radius: 15px;
     box-shadow: var(--ec-shadow-card);
-    transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, background-color 160ms ease;
+    transition: transform 170ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 170ms cubic-bezier(0.16, 1, 0.3, 1), border-color 170ms ease, background-color 170ms ease;
   }
   .ec-card-interactive:hover {
     border-color: var(--ec-border-strong);
     box-shadow: var(--ec-shadow-hover);
-    transform: translateY(-1.5px);
+    transform: translateY(-2px);
   }
 
-  /* Vibrant Welcome Strip & Editorial Hero Surfaces */
+  /* Flagship Executive Hero Gradient Banner (Consistent Rich SaaS Identity in Light & Dark) */
   .ec-welcome-banner {
+    position: relative;
+    overflow: hidden;
     background:
-      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
-      radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.11) 0%, transparent 42%),
-      linear-gradient(135deg, rgba(56, 103, 244, 0.09) 0%, rgba(101, 84, 232, 0.06) 52%, rgba(255, 255, 255, 0.94) 100%);
-    border: 1px solid rgba(56, 103, 244, 0.2);
-    border-radius: 16px;
-    box-shadow: 0 4px 18px -6px rgba(56, 103, 244, 0.12);
+      radial-gradient(circle at 92% 14%, rgba(6, 182, 212, 0.32) 0%, transparent 44%),
+      radial-gradient(circle at 12% 88%, rgba(128, 84, 233, 0.38) 0%, transparent 46%),
+      linear-gradient(135deg, #11182D 0%, #1C2B57 42%, #4361EE 80%, #8054E9 100%);
+    border: 1px solid rgba(91, 85, 231, 0.45);
+    border-radius: 18px;
+    color: #FFFFFF;
+    box-shadow: 0 18px 40px -16px rgba(17, 24, 45, 0.45), 0 8px 24px -10px rgba(67, 97, 238, 0.34);
   }
   .dark .ec-welcome-banner {
-    background:
-      radial-gradient(circle at 92% 18%, rgba(6, 182, 212, 0.2) 0%, transparent 46%),
-      radial-gradient(circle at 12% 85%, rgba(139, 92, 246, 0.18) 0%, transparent 44%),
-      linear-gradient(135deg, rgba(56, 103, 244, 0.2) 0%, rgba(101, 84, 232, 0.14) 52%, rgba(17, 26, 48, 0.95) 100%);
-    border-color: rgba(79, 120, 255, 0.3);
-    box-shadow: 0 8px 26px -10px rgba(3, 6, 16, 0.72);
+    box-shadow: 0 22px 44px -14px rgba(3, 6, 18, 0.85), 0 0 0 1px rgba(91, 85, 231, 0.35);
   }
 
   .ec-editorial-hero {
     background:
-      radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
-      linear-gradient(145deg, rgba(56, 103, 244, 0.1) 0%, rgba(101, 84, 232, 0.05) 55%, #FFFFFF 100%);
-    border: 1px solid rgba(56, 103, 244, 0.24);
-    border-radius: 14px;
-    box-shadow: 0 6px 20px -8px rgba(56, 103, 244, 0.16);
+      radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.2) 0%, transparent 48%),
+      linear-gradient(145deg, rgba(67, 97, 238, 0.14) 0%, rgba(128, 84, 233, 0.08) 54%, #FFFFFF 100%);
+    border: 1px solid rgba(67, 97, 238, 0.3);
+    border-radius: 16px;
+    box-shadow: 0 10px 26px -10px rgba(67, 97, 238, 0.22);
   }
   .dark .ec-editorial-hero {
     background:
-      radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.2) 0%, transparent 48%),
-      linear-gradient(145deg, rgba(56, 103, 244, 0.22) 0%, rgba(101, 84, 232, 0.14) 55%, #111A30 100%);
-    border-color: rgba(79, 120, 255, 0.34);
-    box-shadow: 0 10px 28px -10px rgba(3, 6, 16, 0.78);
+      radial-gradient(circle at 90% 10%, rgba(6, 182, 212, 0.24) 0%, transparent 48%),
+      linear-gradient(145deg, rgba(67, 97, 238, 0.26) 0%, rgba(128, 84, 233, 0.16) 54%, #131E3A 100%);
+    border-color: rgba(91, 85, 231, 0.44);
+    box-shadow: 0 14px 32px -12px rgba(4, 7, 18, 0.82);
   }
 
-  /* Tinted Colorful Metric Card Variants (Light & Dark Parity) */
+  /* Rich Controlled Tinted Metric Card Variants */
   .ec-tint-blue {
-    background: linear-gradient(145deg, rgba(56, 103, 244, 0.09) 0%, rgba(56, 189, 248, 0.05) 55%, var(--ec-surface) 100%);
-    border-color: rgba(56, 103, 244, 0.24);
+    background: linear-gradient(145deg, rgba(67, 97, 238, 0.12) 0%, rgba(6, 182, 212, 0.06) 55%, var(--ec-surface) 100%);
+    border-color: rgba(67, 97, 238, 0.28);
   }
   .dark .ec-tint-blue {
-    background: linear-gradient(145deg, rgba(56, 103, 244, 0.2) 0%, rgba(56, 189, 248, 0.08) 55%, var(--ec-surface) 100%);
-    border-color: rgba(56, 103, 244, 0.36);
+    background: linear-gradient(145deg, rgba(67, 97, 238, 0.24) 0%, rgba(6, 182, 212, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(67, 97, 238, 0.42);
   }
 
   .ec-tint-purple {
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.09) 0%, rgba(101, 84, 232, 0.05) 55%, var(--ec-surface) 100%);
-    border-color: rgba(139, 92, 246, 0.24);
+    background: linear-gradient(145deg, rgba(128, 84, 233, 0.12) 0%, rgba(91, 85, 231, 0.06) 55%, var(--ec-surface) 100%);
+    border-color: rgba(128, 84, 233, 0.28);
   }
   .dark .ec-tint-purple {
-    background: linear-gradient(145deg, rgba(139, 92, 246, 0.2) 0%, rgba(101, 84, 232, 0.09) 55%, var(--ec-surface) 100%);
-    border-color: rgba(139, 92, 246, 0.36);
+    background: linear-gradient(145deg, rgba(128, 84, 233, 0.24) 0%, rgba(91, 85, 231, 0.11) 55%, var(--ec-surface) 100%);
+    border-color: rgba(128, 84, 233, 0.42);
   }
 
   .ec-tint-teal {
-    background: linear-gradient(145deg, rgba(13, 148, 136, 0.09) 0%, rgba(6, 182, 212, 0.05) 55%, var(--ec-surface) 100%);
-    border-color: rgba(13, 148, 136, 0.24);
+    background: linear-gradient(145deg, rgba(13, 173, 155, 0.12) 0%, rgba(16, 185, 129, 0.06) 55%, var(--ec-surface) 100%);
+    border-color: rgba(13, 173, 155, 0.28);
   }
   .dark .ec-tint-teal {
-    background: linear-gradient(145deg, rgba(13, 148, 136, 0.2) 0%, rgba(6, 182, 212, 0.1) 55%, var(--ec-surface) 100%);
-    border-color: rgba(6, 182, 212, 0.35);
+    background: linear-gradient(145deg, rgba(13, 173, 155, 0.24) 0%, rgba(16, 185, 129, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(13, 173, 155, 0.42);
   }
 
   .ec-tint-emerald {
-    background: linear-gradient(145deg, rgba(16, 185, 129, 0.1) 0%, rgba(13, 148, 136, 0.04) 55%, var(--ec-surface) 100%);
-    border-color: rgba(16, 185, 129, 0.25);
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.13) 0%, rgba(13, 173, 155, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(16, 185, 129, 0.28);
   }
   .dark .ec-tint-emerald {
-    background: linear-gradient(145deg, rgba(16, 185, 129, 0.2) 0%, rgba(13, 148, 136, 0.08) 55%, var(--ec-surface) 100%);
-    border-color: rgba(16, 185, 129, 0.36);
+    background: linear-gradient(145deg, rgba(16, 185, 129, 0.24) 0%, rgba(13, 173, 155, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(16, 185, 129, 0.42);
   }
 
   .ec-tint-orange {
-    background: linear-gradient(145deg, rgba(245, 158, 11, 0.1) 0%, rgba(249, 115, 112, 0.04) 55%, var(--ec-surface) 100%);
-    border-color: rgba(245, 158, 11, 0.28);
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.13) 0%, rgba(240, 93, 120, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(245, 158, 11, 0.32);
   }
   .dark .ec-tint-orange {
-    background: linear-gradient(145deg, rgba(245, 158, 11, 0.2) 0%, rgba(249, 115, 112, 0.08) 55%, var(--ec-surface) 100%);
-    border-color: rgba(245, 158, 11, 0.36);
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.24) 0%, rgba(240, 93, 120, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(245, 158, 11, 0.42);
   }
 
   .ec-tint-coral {
-    background: linear-gradient(145deg, rgba(249, 115, 112, 0.1) 0%, rgba(236, 72, 153, 0.04) 55%, var(--ec-surface) 100%);
-    border-color: rgba(249, 115, 112, 0.28);
+    background: linear-gradient(145deg, rgba(240, 93, 120, 0.13) 0%, rgba(128, 84, 233, 0.05) 55%, var(--ec-surface) 100%);
+    border-color: rgba(240, 93, 120, 0.32);
   }
   .dark .ec-tint-coral {
-    background: linear-gradient(145deg, rgba(249, 115, 112, 0.2) 0%, rgba(236, 72, 153, 0.08) 55%, var(--ec-surface) 100%);
-    border-color: rgba(249, 115, 112, 0.36);
+    background: linear-gradient(145deg, rgba(240, 93, 120, 0.24) 0%, rgba(128, 84, 233, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(240, 93, 120, 0.42);
   }
 
   .ec-tint-pink {
-    background: linear-gradient(145deg, rgba(236, 72, 153, 0.09) 0%, rgba(139, 92, 246, 0.05) 55%, var(--ec-surface) 100%);
-    border-color: rgba(236, 72, 153, 0.25);
+    background: linear-gradient(145deg, rgba(240, 93, 120, 0.11) 0%, rgba(128, 84, 233, 0.07) 55%, var(--ec-surface) 100%);
+    border-color: rgba(128, 84, 233, 0.28);
   }
   .dark .ec-tint-pink {
-    background: linear-gradient(145deg, rgba(236, 72, 153, 0.2) 0%, rgba(139, 92, 246, 0.09) 55%, var(--ec-surface) 100%);
-    border-color: rgba(236, 72, 153, 0.36);
+    background: linear-gradient(145deg, rgba(240, 93, 120, 0.22) 0%, rgba(128, 84, 233, 0.12) 55%, var(--ec-surface) 100%);
+    border-color: rgba(240, 93, 120, 0.4);
   }
 
   .ec-tint-cyan {
-    background: linear-gradient(145deg, rgba(6, 182, 212, 0.1) 0%, rgba(101, 84, 232, 0.05) 55%, var(--ec-surface) 100%);
-    border-color: rgba(6, 182, 212, 0.26);
+    background: linear-gradient(145deg, rgba(6, 182, 212, 0.12) 0%, rgba(67, 97, 238, 0.06) 55%, var(--ec-surface) 100%);
+    border-color: rgba(6, 182, 212, 0.3);
   }
   .dark .ec-tint-cyan {
-    background: linear-gradient(145deg, rgba(6, 182, 212, 0.2) 0%, rgba(101, 84, 232, 0.09) 55%, var(--ec-surface) 100%);
-    border-color: rgba(6, 182, 212, 0.36);
+    background: linear-gradient(145deg, rgba(6, 182, 212, 0.24) 0%, rgba(67, 97, 238, 0.1) 55%, var(--ec-surface) 100%);
+    border-color: rgba(6, 182, 212, 0.42);
   }
 
   .ec-surface-subtle {
     background-color: var(--ec-surface-elevated);
     border: 1px solid var(--ec-border);
-    border-radius: 10px;
+    border-radius: 12px;
   }
 
   .ec-label {
     display: block;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: 14.5px;
+    font-weight: 600;
     color: var(--ec-text-primary);
-    margin-bottom: 0.375rem;
+    margin-bottom: 0.4rem;
   }
 
   .ec-helper {
-    font-size: 13px;
+    font-size: 13.5px;
     color: var(--ec-text-secondary);
-    margin-top: 0.25rem;
+    margin-top: 0.3rem;
   }
 
   .ec-input,
   .ec-select,
   .ec-textarea {
     width: 100%;
-    padding: 0.625rem 0.875rem;
-    font-size: 14.5px;
+    padding: 0.65rem 0.9rem;
+    font-size: 15px;
     line-height: 1.45;
     color: var(--ec-text-primary);
     background-color: var(--ec-surface-muted);
@@ -994,21 +1010,21 @@
   }
 
   .ec-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background: linear-gradient(135deg, #3867F4 0%, #6554E8 100%);
-    box-shadow: 0 3px 10px -2px rgba(56, 103, 244, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    @apply inline-flex items-center justify-center gap-2 px-4.5 py-2.5 text-[15px] font-semibold text-white rounded-[11px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #4361EE 0%, #5B55E7 52%, #8054E9 100%);
+    box-shadow: 0 4px 14px -2px rgba(67, 97, 238, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
   .ec-btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, #2954D9 0%, #5543DA 100%);
-    box-shadow: 0 8px 20px -6px rgba(56, 103, 244, 0.56);
-    transform: translateY(-0.5px);
+    background: linear-gradient(135deg, #3451D1 0%, #4E46D9 52%, #6E42D9 100%);
+    box-shadow: 0 10px 24px -6px rgba(67, 97, 238, 0.58);
+    transform: translateY(-1px);
   }
   .ec-btn-primary:focus-visible {
     box-shadow: 0 0 0 3px var(--ec-primary-soft);
   }
 
   .ec-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium rounded-[10px] focus:outline-none transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[15px] font-medium rounded-[11px] focus:outline-none transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
     color: var(--ec-secondary-text);
     background-color: var(--ec-surface);
     border: 1px solid var(--ec-border-strong);
@@ -1022,26 +1038,26 @@
     background-color: var(--ec-surface-elevated);
   }
   .dark .ec-btn-secondary:hover:not(:disabled) {
-    background-color: #213054;
-    border-color: #3D558B;
+    background-color: #24335A;
+    border-color: #46609B;
   }
 
   .ec-btn-danger {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background: linear-gradient(135deg, #F97370 0%, #E11D48 100%);
-    box-shadow: 0 3px 10px -2px rgba(225, 29, 72, 0.3);
+    @apply inline-flex items-center justify-center gap-2 px-4.5 py-2.5 text-[15px] font-semibold text-white rounded-[11px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #F05D78 0%, #E11D48 100%);
+    box-shadow: 0 4px 12px -2px rgba(240, 93, 120, 0.36);
   }
   .ec-btn-danger:hover:not(:disabled) {
-    background: linear-gradient(135deg, #EF4444 0%, #BE123C 100%);
+    background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%);
   }
 
   .ec-btn-success {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[14px] font-medium text-white rounded-[10px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
-    background: linear-gradient(135deg, #10B981 0%, #0D9488 100%);
-    box-shadow: 0 3px 10px -2px rgba(16, 185, 129, 0.3);
+    @apply inline-flex items-center justify-center gap-2 px-4.5 py-2.5 text-[15px] font-semibold text-white rounded-[11px] focus:outline-none transition-all duration-150 disabled:opacity-55 disabled:cursor-not-allowed whitespace-nowrap shrink-0;
+    background: linear-gradient(135deg, #0DAD9B 0%, #10B981 100%);
+    box-shadow: 0 4px 12px -2px rgba(13, 173, 155, 0.34);
   }
   .ec-btn-success:hover:not(:disabled) {
-    background: linear-gradient(135deg, #059669 0%, #0F766E 100%);
+    background: linear-gradient(135deg, #0A8C7D 0%, #059669 100%);
   }
 
   .ec-table {
@@ -1050,28 +1066,28 @@
 
   .ec-thead {
     border-bottom: 1px solid var(--ec-border);
-    background: linear-gradient(180deg, rgba(56, 103, 244, 0.055) 0%, rgba(101, 84, 232, 0.025) 100%), var(--ec-surface-elevated);
+    background: linear-gradient(180deg, rgba(67, 97, 238, 0.08) 0%, rgba(128, 84, 233, 0.03) 100%), var(--ec-surface-elevated);
   }
   .dark .ec-thead {
-    background: linear-gradient(180deg, rgba(56, 103, 244, 0.1) 0%, rgba(101, 84, 232, 0.04) 100%), var(--ec-surface-elevated);
+    background: linear-gradient(180deg, rgba(67, 97, 238, 0.14) 0%, rgba(128, 84, 233, 0.06) 100%), var(--ec-surface-elevated);
   }
 
   .ec-th {
-    @apply px-4 py-3 text-[11.5px] font-semibold uppercase tracking-[0.06em] whitespace-nowrap;
+    @apply px-4.5 py-3.5 text-[13px] font-bold uppercase tracking-[0.055em] whitespace-nowrap;
     color: var(--ec-text-secondary);
   }
 
   .ec-tbody {
     background-color: var(--ec-surface);
     color: var(--ec-text-primary);
-    font-size: 13.75px;
+    font-size: 14.5px;
   }
   .ec-tbody > tr + tr {
     border-top: 1px solid var(--ec-border);
   }
 
   .ec-tr {
-    transition: background-color 130ms ease;
+    transition: background-color 140ms ease;
   }
   .ec-tr:nth-child(even) {
     background-color: var(--ec-row-stripe);
@@ -1081,7 +1097,7 @@
   }
 
   .ec-td {
-    @apply px-4 py-3 text-[13.75px] leading-snug;
+    @apply px-4.5 py-3.5 text-[14.5px] leading-snug;
     color: var(--ec-text-primary);
   }
 
@@ -1092,15 +1108,15 @@
   }
 
   .ec-page-transition {
-    animation: ecPageFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: ecPageFadeIn 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .ec-modal-enter {
-    animation: ecModalPop 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: ecModalPop 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .ec-dropdown-enter {
-    animation: ecDropdownFade 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: ecDropdownFade 150ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }
 
@@ -1116,7 +1132,7 @@
 @keyframes ecPageFadeIn {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;

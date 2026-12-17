@@ -306,25 +306,25 @@ export function PageHeader({
     <div
       data-module={accent ? undefined : resolvedModule}
       data-accent={resolvedAccent}
-      className="ec-page-header px-5 py-4.5 sm:px-6 sm:py-5 mb-6 flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between no-print"
+      className="ec-page-header px-5 py-5 sm:px-7 sm:py-6 mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between no-print"
     >
-      <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+      <div className="flex items-start sm:items-center gap-4 min-w-0">
         {Icon && (
-          <div className="ec-page-header-icon hidden sm:flex w-11 h-11 rounded-[12px] border items-center justify-center shrink-0">
-            <Icon className="w-[20px] h-[20px]" />
+          <div className="ec-page-header-icon hidden sm:flex w-13 h-13 rounded-[14px] border items-center justify-center shrink-0">
+            <Icon className="w-[24px] h-[24px]" />
           </div>
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <div className="text-[11.5px] font-bold uppercase tracking-[0.07em] text-[var(--page-accent-text)] mb-1">
+            <div className="text-[13px] font-bold uppercase tracking-[0.07em] text-[var(--page-accent-text)] mb-1">
               {eyebrow}
             </div>
           )}
-          <h1 className="text-[22px] sm:text-[25px] leading-[1.18] font-bold tracking-[-0.025em] text-[var(--ec-text-primary)]">
+          <h1 className="text-[28px] sm:text-[31px] leading-[1.15] font-extrabold tracking-[-0.025em] text-[var(--ec-text-primary)]">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-[13.75px] sm:text-[14px] leading-relaxed text-[var(--ec-text-secondary)] mt-1">
+            <p className="text-[15px] sm:text-[15.5px] leading-relaxed text-[var(--ec-text-secondary)] mt-1.5">
               {subtitle}
             </p>
           )}
@@ -375,25 +375,25 @@ export function StatCard({
 
   if (variant === 'compact') {
     return (
-      <div className={`ec-card-interactive ${tokens.cardTint} p-4 flex flex-col justify-between gap-3`}>
+      <div className={`ec-card-interactive ${tokens.cardTint} p-5 flex flex-col justify-between gap-3.5`}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5">
               {Icon && (
-                <div className={`w-8 h-8 rounded-[9px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}>
-                  <Icon className="w-[15.5px] h-[15.5px]" />
+                <div className={`w-9 h-9 rounded-[10px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-[18px] h-[18px]" />
                 </div>
               )}
-              <span className="text-[13px] font-semibold text-[var(--ec-text-secondary)] truncate">
+              <span className="text-[15.5px] font-semibold text-[var(--ec-text-primary)] truncate">
                 {label}
               </span>
             </div>
-            <div className="flex items-baseline gap-2 flex-wrap mt-2.5">
-              <div className="text-[22px] sm:text-[24px] leading-tight font-bold text-[var(--ec-text-primary)] tabular-nums tracking-[-0.02em] font-display">
+            <div className="flex items-baseline gap-2.5 flex-wrap mt-3">
+              <div className="text-[28px] sm:text-[31px] leading-tight font-extrabold text-[var(--ec-text-primary)] tabular-nums tracking-[-0.025em] font-display">
                 {renderedValue}
               </div>
               {trend?.text && (
-                <span className={`inline-flex items-center px-1.5 py-0.5 rounded-[5px] border text-[11px] font-semibold tabular-nums ${trendToneCls}`}>
+                <span className={`inline-flex items-center px-2 py-0.5 rounded-[6px] border text-[13px] font-semibold tabular-nums ${trendToneCls}`}>
                   {trend.text}
                 </span>
               )}
@@ -404,16 +404,16 @@ export function StatCard({
               type="button"
               onClick={onAction}
               title={actionLabel}
-              className={`p-1.5 rounded-[7px] border border-transparent hover:border-[var(--ec-border)] hover:bg-[var(--ec-surface)]/80 ${tokens.actionText} transition-colors shrink-0`}
+              className={`p-2 rounded-[8px] border border-transparent hover:border-[var(--ec-border)] hover:bg-[var(--ec-surface)]/80 ${tokens.actionText} transition-colors shrink-0`}
             >
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4.5 h-4.5" />
             </button>
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {typeof progress === 'number' && (
-            <div className="h-1.5 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden">
               <div
                 className={`h-full rounded-full ${tokens.barColor} transition-all duration-300`}
                 style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
@@ -421,7 +421,7 @@ export function StatCard({
             </div>
           )}
           {subtext && (
-            <div className="text-[12.5px] text-[var(--ec-text-secondary)] leading-snug truncate">
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)] leading-snug truncate">
               {subtext}
             </div>
           )}
@@ -432,18 +432,18 @@ export function StatCard({
 
   return (
     <div
-      className={`ec-card-interactive ${tokens.cardTint} ${variant === 'hero' ? 'p-5 sm:p-5.5' : 'p-5'} flex flex-col justify-between`}
+      className={`ec-card-interactive ${tokens.cardTint} ${variant === 'hero' ? 'p-6' : 'p-5 sm:p-5.5'} flex flex-col justify-between`}
     >
       <div>
         <div className="flex items-start justify-between gap-3">
-          <div className="text-[13.5px] font-semibold text-[var(--ec-text-secondary)] leading-snug">
+          <div className="text-[17px] font-semibold text-[var(--ec-text-primary)] leading-snug font-display">
             {label}
           </div>
           {Icon && (
             <div
-              className={`w-10 h-10 rounded-[11px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}
+              className={`w-11 h-11 rounded-[12px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}
             >
-              <Icon className="w-[18px] h-[18px]" />
+              <Icon className="w-[20px] h-[20px]" />
             </div>
           )}
         </div>
@@ -451,14 +451,14 @@ export function StatCard({
         <div className="flex items-baseline gap-2.5 flex-wrap mt-3">
           <div
             className={`${
-              variant === 'hero' ? 'text-[30px] sm:text-[34px]' : 'text-[26px] sm:text-[30px]'
-            } leading-[1.12] font-bold text-[var(--ec-text-primary)] tabular-nums tracking-[-0.025em] font-display`}
+              variant === 'hero' ? 'text-[34px] sm:text-[36px]' : 'text-[30px] sm:text-[34px]'
+            } leading-[1.1] font-extrabold text-[var(--ec-text-primary)] tabular-nums tracking-[-0.025em] font-display`}
           >
             {renderedValue}
           </div>
           {trend?.text && (
             <span
-              className={`inline-flex items-center px-2 py-0.5 rounded-[6px] border text-[11.5px] font-semibold tabular-nums ${trendToneCls}`}
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-[6px] border text-[13px] font-semibold tabular-nums ${trendToneCls}`}
             >
               {trend.text}
             </span>
@@ -466,14 +466,14 @@ export function StatCard({
         </div>
 
         {sparklineData && sparklineData.length >= 2 && (
-          <div className="mt-3">
-            <Sparkline data={sparklineData} color={tokens.strokeHex} height={32} />
+          <div className="mt-3.5">
+            <Sparkline data={sparklineData} color={tokens.strokeHex} height={36} />
           </div>
         )}
 
         {typeof progress === 'number' && (
-          <div className="mt-3">
-            <div className="h-1.5 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden">
+          <div className="mt-3.5">
+            <div className="h-2 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden">
               <div
                 className={`h-full rounded-full ${tokens.barColor} transition-all duration-300`}
                 style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
@@ -483,7 +483,7 @@ export function StatCard({
         )}
 
         {subtext && (
-          <div className="text-[13px] text-[var(--ec-text-secondary)] mt-2 leading-snug">
+          <div className="text-[14px] text-[var(--ec-text-secondary)] mt-2.5 leading-snug">
             {subtext}
           </div>
         )}
@@ -493,7 +493,7 @@ export function StatCard({
         <button
           type="button"
           onClick={onAction}
-          className={`mt-4 pt-3 border-t border-[var(--ec-border)] inline-flex items-center justify-between w-full text-[13.5px] font-semibold ${tokens.actionText} group transition-colors`}
+          className={`mt-4 pt-3 border-t border-[var(--ec-border)] inline-flex items-center justify-between w-full text-[15px] font-semibold ${tokens.actionText} group transition-colors`}
         >
           <span>{actionLabel}</span>
           <ArrowRight className="w-4 h-4 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -532,26 +532,26 @@ export function SectionCard({
     >
       {(title || action) && (
         <div
-          className={`px-5 sm:px-6 py-4 border-b border-[var(--ec-border)] flex items-start sm:items-center justify-between gap-4 ${
+          className={`px-5 sm:px-6 py-4.5 border-b border-[var(--ec-border)] flex items-start sm:items-center justify-between gap-4 ${
             variant === 'tinted-header' ? tokens.sectionHeaderBg : 'bg-[var(--ec-surface)]'
           }`}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3.5 min-w-0">
             {Icon && (
               <div
-                className={`w-8.5 h-8.5 rounded-[9px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}
+                className={`w-10 h-10 rounded-[11px] border ${tokens.iconBox} flex items-center justify-center shrink-0`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4.5 h-4.5" />
               </div>
             )}
             <div className="min-w-0">
               {title && (
-                <h2 className="text-[16.5px] sm:text-[17.5px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.015em]">
+                <h2 className="text-[20px] sm:text-[22px] font-bold text-[var(--ec-text-primary)] tracking-[-0.02em]">
                   {title}
                 </h2>
               )}
               {subtitle && (
-                <p className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">
+                <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-0.5">
                   {subtitle}
                 </p>
               )}
@@ -579,9 +579,9 @@ export function FormSection({
   return (
     <div className={withDivider ? 'border-t border-[var(--ec-border)] pt-5 mt-5' : ''}>
       <div className="mb-4">
-        <h3 className="text-[16px] font-semibold text-[var(--ec-text-primary)]">{title}</h3>
+        <h3 className="text-[18px] font-bold text-[var(--ec-text-primary)]">{title}</h3>
         {description && (
-          <p className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">{description}</p>
+          <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-0.5">{description}</p>
         )}
       </div>
       {children}
@@ -630,10 +630,10 @@ export function Avatar({
   size?: 'sm' | 'md' | 'lg' | 'xl';
 }) {
   const dims = {
-    sm: 'w-8 h-8 text-[12px]',
-    md: 'w-9 h-9 text-[13px]',
-    lg: 'w-11 h-11 text-[15px]',
-    xl: 'w-16 h-16 text-[20px]',
+    sm: 'w-8.5 h-8.5 text-[13px]',
+    md: 'w-10 h-10 text-[14px]',
+    lg: 'w-12 h-12 text-[16px]',
+    xl: 'w-16 h-16 text-[22px]',
   }[size];
 
   const initials =
@@ -657,7 +657,7 @@ export function Avatar({
 
   return (
     <div
-      className={`${dims} rounded-[10px] bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white font-semibold flex items-center justify-center shrink-0 shadow-sm shadow-[#3867F4]/20`}
+      className={`${dims} rounded-[10px] bg-gradient-to-br from-[#4361EE] to-[#8054E9] text-white font-semibold flex items-center justify-center shrink-0 shadow-sm shadow-[#4361EE]/25`}
     >
       {initials}
     </div>
@@ -681,7 +681,7 @@ export function Tabs<T extends string>({
   const tokens = ACCENT_TOKENS[resolvedAccent];
   return (
     <div
-      className={`flex flex-wrap items-center gap-1 p-1 bg-[var(--ec-surface-muted)] border border-[var(--ec-border)] rounded-[11px] w-fit ${className}`}
+      className={`flex flex-wrap items-center gap-1.5 p-1.5 bg-[var(--ec-surface-muted)] border border-[var(--ec-border)] rounded-[12px] w-fit ${className}`}
       role="tablist"
     >
       {items.map((tab) => {
@@ -693,16 +693,16 @@ export function Tabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.key)}
-            className={`px-3.5 py-2 text-[14px] font-medium rounded-[8px] transition-all duration-150 whitespace-nowrap shrink-0 ${
+            className={`px-4 py-2 text-[15px] font-medium rounded-[9px] transition-all duration-150 whitespace-nowrap shrink-0 ${
               active
                 ? `${tokens.tabActive} font-semibold`
-                : 'text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface)]/70 border border-transparent'
+                : 'text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface)]/80 border border-transparent'
             }`}
           >
             {tab.label}
             {typeof tab.count === 'number' && (
               <span
-                className={`ml-1.5 text-[12.5px] tabular-nums ${
+                className={`ml-1.5 text-[13px] tabular-nums ${
                   active ? tokens.tabBadgeActive : 'text-[var(--ec-text-muted)]'
                 }`}
               >
@@ -1007,7 +1007,7 @@ export function Pagination({
 }) {
   const safePage = Math.min(Math.max(1, page), Math.max(1, totalPages));
   return (
-    <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13.5px] text-[var(--ec-text-secondary)]">
+    <div className="px-4 sm:px-5 py-3.5 border-t border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[14.5px] text-[var(--ec-text-secondary)]">
       <div className="tabular-nums">
         Showing {totalItems === 0 ? 0 : (safePage - 1) * pageSize + 1}–
         {Math.min(safePage * pageSize, totalItems)} of {totalItems} records
@@ -1154,11 +1154,11 @@ export function StatusBadge({
     classes: TONE_NEUTRAL,
     label: formatStatusLabel(status),
   };
-  const sizing = size === 'sm' ? 'px-2 py-0.5 text-[11.5px]' : 'px-2.5 py-1 text-[12px]';
+  const sizing = size === 'sm' ? 'px-2.5 py-1 text-[13px]' : 'px-3 py-1.5 text-[13.5px]';
 
   return (
     <span
-      className={`inline-flex items-center justify-center font-semibold leading-none tracking-[0.01em] rounded-[6px] border whitespace-nowrap ${sizing} ${s.classes}`}
+      className={`inline-flex items-center justify-center font-semibold leading-none tracking-[0.01em] rounded-[7px] border whitespace-nowrap ${sizing} ${s.classes}`}
     >
       {label || s.label}
     </span>
@@ -1185,14 +1185,14 @@ export function EmptyState({
   const resolvedAccent = useModuleAccent(accent);
   const tokens = ACCENT_TOKENS[resolvedAccent];
   return (
-    <div className="ec-card px-6 py-14 text-center flex flex-col items-center justify-center">
+    <div className="ec-card px-6 py-16 text-center flex flex-col items-center justify-center">
       {Icon && (
-        <div className={`w-13 h-13 rounded-[12px] border ${tokens.iconBox} flex items-center justify-center mb-4`}>
-          <Icon className="w-6 h-6" />
+        <div className={`w-15 h-15 rounded-[15px] border ${tokens.iconBox} flex items-center justify-center mb-4.5`}>
+          <Icon className="w-7 h-7" />
         </div>
       )}
-      <h3 className="text-[18px] font-semibold text-[var(--ec-text-primary)]">{title}</h3>
-      <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-1.5 max-w-md leading-relaxed">
+      <h3 className="text-[20px] font-bold text-[var(--ec-text-primary)]">{title}</h3>
+      <p className="text-[15.5px] text-[var(--ec-text-secondary)] mt-2 max-w-md leading-relaxed">
         {description}
       </p>
       {(actionLabel || secondaryAction) && (
@@ -1247,20 +1247,20 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-[#04070F]/80 backdrop-blur-[3px] p-4 overflow-y-auto no-print"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#080D1B]/60 dark:bg-[#04070F]/80 backdrop-blur-[3px] p-4 overflow-y-auto no-print"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`ec-modal-enter bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[14px] shadow-[0_24px_60px_-14px_rgba(20,24,32,0.28)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] w-full ${sizeMap[size]} max-h-[90vh] flex flex-col`}
+        className={`ec-modal-enter bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[16px] shadow-[0_24px_60px_-14px_rgba(17,24,45,0.32)] dark:shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] w-full ${sizeMap[size]} max-h-[90vh] flex flex-col`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[var(--ec-border)] bg-gradient-to-r from-[#3867F4]/8 via-[#6554E8]/4 to-transparent dark:from-[#3867F4]/14 dark:via-[#6554E8]/6 rounded-t-[14px] shrink-0">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[var(--ec-border)] bg-gradient-to-r from-[#4361EE]/10 via-[#5B55E7]/6 to-transparent dark:from-[#4361EE]/18 dark:via-[#8054E9]/8 rounded-t-[16px] shrink-0">
           <div>
-            <h2 className="text-[19px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.015em]">
+            <h2 className="text-[21px] font-bold text-[var(--ec-text-primary)] tracking-[-0.015em]">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-[14px] text-[var(--ec-text-secondary)] mt-0.5">{subtitle}</p>
+              <p className="text-[14.5px] text-[var(--ec-text-secondary)] mt-0.5">{subtitle}</p>
             )}
           </div>
           <button
@@ -1598,8 +1598,8 @@ export function CsvExportButton({
 
   const sizeClasses =
     size === 'md'
-      ? 'px-3.5 py-2 text-[13.5px] rounded-[10px]'
-      : 'px-3 py-1.5 text-[12.5px] rounded-[8px]';
+      ? 'px-4 py-2 text-[14.5px] rounded-[10px]'
+      : 'px-3.5 py-2 text-[13.5px] rounded-[9px]';
 
   return (
     <button
@@ -1887,16 +1887,16 @@ export function DataTable<T extends { id: string }>({
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[13.5px] font-medium border rounded-[10px] transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 text-[14.5px] font-medium border rounded-[10px] transition-colors ${
                 filtersOpen || activeFilterEntries.length > 0
-                  ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/35'
+                  ? 'bg-[#4361EE]/12 text-[#2F4CD6] dark:text-[#9CB4FF] border-[#4361EE]/40'
                   : 'text-[var(--ec-text-primary)] bg-[var(--ec-surface)] border-[var(--ec-border-strong)] hover:bg-[var(--ec-surface-elevated)]'
               }`}
             >
               <Filter className="w-4 h-4" />
               Filters
               {activeFilterEntries.length > 0 && (
-                <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-600 text-white tabular-nums leading-none">
+                <span className="ml-0.5 px-1.5 py-0.5 text-[12px] font-bold rounded-full bg-[#4361EE] text-white tabular-nums leading-none">
                   {activeFilterEntries.length}
                 </span>
               )}
@@ -1908,26 +1908,26 @@ export function DataTable<T extends { id: string }>({
               <button
                 type="button"
                 onClick={() => setSortMenuOpen((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[13.5px] font-medium border rounded-[10px] transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-4 py-2 text-[14.5px] font-medium border rounded-[10px] transition-colors ${
                   sortRules.length > 0
-                    ? 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/35'
+                    ? 'bg-[#4361EE]/12 text-[#2F4CD6] dark:text-[#9CB4FF] border-[#4361EE]/40'
                     : 'text-[var(--ec-text-primary)] bg-[var(--ec-surface)] border-[var(--ec-border-strong)] hover:bg-[var(--ec-surface-elevated)]'
                 }`}
               >
                 <ArrowUpDown className="w-4 h-4" />
                 Sort
                 {sortRules.length > 0 && (
-                  <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-indigo-600 text-white tabular-nums leading-none">
+                  <span className="ml-0.5 px-1.5 py-0.5 text-[12px] font-bold rounded-full bg-[#4361EE] text-white tabular-nums leading-none">
                     {sortRules.length}
                   </span>
                 )}
               </button>
               {sortMenuOpen && (
-                <div className="ec-dropdown-enter absolute right-0 mt-1.5 w-80 sm:w-96 bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[12px] shadow-[0_14px_30px_-8px_rgba(20,24,32,0.18)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.75)] z-30 p-3.5 space-y-3">
+                <div className="ec-dropdown-enter absolute right-0 mt-1.5 w-80 sm:w-96 bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[12px] shadow-[0_14px_30px_-8px_rgba(17,24,45,0.22)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.75)] z-30 p-4 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
-                      <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)]">Multi-Column Sort</div>
-                      <div className="text-[12px] text-[var(--ec-text-secondary)]">
+                      <div className="text-[15px] font-semibold text-[var(--ec-text-primary)]">Multi-Column Sort</div>
+                      <div className="text-[13px] text-[var(--ec-text-secondary)]">
                         Tip: Hold Shift + click headers to stack sorts.
                       </div>
                     </div>
@@ -1938,7 +1938,7 @@ export function DataTable<T extends { id: string }>({
                           setSortRules([]);
                           setPage(1);
                         }}
-                        className="text-[12.5px] font-medium text-rose-600 dark:text-rose-400 hover:underline"
+                        className="text-[13.5px] font-medium text-rose-600 dark:text-rose-400 hover:underline"
                       >
                         Clear
                       </button>
@@ -1946,14 +1946,14 @@ export function DataTable<T extends { id: string }>({
                   </div>
 
                   {sortRules.length === 0 ? (
-                    <div className="text-[13px] text-[var(--ec-text-secondary)] py-2 border border-dashed border-[var(--ec-border-strong)] rounded-[8px] text-center">
+                    <div className="text-[13.5px] text-[var(--ec-text-secondary)] py-2.5 border border-dashed border-[var(--ec-border-strong)] rounded-[8px] text-center">
                       No active sort columns. Add a rule below.
                     </div>
                   ) : (
                     <div className="space-y-2 max-h-56 overflow-y-auto">
                       {sortRules.map((rule, idx) => (
                         <div key={`${rule.key}-${idx}`} className="flex items-center gap-2">
-                          <span className="text-[12px] font-mono font-semibold text-[var(--ec-text-muted)] w-5 shrink-0">
+                          <span className="text-[13px] font-mono font-semibold text-[var(--ec-text-muted)] w-5 shrink-0">
                             {idx === 0 ? '1.' : `${idx + 1}.`}
                           </span>
                           <select
@@ -1965,7 +1965,7 @@ export function DataTable<T extends { id: string }>({
                                 prev.map((r, i) => (i === idx ? { ...r, key: nextKey } : r)),
                               );
                             }}
-                            className="ec-select !py-1.5 !px-2.5 !text-[13px] flex-1"
+                            className="ec-select !py-1.5 !px-2.5 !text-[14px] flex-1"
                           >
                             {sortableColumns
                               .filter(
@@ -1987,16 +1987,16 @@ export function DataTable<T extends { id: string }>({
                                 ),
                               );
                             }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[12.5px] font-medium rounded-[8px] border border-[var(--ec-border-strong)] bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-muted)] shrink-0"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[13px] font-medium rounded-[8px] border border-[var(--ec-border-strong)] bg-[var(--ec-surface-elevated)] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-muted)] shrink-0"
                           >
                             {rule.dir === 'asc' ? (
                               <>
-                                <ArrowUp className="w-3.5 h-3.5 text-indigo-500" />
+                                <ArrowUp className="w-3.5 h-3.5 text-[#4361EE]" />
                                 Asc
                               </>
                             ) : (
                               <>
-                                <ArrowDown className="w-3.5 h-3.5 text-indigo-500" />
+                                <ArrowDown className="w-3.5 h-3.5 text-[#4361EE]" />
                                 Desc
                               </>
                             )}
@@ -2028,9 +2028,9 @@ export function DataTable<T extends { id: string }>({
                         setPage(1);
                         setSortRules((prev) => [...prev, { key: nextCol.key, dir: 'asc' }]);
                       }}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 rounded-[8px] hover:bg-indigo-500/15 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[14px] font-medium text-[#2F4CD6] dark:text-[#9CB4FF] bg-[#4361EE]/10 border border-[#4361EE]/28 rounded-[9px] hover:bg-[#4361EE]/18 transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-4 h-4" />
                       Add sort column
                     </button>
                   )}
@@ -2043,19 +2043,19 @@ export function DataTable<T extends { id: string }>({
             <button
               type="button"
               onClick={() => setColMenuOpen((v) => !v)}
-              className="ec-btn-secondary !px-3.5 !py-2 !text-[13.5px]"
+              className="ec-btn-secondary !px-3.5 !py-2 !text-[14.5px]"
             >
               <Columns3 className="w-4 h-4 text-[var(--ec-text-muted)]" />
               Columns
             </button>
             {colMenuOpen && (
-              <div className="ec-dropdown-enter absolute right-0 mt-1.5 w-52 bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[10px] shadow-[0_14px_30px_-8px_rgba(20,24,32,0.18)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.75)] z-30 p-2">
+              <div className="ec-dropdown-enter absolute right-0 mt-1.5 w-56 bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[10px] shadow-[0_14px_30px_-8px_rgba(17,24,45,0.22)] dark:shadow-[0_16px_40px_-6px_rgba(0,0,0,0.75)] z-30 p-2">
                 {columns.map((c) => {
                   const checked = !hiddenCols.includes(c.key);
                   return (
                     <label
                       key={c.key}
-                      className="flex items-center gap-2.5 px-2.5 py-2 text-[13.5px] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-elevated)] rounded-[8px] cursor-pointer"
+                      className="flex items-center gap-2.5 px-2.5 py-2 text-[14.5px] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-elevated)] rounded-[8px] cursor-pointer"
                     >
                       <input
                         type="checkbox"
@@ -2065,7 +2065,7 @@ export function DataTable<T extends { id: string }>({
                             checked ? [...prev, c.key] : prev.filter((k) => k !== c.key),
                           )
                         }
-                        className="rounded border-[var(--ec-border-strong)] text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-[var(--ec-border-strong)] text-[#4361EE] focus:ring-[#4361EE]"
                       />
                       <span>{c.header}</span>
                     </label>
@@ -2088,32 +2088,32 @@ export function DataTable<T extends { id: string }>({
       {filtersOpen && columnFilters && columnFilters.length > 0 && (
         <div className="p-4 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-[0.05em] text-[var(--ec-text-secondary)]">
+            <span className="text-[13px] font-bold uppercase tracking-[0.05em] text-[var(--ec-text-secondary)]">
               Multi-Column Filters
             </span>
             {activeFilterEntries.length > 0 && (
               <button
                 type="button"
                 onClick={clearAllFilters}
-                className="text-[12.5px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                className="text-[13.5px] font-semibold text-[#4361EE] dark:text-[#9CB4FF] hover:underline"
               >
                 Reset all ({activeFilterEntries.length})
               </button>
             )}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {columnFilters.map((field) => {
               const val = filterValues[field.key];
               if (field.type === 'select') {
                 return (
                   <div key={field.key}>
-                    <label className="block text-[12px] font-medium text-[var(--ec-text-secondary)] mb-1">
+                    <label className="block text-[13.5px] font-medium text-[var(--ec-text-secondary)] mb-1">
                       {field.label}
                     </label>
                     <select
                       value={typeof val === 'string' ? val : ''}
                       onChange={(e) => setColumnFilter(field.key, e.target.value)}
-                      className="ec-select !py-1.5 !px-3 !text-[13.5px]"
+                      className="ec-select !py-2 !px-3 !text-[14px]"
                     >
                       <option value="">All {field.label}</option>
                       {(field.options || []).map((opt) => (
@@ -2128,7 +2128,7 @@ export function DataTable<T extends { id: string }>({
               if (field.type === 'text') {
                 return (
                   <div key={field.key}>
-                    <label className="block text-[12px] font-medium text-[var(--ec-text-secondary)] mb-1">
+                    <label className="block text-[13.5px] font-medium text-[var(--ec-text-secondary)] mb-1">
                       {field.label}
                     </label>
                     <input
@@ -2136,7 +2136,7 @@ export function DataTable<T extends { id: string }>({
                       value={typeof val === 'string' ? val : ''}
                       onChange={(e) => setColumnFilter(field.key, e.target.value)}
                       placeholder={field.placeholder || `Filter by ${field.label.toLowerCase()}...`}
-                      className="ec-input !py-1.5 !px-3 !text-[13.5px]"
+                      className="ec-input !py-2 !px-3 !text-[14px]"
                     />
                   </div>
                 );
@@ -2144,7 +2144,7 @@ export function DataTable<T extends { id: string }>({
               const rangeVal = typeof val === 'object' ? val : { min: '', max: '' };
               return (
                 <div key={field.key}>
-                  <label className="block text-[12px] font-medium text-[var(--ec-text-secondary)] mb-1">
+                  <label className="block text-[13.5px] font-medium text-[var(--ec-text-secondary)] mb-1">
                     {field.label}
                   </label>
                   <div className="grid grid-cols-2 gap-1.5">
@@ -2155,7 +2155,7 @@ export function DataTable<T extends { id: string }>({
                         setColumnFilter(field.key, { ...rangeVal, min: e.target.value })
                       }
                       placeholder={field.type === 'date-range' ? 'From' : 'Min'}
-                      className="ec-input !py-1.5 !px-2.5 !text-[13px]"
+                      className="ec-input !py-2 !px-2.5 !text-[13.5px]"
                     />
                     <input
                       type={field.type === 'date-range' ? 'date' : 'number'}
@@ -2164,7 +2164,7 @@ export function DataTable<T extends { id: string }>({
                         setColumnFilter(field.key, { ...rangeVal, max: e.target.value })
                       }
                       placeholder={field.type === 'date-range' ? 'To' : 'Max'}
-                      className="ec-input !py-1.5 !px-2.5 !text-[13px]"
+                      className="ec-input !py-2 !px-2.5 !text-[13.5px]"
                     />
                   </div>
                 </div>
@@ -2175,7 +2175,7 @@ export function DataTable<T extends { id: string }>({
       )}
 
       {(activeFilterEntries.length > 0 || sortRules.length > 1) && (
-        <div className="px-4 py-2.5 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)]/60 flex flex-wrap items-center gap-2 text-[12.5px]">
+        <div className="px-4 py-2.5 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)]/60 flex flex-wrap items-center gap-2 text-[13.5px]">
           {activeFilterEntries.map(({ field, val }) => {
             let displayVal = '';
             if (typeof val === 'string') {
@@ -2402,13 +2402,13 @@ export function DataTable<T extends { id: string }>({
                 </div>
 
                 {middleCols.length > 0 && (
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-2 border-t border-[var(--ec-border)]/70">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-2.5 border-t border-[var(--ec-border)]/70">
                     {middleCols.map((col) => (
                       <div key={col.key} className="min-w-0">
-                        <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--ec-text-muted)]">
+                        <div className="text-[12.5px] font-bold uppercase tracking-[0.05em] text-[var(--ec-text-muted)]">
                           {col.header}
                         </div>
-                        <div className="text-[13px] text-[var(--ec-text-primary)] mt-0.5 break-words">
+                        <div className="text-[14.5px] text-[var(--ec-text-primary)] mt-0.5 break-words">
                           {col.render(row)}
                         </div>
                       </div>

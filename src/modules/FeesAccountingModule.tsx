@@ -439,23 +439,23 @@ export function FeesAccountingModule() {
           <div className="lg:col-span-5 ec-editorial-hero ec-tint-emerald rounded-[14px] border p-5 flex flex-col justify-between gap-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Net Institutional Balance</div>
-                <div className="text-[28px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399]">Net Institutional Balance</div>
+                <div className="text-[30px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
                   {formatCurrency(netBalance, currency)}
                 </div>
               </div>
-              <span className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#10B981] to-[#0D9488] text-white shadow-sm shadow-[#10B981]/30 flex items-center justify-center">
+              <span className="w-11 h-11 rounded-[12px] bg-gradient-to-br from-[#10B981] to-[#0DAD9B] text-white shadow-sm shadow-[#10B981]/30 flex items-center justify-center">
                 <Landmark className="w-5 h-5" />
               </span>
             </div>
             <div>
-              <div className="flex items-center justify-between text-[12.5px] text-[var(--ec-text-secondary)] mb-1.5">
+              <div className="flex items-center justify-between text-[13.5px] text-[var(--ec-text-secondary)] mb-1.5">
                 <span>Inflow vs Outflow Ratio</span>
                 <span className="font-mono font-semibold text-[#059669] dark:text-[#34D399] tabular-nums">{incomeSharePct}% inflow</span>
               </div>
-              <div className="h-2 rounded-full bg-rose-500/25 overflow-hidden">
+              <div className="h-2.5 rounded-full bg-rose-500/25 overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0D9488] transition-all duration-500"
+                  className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#0DAD9B] transition-all duration-500"
                   style={{ width: `${incomeSharePct}%` }}
                 />
               </div>
@@ -692,30 +692,30 @@ export function FeesAccountingModule() {
             </div>
           </div>
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3.5 border-t lg:border-t-0 lg:border-l border-[var(--ec-border)] pt-4 lg:pt-0 lg:pl-6">
-            <div className="p-3 rounded-[12px] ec-tint-blue border">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#2954D9] dark:text-[#7EB2FF]">
-                <FileText className="w-3.5 h-3.5" />
+            <div className="p-3.5 rounded-[12px] ec-tint-blue border">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#4361EE] dark:text-[#86A6FF]">
+                <FileText className="w-4 h-4" />
                 Total Billed
               </div>
-              <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
+              <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] font-mono tabular-nums mt-1">
                 {formatCurrency(totalInvoiced, currency)}
               </div>
             </div>
-            <div className="p-3 rounded-[12px] ec-tint-emerald border">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#059669] dark:text-[#34D399]">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+            <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#059669] dark:text-[#34D399]">
+                <CheckCircle2 className="w-4 h-4" />
                 Collected
               </div>
-              <div className="text-[20px] font-bold font-display text-emerald-600 dark:text-emerald-400 font-mono tabular-nums mt-1">
+              <div className="text-[22px] font-bold font-display text-emerald-600 dark:text-emerald-400 font-mono tabular-nums mt-1">
                 {formatCurrency(totalCollected, currency)}
               </div>
             </div>
-            <div className="p-3 rounded-[12px] ec-tint-coral border">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#DC2626] dark:text-[#FCA5A5]">
-                <CreditCard className="w-3.5 h-3.5" />
+            <div className="p-3.5 rounded-[12px] ec-tint-coral border">
+              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[#F05D78] dark:text-[#FCA5A5]">
+                <CreditCard className="w-4 h-4" />
                 Outstanding
               </div>
-              <div className="text-[20px] font-bold font-display text-rose-600 dark:text-rose-400 font-mono tabular-nums mt-1">
+              <div className="text-[22px] font-bold font-display text-rose-600 dark:text-rose-400 font-mono tabular-nums mt-1">
                 {formatCurrency(totalOutstanding, currency)}
               </div>
             </div>
@@ -1346,7 +1346,7 @@ export function FeesAccountingModule() {
                 <div className="text-[13px] text-slate-500 mt-0.5">{institution?.address || institution?.email || ''}</div>
               </div>
               <div className="text-right">
-                <div className="text-[12.5px] text-slate-500">Receipt No</div>
+                <div className="text-[13px] text-slate-500">Receipt No</div>
                 <div className="font-mono font-bold text-[15px] text-slate-900">{receiptModal.receiptNumber}</div>
               </div>
             </div>
@@ -1362,7 +1362,7 @@ export function FeesAccountingModule() {
                 <span className="font-mono tabular-nums">{formatCurrency(receiptModal.amount, currency)}</span>
               </div>
             </div>
-            <div className="text-[12.5px] text-slate-500 pt-3 border-t border-slate-100">
+            <div className="text-[13px] text-slate-500 pt-3 border-t border-slate-100">
               Recorded by: {receiptModal.recordedByName || 'Finance Office'} · Status: {receiptModal.gatewayStatus.toUpperCase()}
             </div>
           </div>

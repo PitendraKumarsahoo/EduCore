@@ -310,16 +310,16 @@ export function FloatingQuickActions({ onOpenSearch }: { onOpenSearch: () => voi
             aria-label="Quick creation commands"
             className="ec-dropdown-enter w-[308px] sm:w-[336px] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[15px] shadow-[0_20px_44px_-10px_rgba(15,23,42,0.28)] dark:shadow-[0_22px_52px_-10px_rgba(2,5,14,0.85)] overflow-hidden"
           >
-            <div className="px-4 py-3 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-[7px] bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white flex items-center justify-center">
-                  <Zap className="w-3.5 h-3.5" />
+            <div className="px-4 py-3.5 border-b border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="w-7 h-7 rounded-[8px] bg-gradient-to-br from-[#4361EE] to-[#8054E9] text-white flex items-center justify-center">
+                  <Zap className="w-4 h-4" />
                 </span>
                 <div>
-                  <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)] leading-tight">
+                  <div className="text-[15px] font-semibold text-[var(--ec-text-primary)] leading-tight">
                     Quick Command Menu
                   </div>
-                  <div className="text-[11.5px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
+                  <div className="text-[13px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
                     Create records from anywhere
                   </div>
                 </div>
@@ -327,35 +327,35 @@ export function FloatingQuickActions({ onOpenSearch }: { onOpenSearch: () => voi
               <button
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="p-1 text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] rounded-[6px] hover:bg-[var(--ec-surface-muted)] transition-colors"
+                className="p-1.5 text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] rounded-[7px] hover:bg-[var(--ec-surface-muted)] transition-colors"
                 aria-label="Close command menu"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-2 space-y-1.5">
+            <div className="p-2.5 space-y-2">
               {canCreateStudent && (
                 <button
                   type="button"
                   role="menuitem"
                   onClick={openQuickStudent}
-                  className="w-full flex items-center justify-between gap-3 p-2.5 rounded-[11px] hover:bg-[var(--ec-surface-elevated)] border border-transparent hover:border-[var(--ec-border)] transition-all text-left group"
+                  className="w-full flex items-center justify-between gap-3 p-3 rounded-[12px] hover:bg-[var(--ec-surface-elevated)] border border-transparent hover:border-[var(--ec-border)] transition-all text-left group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#3867F4] to-[#38BDF8] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#3867F4]/25">
-                      <GraduationCap className="w-4.5 h-4.5" />
+                    <div className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#4361EE] to-[#5B55E7] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#4361EE]/25">
+                      <GraduationCap className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)] truncate">
+                      <div className="text-[15px] font-semibold text-[var(--ec-text-primary)] truncate">
                         New Student Enrollment
                       </div>
-                      <div className="text-[12px] text-[var(--ec-text-secondary)] truncate">
+                      <div className="text-[13px] text-[var(--ec-text-secondary)] truncate">
                         Instant profile &amp; class assignment
                       </div>
                     </div>
                   </div>
-                  <ArrowUpRight className="w-4 h-4 text-[var(--ec-text-muted)] group-hover:text-[#3867F4] shrink-0 transition-colors" />
+                  <ArrowUpRight className="w-4 h-4 text-[var(--ec-text-muted)] group-hover:text-[#4361EE] shrink-0 transition-colors" />
                 </button>
               )}
 
@@ -364,17 +364,17 @@ export function FloatingQuickActions({ onOpenSearch }: { onOpenSearch: () => voi
                   type="button"
                   role="menuitem"
                   onClick={openQuickFee}
-                  className="w-full flex items-center justify-between gap-3 p-2.5 rounded-[11px] hover:bg-[var(--ec-surface-elevated)] border border-transparent hover:border-[var(--ec-border)] transition-all text-left group"
+                  className="w-full flex items-center justify-between gap-3 p-3 rounded-[12px] hover:bg-[var(--ec-surface-elevated)] border border-transparent hover:border-[var(--ec-border)] transition-all text-left group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#F59E0B] to-[#F97370] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#F59E0B]/25">
-                      <CreditCard className="w-4.5 h-4.5" />
+                    <div className="w-10 h-10 rounded-[10px] bg-gradient-to-br from-[#F59E0B] to-[#F05D78] text-white flex items-center justify-center shrink-0 shadow-sm shadow-[#F59E0B]/25">
+                      <CreditCard className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)] truncate">
+                      <div className="text-[15px] font-semibold text-[var(--ec-text-primary)] truncate">
                         Create Fee Invoice
                       </div>
-                      <div className="text-[12px] text-[var(--ec-text-secondary)] truncate">
+                      <div className="text-[13px] text-[var(--ec-text-secondary)] truncate">
                         Generate student or class billing
                       </div>
                     </div>
@@ -384,20 +384,20 @@ export function FloatingQuickActions({ onOpenSearch }: { onOpenSearch: () => voi
               )}
             </div>
 
-            <div className="px-3 py-2 border-t border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2">
+            <div className="px-3.5 py-2.5 border-t border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
                   setMenuOpen(false);
                   onOpenSearch();
                 }}
-                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] transition-colors"
               >
                 <Search className="w-3.5 h-3.5" />
                 <span>Global Search</span>
               </button>
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--ec-text-muted)]">
-                <Command className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 text-[12.5px] font-mono text-[var(--ec-text-muted)]">
+                <Command className="w-3.5 h-3.5" />
                 Ctrl+K
               </span>
             </div>
@@ -409,11 +409,11 @@ export function FloatingQuickActions({ onOpenSearch }: { onOpenSearch: () => voi
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-expanded={menuOpen}
           aria-label="Open quick actions command menu"
-          className="inline-flex items-center gap-2 h-11 sm:h-12 px-3.5 sm:px-4 rounded-[14px] text-white font-semibold text-[13.5px] shadow-[0_12px_28px_-6px_rgba(56,103,244,0.52)] hover:shadow-[0_16px_32px_-6px_rgba(56,103,244,0.65)] transition-all duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#3867F4] whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 h-12 sm:h-13 px-4 sm:px-5 rounded-[14px] text-white font-semibold text-[15px] shadow-[0_14px_30px_-6px_rgba(67,97,238,0.52)] hover:shadow-[0_18px_36px_-6px_rgba(67,97,238,0.68)] transition-all duration-150 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#4361EE] whitespace-nowrap shrink-0"
           style={{
             background: menuOpen
-              ? 'linear-gradient(135deg, #1E293B 0%, #334155 100%)'
-              : 'linear-gradient(135deg, #3867F4 0%, #6554E8 55%, #8B5CF6 100%)',
+              ? 'linear-gradient(135deg, #11182D 0%, #192440 100%)'
+              : 'linear-gradient(135deg, #4361EE 0%, #5B55E7 52%, #8054E9 100%)',
           }}
         >
           {menuOpen ? (

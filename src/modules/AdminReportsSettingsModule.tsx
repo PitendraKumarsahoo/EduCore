@@ -302,12 +302,12 @@ export function AdminReportsSettingsModule() {
             .slice(0, 6)
         : [];
     const distBarColors = [
-      'bg-gradient-to-r from-[#3867F4] to-[#6554E8]',
-      'bg-gradient-to-r from-[#06B6D4] to-[#38BDF8]',
-      'bg-gradient-to-r from-[#10B981] to-[#0D9488]',
-      'bg-gradient-to-r from-[#F59E0B] to-[#F97370]',
-      'bg-gradient-to-r from-[#8B5CF6] to-[#EC4899]',
-      'bg-gradient-to-r from-[#EC4899] to-[#F97370]',
+      'bg-gradient-to-r from-[#4361EE] to-[#5B55E7]',
+      'bg-gradient-to-r from-[#06B6D4] to-[#4361EE]',
+      'bg-gradient-to-r from-[#10B981] to-[#0DAD9B]',
+      'bg-gradient-to-r from-[#F59E0B] to-[#F05D78]',
+      'bg-gradient-to-r from-[#8054E9] to-[#5B55E7]',
+      'bg-gradient-to-r from-[#F05D78] to-[#8054E9]',
     ];
 
     return (

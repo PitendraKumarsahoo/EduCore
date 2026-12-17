@@ -303,32 +303,32 @@ export function AdmissionsModule() {
       />
 
       {/* Admission Funnel Overview Strip */}
-      <div className="ec-card ec-tint-purple p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      <div className="ec-card ec-tint-purple p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
           <MetricRing
             percent={pipelineStats.conversionPct}
-            size={64}
+            size={68}
             strokeWidth={6}
-            color="#8B5CF6"
+            color="#8054E9"
           />
           <div className="min-w-0">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#6D28D9] dark:text-[#A78BFA]">
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[#8054E9] dark:text-[#C4B5FD]">
               Admission Pipeline
             </div>
-            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[26px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
               {pipelineStats.total} Applications
             </div>
-            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
               {pipelineStats.conversionPct}% approved or enrolled
             </div>
           </div>
         </div>
-        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           {[
-            { key: 'submitted', label: 'Submitted', count: pipelineStats.submitted, tint: 'ec-tint-blue', bar: 'bg-gradient-to-r from-[#3867F4] to-[#6554E8]' },
-            { key: 'under_review', label: 'In Review / Docs', count: pipelineStats.review, tint: 'ec-tint-orange', bar: 'bg-gradient-to-r from-[#F59E0B] to-[#F97370]' },
-            { key: 'approved', label: 'Approved Ready', count: pipelineStats.approved, tint: 'ec-tint-cyan', bar: 'bg-gradient-to-r from-[#06B6D4] to-[#38BDF8]' },
-            { key: 'enrolled', label: 'Enrolled', count: pipelineStats.enrolled, tint: 'ec-tint-emerald', bar: 'bg-gradient-to-r from-[#10B981] to-[#0D9488]' },
+            { key: 'submitted', label: 'Submitted', count: pipelineStats.submitted, tint: 'ec-tint-blue', bar: 'bg-gradient-to-r from-[#4361EE] to-[#5B55E7]' },
+            { key: 'under_review', label: 'In Review / Docs', count: pipelineStats.review, tint: 'ec-tint-orange', bar: 'bg-gradient-to-r from-[#F59E0B] to-[#F05D78]' },
+            { key: 'approved', label: 'Approved Ready', count: pipelineStats.approved, tint: 'ec-tint-cyan', bar: 'bg-gradient-to-r from-[#06B6D4] to-[#4361EE]' },
+            { key: 'enrolled', label: 'Enrolled', count: pipelineStats.enrolled, tint: 'ec-tint-emerald', bar: 'bg-gradient-to-r from-[#10B981] to-[#0DAD9B]' },
           ].map((stage) => {
             const isActive = statusFilter === stage.key;
             const share = pipelineStats.total > 0 ? Math.round((stage.count / pipelineStats.total) * 100) : 0;
@@ -337,17 +337,17 @@ export function AdmissionsModule() {
                 key={stage.key}
                 type="button"
                 onClick={() => setStatusFilter((cur) => (cur === stage.key ? 'all' : stage.key))}
-                className={`text-left p-3.5 rounded-[12px] border transition-all ${stage.tint} ${
+                className={`text-left p-4 rounded-[12px] border transition-all ${stage.tint} ${
                   isActive
-                    ? 'ring-2 ring-[#8B5CF6]/55 shadow-sm'
+                    ? 'ring-2 ring-[#8054E9]/55 shadow-sm'
                     : 'hover:border-[var(--ec-border-strong)]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[12.5px] font-medium text-[var(--ec-text-secondary)] truncate">{stage.label}</span>
-                  <span className="text-[11.5px] font-mono text-[var(--ec-text-muted)] tabular-nums">{share}%</span>
+                  <span className="text-[13px] font-medium text-[var(--ec-text-secondary)] truncate">{stage.label}</span>
+                  <span className="text-[12.5px] font-mono text-[var(--ec-text-muted)] tabular-nums">{share}%</span>
                 </div>
-                <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+                <div className="text-[24px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
                   {stage.count}
                 </div>
                 <div className="h-1.5 w-full rounded-full bg-[var(--ec-surface-muted)] overflow-hidden mt-2">
@@ -436,7 +436,7 @@ export function AdmissionsModule() {
                     type="button"
                     disabled={saving}
                     onClick={() => handleEnrollStudent(r)}
-                    className="ec-btn-success !px-2.5 !py-1 !text-[12.5px]"
+                    className="ec-btn-success !px-3 !py-1.5 !text-[13px]"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Enroll
                   </button>

@@ -1160,32 +1160,32 @@ export function ExamsResultsAssignmentsModule() {
 
         {/* Result Cohort Overview Strip */}
         {activeResExam && (
-          <div className="ec-card ec-tint-purple p-5 no-print">
+          <div className="ec-card ec-tint-purple p-5 sm:p-6 no-print">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
               <div className="flex items-center gap-4">
-                <MetricRing percent={passRatePct} size={60} strokeWidth={6} color="#8B5CF6" />
+                <MetricRing percent={passRatePct} size={66} strokeWidth={6} color="#8054E9" />
                 <div>
-                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Pass Rate</div>
-                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{passRatePct}%</div>
-                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">
+                  <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#8054E9] dark:text-[#C4B5FD]">Pass Rate</div>
+                  <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{passRatePct}%</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)]">
                     {passedStudents} of {studentSummaries.length} cleared
                   </div>
                 </div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-blue border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Cohort Average</div>
-                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{avgScorePct}%</div>
-                <div className="text-[12px] text-[var(--ec-text-secondary)]">Across evaluated papers</div>
+              <div className="p-4 rounded-[12px] ec-tint-blue border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#4361EE] dark:text-[#86A6FF]">Cohort Average</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{avgScorePct}%</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">Across evaluated papers</div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-cyan border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Students Evaluated</div>
-                <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{studentSummaries.length}</div>
-                <div className="text-[12px] text-[var(--ec-text-secondary)]">{examMarks.length} subject mark entries</div>
+              <div className="p-4 rounded-[12px] ec-tint-cyan border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Students Evaluated</div>
+                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{studentSummaries.length}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)]">{examMarks.length} subject mark entries</div>
               </div>
-              <div className="p-3 rounded-[12px] ec-tint-emerald border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399] mb-1.5">Publication State</div>
+              <div className="p-4 rounded-[12px] ec-tint-emerald border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#059669] dark:text-[#34D399] mb-1.5">Publication State</div>
                 <StatusBadge status={activeResExam.status} />
-                <div className="text-[12px] text-[var(--ec-text-secondary)] mt-1 truncate">{activeResExam.name}</div>
+                <div className="text-[13px] text-[var(--ec-text-secondary)] mt-1 truncate">{activeResExam.name}</div>
               </div>
             </div>
           </div>
@@ -1336,11 +1336,11 @@ export function ExamsResultsAssignmentsModule() {
                 <table className="w-full text-left border-collapse text-[14px]">
                   <thead className="bg-slate-100 border-b border-slate-200">
                     <tr>
-                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider">Subject</th>
-                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Max Marks</th>
-                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Pass Marks</th>
-                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider text-right">Obtained</th>
-                      <th className="py-3 px-4 font-semibold text-slate-700 text-[12px] uppercase tracking-wider">Grade</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[13px] uppercase tracking-wider">Subject</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[13px] uppercase tracking-wider text-right">Max Marks</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[13px] uppercase tracking-wider text-right">Pass Marks</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[13px] uppercase tracking-wider text-right">Obtained</th>
+                      <th className="py-3 px-4 font-semibold text-slate-700 text-[13px] uppercase tracking-wider">Grade</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 bg-white text-slate-800">

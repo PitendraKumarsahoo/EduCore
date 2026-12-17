@@ -582,49 +582,49 @@ export function StudentsModule() {
       />
 
       {/* Directory Overview Strip */}
-      <div className="ec-card ec-tint-blue p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+      <div className="ec-card ec-tint-blue p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
         <div className="lg:col-span-4 flex items-center gap-4 lg:pr-5 lg:border-r lg:border-[var(--ec-border)]">
           <MetricRing
             percent={directorySummary.activePct}
-            size={64}
+            size={68}
             strokeWidth={6}
-            color="#3867F4"
+            color="#4361EE"
           />
           <div className="min-w-0">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.07em] text-[#2954D9] dark:text-[#7EB2FF]">
+            <div className="text-[12.5px] font-semibold uppercase tracking-[0.07em] text-[#4361EE] dark:text-[#86A6FF]">
               Directory Cohort
             </div>
-            <div className="text-[22px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
+            <div className="text-[26px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums leading-tight mt-0.5">
               {directorySummary.total} Students
             </div>
-            <div className="text-[12.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
+            <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 tabular-nums">
               {directorySummary.active} active · {directorySummary.activePct}% active rate
             </div>
           </div>
         </div>
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-          <div className="p-3.5 rounded-[12px] ec-tint-emerald border">
-            <div className="text-[12.5px] font-semibold text-[#059669] dark:text-[#34D399]">Active Roster</div>
-            <div className="text-[20px] font-bold font-display text-emerald-700 dark:text-emerald-300 tabular-nums mt-1">
+          <div className="p-4 rounded-[12px] ec-tint-emerald border">
+            <div className="text-[13px] font-semibold text-[#059669] dark:text-[#34D399]">Active Roster</div>
+            <div className="text-[24px] font-bold font-display text-emerald-700 dark:text-emerald-300 tabular-nums mt-1">
               {directorySummary.active}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">
               {directorySummary.total - directorySummary.active} inactive or alumni
             </div>
           </div>
-          <div className="p-3.5 rounded-[12px] ec-tint-cyan border">
-            <div className="text-[12.5px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">Class Coverage</div>
-            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+          <div className="p-4 rounded-[12px] ec-tint-cyan border">
+            <div className="text-[13px] font-semibold text-[#0E7490] dark:text-[#22D3EE]">Class Coverage</div>
+            <div className="text-[24px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
               {directorySummary.coveredClasses} / {classes.length}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Active classes populated</div>
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">Active classes populated</div>
           </div>
-          <div className="p-3.5 rounded-[12px] ec-tint-purple border col-span-2 sm:col-span-1">
-            <div className="text-[12.5px] font-semibold text-[#6D28D9] dark:text-[#A78BFA]">Guardian Contacts</div>
-            <div className="text-[20px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
+          <div className="p-4 rounded-[12px] ec-tint-purple border col-span-2 sm:col-span-1">
+            <div className="text-[13px] font-semibold text-[#6D28D9] dark:text-[#C4B5FD]">Guardian Contacts</div>
+            <div className="text-[24px] font-bold font-display text-[var(--ec-text-primary)] tabular-nums mt-1">
               {directorySummary.guardianLinked}
             </div>
-            <div className="text-[12px] text-[var(--ec-text-muted)] mt-0.5">Profiles with family info</div>
+            <div className="text-[13px] text-[var(--ec-text-muted)] mt-0.5">Profiles with family info</div>
           </div>
         </div>
       </div>
@@ -1785,17 +1785,17 @@ export function StudentsModule() {
       >
         {idCardStudent && institution && (
           <div className="print-surface max-w-sm mx-auto border border-slate-300 rounded-[14px] overflow-hidden bg-white shadow-sm">
-            <div className="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between">
+            <div className="bg-gradient-to-r from-[#11182D] via-[#1C2B57] to-[#4361EE] text-white px-4 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 {institution.logoUrl && (
                   <img src={institution.logoUrl} alt={institution.name} className="w-8 h-8 rounded bg-white object-contain p-0.5" />
                 )}
                 <div>
-                  <div className="text-[14.5px] font-bold leading-tight">{institution.name}</div>
-                  <div className="text-[12px] text-slate-300">Official Student ID Card</div>
+                  <div className="text-[15px] font-bold leading-tight">{institution.name}</div>
+                  <div className="text-[12.5px] text-white/80">Official Student ID Card</div>
                 </div>
               </div>
-              <span className="text-[12px] font-mono bg-slate-800 px-2 py-0.5 rounded">{idCardStudent.studentCode}</span>
+              <span className="text-[12.5px] font-mono bg-white/15 px-2.5 py-0.5 rounded">{idCardStudent.studentCode}</span>
             </div>
             <div className="p-5 flex gap-4 items-center">
               {idCardStudent.photoUrl ? (

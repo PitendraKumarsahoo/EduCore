@@ -366,10 +366,10 @@ export function AcademicsModule() {
 
   const renderTabs = () => (
     <div className="mb-6 space-y-5">
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
         {[
-          { key: 'academics' as const, label: 'Academic Years', value: academicYears.length, meta: currentYearName, tint: 'ec-tint-blue', num: 'text-[#2954D9] dark:text-[#60A5FA]', ring: 'ring-[#3867F4]/50' },
-          { key: 'departments' as const, label: 'Departments', value: departments.length, meta: 'Academic units', tint: 'ec-tint-purple', num: 'text-[#6D28D9] dark:text-[#A78BFA]', ring: 'ring-[#8B5CF6]/50' },
+          { key: 'academics' as const, label: 'Academic Years', value: academicYears.length, meta: currentYearName, tint: 'ec-tint-blue', num: 'text-[#4361EE] dark:text-[#86A6FF]', ring: 'ring-[#4361EE]/50' },
+          { key: 'departments' as const, label: 'Departments', value: departments.length, meta: 'Academic units', tint: 'ec-tint-purple', num: 'text-[#8054E9] dark:text-[#C4B5FD]', ring: 'ring-[#8054E9]/50' },
           { key: 'programs' as const, label: 'Programs', value: programs.length, meta: 'Degree & tracks', tint: 'ec-tint-cyan', num: 'text-[#0E7490] dark:text-[#22D3EE]', ring: 'ring-[#06B6D4]/50' },
           { key: 'classes' as const, label: 'Classes · Sections', value: `${classes.length} · ${sections.length}`, meta: 'Rooms & batches', tint: 'ec-tint-emerald', num: 'text-[#059669] dark:text-[#34D399]', ring: 'ring-[#10B981]/50' },
           { key: 'subjects' as const, label: 'Subjects', value: subjects.length, meta: 'Curriculum catalog', tint: 'ec-tint-orange', num: 'text-[#D97706] dark:text-[#FBBF24]', ring: 'ring-[#F59E0B]/50' },
@@ -380,17 +380,17 @@ export function AcademicsModule() {
               key={item.key}
               type="button"
               onClick={() => setActiveModule(item.key)}
-              className={`text-left p-3.5 rounded-[12px] border transition-all ${item.tint} ${
+              className={`text-left p-4 rounded-[12px] border transition-all ${item.tint} ${
                 isActive
                   ? `ring-2 ${item.ring} shadow-sm`
                   : 'hover:border-[var(--ec-border-strong)]'
               }`}
             >
-              <div className="text-[12px] font-semibold text-[var(--ec-text-secondary)]">{item.label}</div>
-              <div className={`text-[21px] font-bold font-display tabular-nums mt-0.5 ${item.num}`}>
+              <div className="text-[13px] font-semibold text-[var(--ec-text-secondary)]">{item.label}</div>
+              <div className={`text-[24px] font-bold font-display tabular-nums mt-1 ${item.num}`}>
                 {item.value}
               </div>
-              <div className="text-[11.5px] text-[var(--ec-text-muted)] truncate mt-0.5">{item.meta}</div>
+              <div className="text-[13px] text-[var(--ec-text-muted)] truncate mt-0.5">{item.meta}</div>
             </button>
           );
         })}

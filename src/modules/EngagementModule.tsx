@@ -615,27 +615,27 @@ export function EngagementModule() {
         />
 
         {documents.length > 0 && (
-          <div className="ec-card ec-tint-cyan p-5">
+          <div className="ec-card ec-tint-cyan p-5 sm:p-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
               <div className="flex items-center gap-4">
-                <MetricRing percent={verifiedPct} size={60} strokeWidth={6} color="#06B6D4" />
+                <MetricRing percent={verifiedPct} size={66} strokeWidth={6} color="#06B6D4" />
                 <div>
-                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Verification Rate</div>
-                  <div className="text-[22px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{verifiedPct}%</div>
-                  <div className="text-[12.5px] text-[var(--ec-text-secondary)]">{verifiedDocsCount} verified files</div>
+                  <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#0E7490] dark:text-[#22D3EE]">Verification Rate</div>
+                  <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{verifiedPct}%</div>
+                  <div className="text-[13px] text-[var(--ec-text-secondary)]">{verifiedDocsCount} verified files</div>
                 </div>
               </div>
-              <div className="p-3.5 rounded-[12px] ec-tint-blue border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#2954D9] dark:text-[#7EB2FF]">Total Documents</div>
-                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{documents.length}</div>
+              <div className="p-4 rounded-[12px] ec-tint-blue border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#4361EE] dark:text-[#86A6FF]">Total Documents</div>
+                <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{documents.length}</div>
               </div>
-              <div className="p-3.5 rounded-[12px] ec-tint-orange border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
-                <div className="text-[24px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{pendingDocsCount}</div>
+              <div className="p-4 rounded-[12px] ec-tint-orange border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#D97706] dark:text-[#FBBF24]">Pending Review</div>
+                <div className="text-[26px] font-bold font-display tracking-tight text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">{pendingDocsCount}</div>
               </div>
-              <div className="p-3.5 rounded-[12px] ec-tint-purple border">
-                <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#6D28D9] dark:text-[#A78BFA]">Accepted Types</div>
-                <div className="text-[24px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{docTypes.length}</div>
+              <div className="p-4 rounded-[12px] ec-tint-purple border">
+                <div className="text-[12.5px] font-semibold uppercase tracking-[0.06em] text-[#8054E9] dark:text-[#C4B5FD]">Accepted Types</div>
+                <div className="text-[26px] font-bold font-display tracking-tight text-[var(--ec-text-primary)] tabular-nums mt-0.5">{docTypes.length}</div>
               </div>
             </div>
           </div>

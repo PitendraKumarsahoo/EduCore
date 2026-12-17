@@ -119,14 +119,31 @@ export function EduCoreMark({ className = 'w-9 h-9' }: { className?: string }) {
       <circle cx="26.5" cy="19.5" r="1.7" fill="#38BDF8" />
       <defs>
         <linearGradient id="ecBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#3867F4" />
-          <stop offset="0.55" stopColor="#6554E8" />
-          <stop offset="1" stopColor="#8B5CF6" />
+          <stop stopColor="#4361EE" />
+          <stop offset="0.52" stopColor="#5B55E7" />
+          <stop offset="1" stopColor="#8054E9" />
         </linearGradient>
       </defs>
     </svg>
   );
 }
+
+const SIDEBAR_ICON_COLORS: Record<string, string> = {
+  blue: 'text-[#60A5FA]',
+  indigo: 'text-[#8E9BFF]',
+  violet: 'text-[#B794FF]',
+  purple: 'text-[#C084FC]',
+  teal: 'text-[#2DD4BF]',
+  cyan: 'text-[#22D3EE]',
+  sky: 'text-[#38BDF8]',
+  emerald: 'text-[#34D399]',
+  amber: 'text-[#FBBF24]',
+  orange: 'text-[#FBBF24]',
+  coral: 'text-[#FB7185]',
+  rose: 'text-[#FB7185]',
+  pink: 'text-[#F472B6]',
+  slate: 'text-[#94A3B8]',
+};
 
 function getTimeGreeting(): string {
   const hour = new Date().getHours();
@@ -452,24 +469,24 @@ export function Layout({
     const collapsed = !isMobile && sidebarCollapsed;
     return (
       <div
-        className={`flex flex-col h-full bg-[var(--ec-sidebar-bg)] border-r border-[var(--ec-border)] transition-[width] duration-200 shrink-0 ${
-          collapsed ? 'w-[72px]' : 'w-[256px]'
+        className={`ec-sidebar-shell flex flex-col h-full transition-[width] duration-200 shrink-0 ${
+          collapsed ? 'w-[76px]' : 'w-[272px]'
         }`}
       >
         {/* Brand Header */}
         <div
-          className={`h-[64px] border-b border-[var(--ec-border)] bg-gradient-to-r from-[#3867F4]/10 via-[#6554E8]/5 to-transparent dark:from-[#3867F4]/16 dark:via-[#8B5CF6]/8 flex items-center shrink-0 ${
-            collapsed ? 'justify-center px-2' : 'justify-between px-4'
+          className={`h-[68px] border-b border-white/10 bg-gradient-to-r from-[#4361EE]/18 via-[#5B55E7]/10 to-transparent flex items-center shrink-0 ${
+            collapsed ? 'justify-center px-2' : 'justify-between px-4.5'
           }`}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <EduCoreMark className="w-9 h-9 shrink-0 shadow-md shadow-[#3867F4]/25 rounded-[10px]" />
+            <EduCoreMark className="w-10 h-10 shrink-0 shadow-lg shadow-[#4361EE]/35 rounded-[11px]" />
             {!collapsed && (
               <div className="min-w-0">
-                <div className="text-[17.5px] font-bold bg-gradient-to-r from-[#3867F4] via-[#6554E8] to-[#8B5CF6] dark:from-[#60A5FA] dark:via-[#A59BFF] dark:to-[#C4B5FD] bg-clip-text text-transparent tracking-[-0.02em] truncate font-display leading-tight">
+                <div className="text-[20px] font-extrabold text-white tracking-[-0.02em] truncate font-display leading-tight">
                   EduCore
                 </div>
-                <div className="text-[11.5px] font-medium text-[var(--ec-text-muted)] truncate mt-0.5">
+                <div className="text-[12.5px] font-medium text-[#9CB4FF] truncate mt-0.5">
                   Education ERP
                 </div>
               </div>
@@ -480,7 +497,7 @@ export function Layout({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="p-1.5 text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] rounded-[8px] hover:bg-[var(--ec-surface-muted)]"
+              className="p-2 text-slate-300 hover:text-white rounded-[9px] hover:bg-white/10 transition-colors"
               aria-label="Close sidebar"
             >
               <X className="w-5 h-5" />
@@ -490,11 +507,11 @@ export function Layout({
               <button
                 type="button"
                 onClick={toggleSidebarCollapse}
-                className="p-1.5 text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] rounded-[8px] hover:bg-[var(--ec-surface-muted)] transition-colors"
+                className="p-2 text-slate-300 hover:text-white rounded-[9px] hover:bg-white/10 transition-colors"
                 aria-label="Collapse sidebar"
                 title="Collapse sidebar"
               >
-                <PanelLeftClose className="w-4 h-4" />
+                <PanelLeftClose className="w-4.5 h-4.5" />
               </button>
             )
           )}
@@ -505,48 +522,48 @@ export function Layout({
             <button
               type="button"
               onClick={toggleSidebarCollapse}
-              className="w-10 h-9 flex items-center justify-center rounded-[9px] text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-muted)] transition-colors"
+              className="w-11 h-10 flex items-center justify-center rounded-[10px] text-slate-300 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Expand sidebar"
               title="Expand sidebar"
             >
-              <PanelLeftOpen className="w-4 h-4" />
+              <PanelLeftOpen className="w-4.5 h-4.5" />
             </button>
           </div>
         )}
 
         {/* Independent Scrollable Nav */}
         <nav
-          className={`flex-1 overflow-y-auto py-3.5 space-y-3.5 ${collapsed ? 'px-2' : 'px-3'}`}
+          className={`flex-1 overflow-y-auto py-4 space-y-4 ${collapsed ? 'px-2.5' : 'px-3.5'}`}
           aria-label="Main navigation"
         >
-          {groupedNav.map(([group, items]) => {
+          {groupedNav.map(([group, items], groupIdx) => {
             const isGroupCollapsed = Boolean(collapsedGroups[group]) && !collapsed;
             return (
-              <div key={group}>
+              <div key={group} className={groupIdx > 0 && !collapsed ? 'pt-3 border-t border-white/10' : ''}>
                 {!collapsed ? (
                   <button
                     type="button"
                     onClick={() => toggleGroup(group)}
-                    className="w-full flex items-center justify-between px-2.5 py-1 mb-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--ec-text-muted)] hover:text-[var(--ec-text-secondary)] transition-colors"
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 mb-1 text-[12.5px] font-bold uppercase tracking-[0.075em] text-slate-400 hover:text-slate-200 transition-colors"
                   >
                     <span className="truncate">{group}</span>
                     {isGroupCollapsed ? (
-                      <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+                      <ChevronRight className="w-4 h-4 shrink-0" />
                     ) : (
-                      <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                      <ChevronDown className="w-4 h-4 shrink-0" />
                     )}
                   </button>
                 ) : (
-                  <div className="my-2 border-t border-[var(--ec-border)] mx-2" />
+                  groupIdx > 0 && <div className="my-2.5 border-t border-white/12 mx-2" />
                 )}
 
                 {!isGroupCollapsed && (
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     {items.map((item) => {
                       const Icon = item.icon;
                       const active = activeModule === item.key;
                       const itemTone = MODULE_ACCENTS[item.key] || 'indigo';
-                      const itemTokens = ACCENT_TOKENS[itemTone];
+                      const iconColor = SIDEBAR_ICON_COLORS[itemTone] || 'text-[#60A5FA]';
                       return (
                         <button
                           key={item.key}
@@ -557,33 +574,23 @@ export function Layout({
                             if (isMobile) setMobileMenuOpen(false);
                           }}
                           className={`group relative w-full flex items-center ${
-                            collapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
-                          } text-[13.5px] rounded-[10px] transition-all duration-150 text-left border ${
+                            collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
+                          } text-[16px] rounded-[11px] transition-all duration-150 text-left ${
                             active
-                              ? `${itemTokens.navActiveBg} text-[var(--ec-text-primary)] font-semibold shadow-xs`
-                              : 'border-transparent text-[var(--ec-text-secondary)] hover:bg-[var(--ec-surface)]/85 hover:text-[var(--ec-text-primary)] font-medium dark:hover:bg-[#172340]/75'
+                              ? 'bg-gradient-to-r from-[#4361EE] via-[#5B55E7] to-[#8054E9] text-white font-semibold shadow-lg shadow-[#4361EE]/30'
+                              : 'text-slate-100/88 hover:bg-white/9 hover:text-white font-medium'
                           }`}
                         >
-                          {active && !collapsed && (
-                            <span
-                              aria-hidden="true"
-                              className={`absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${itemTokens.navDot}`}
-                            />
-                          )}
                           <span
-                            className={`flex items-center justify-center shrink-0 transition-transform duration-150 ${
-                              active && collapsed
-                                ? `w-8 h-8 rounded-[8px] ${itemTokens.iconBox}`
-                                : ''
+                            className={`flex items-center justify-center shrink-0 w-8 h-8 rounded-[9px] transition-all duration-150 ${
+                              active
+                                ? 'bg-white/18 text-white'
+                                : 'bg-white/6 group-hover:bg-white/12'
                             }`}
                           >
                             <Icon
-                              className={`w-[16.5px] h-[16.5px] shrink-0 transition-colors ${
-                                active
-                                  ? collapsed
-                                    ? 'text-white'
-                                    : itemTokens.navIconActive
-                                  : `${itemTokens.navIconActive} opacity-75 group-hover:opacity-100`
+                              className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                                active ? 'text-white' : `${iconColor} group-hover:scale-105`
                               }`}
                             />
                           </span>
@@ -591,7 +598,7 @@ export function Layout({
                           {collapsed && (
                             <span
                               role="tooltip"
-                              className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 fixed left-[78px] z-50 px-2.5 py-1 rounded-[7px] text-[12.5px] font-medium bg-[var(--ec-surface)] text-[var(--ec-text-primary)] border border-[var(--ec-border-strong)] shadow-lg whitespace-nowrap"
+                              className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 fixed left-[84px] z-50 px-3 py-1.5 rounded-[8px] text-[13.5px] font-semibold bg-[#11182D] text-white border border-white/15 shadow-xl whitespace-nowrap"
                             >
                               {item.label}
                             </span>
@@ -607,22 +614,22 @@ export function Layout({
         </nav>
 
         {/* Sidebar Footer Profile Card */}
-        <div className="p-2.5 border-t border-[var(--ec-border)] bg-[var(--ec-sidebar-bg)] shrink-0">
+        <div className="p-3 border-t border-white/10 bg-[#0E1528]/90 shrink-0">
           <button
             type="button"
             onClick={onOpenProfile}
             title={collapsed ? `${userAccount?.displayName || 'Profile'}` : undefined}
             className={`w-full flex items-center ${
-              collapsed ? 'justify-center p-1.5' : 'gap-2.5 p-2'
-            } rounded-[9px] hover:bg-[var(--ec-surface)] border border-transparent hover:border-[var(--ec-border)] transition-colors text-left`}
+              collapsed ? 'justify-center p-1.5' : 'gap-3 p-2.5'
+            } rounded-[11px] bg-white/6 hover:bg-white/12 border border-white/10 hover:border-white/20 transition-all text-left`}
           >
             <Avatar src={userAccount?.photoUrl} name={userAccount?.displayName} size="md" />
             {!collapsed && (
               <div className="min-w-0 flex-1">
-                <div className="text-[13px] font-semibold text-[var(--ec-text-primary)] truncate leading-snug">
+                <div className="text-[14.5px] font-semibold text-white truncate leading-snug">
                   {userAccount?.displayName}
                 </div>
-                <div className="text-[11.5px] text-[var(--ec-text-muted)] truncate leading-snug">
+                <div className="text-[12.5px] text-slate-300 truncate leading-snug mt-0.5">
                   {member ? ROLE_LABELS[member.role] : ''}
                 </div>
               </div>
@@ -644,7 +651,7 @@ export function Layout({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-slate-900/50 dark:bg-[#04070F]/80 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#080D1B]/70 backdrop-blur-[2px]"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 h-full shadow-2xl">{renderSidebar(true)}</div>
@@ -653,72 +660,82 @@ export function Layout({
 
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Reimagined Top Header */}
-        <header className="sticky top-0 z-30 h-[64px] bg-[var(--ec-sidebar-bg)]/92 backdrop-blur-md border-b border-[var(--ec-border)] px-4 sm:px-7 flex items-center justify-between gap-3 no-print">
+        {/* Enterprise Top Header */}
+        <header className="sticky top-0 z-30 h-[68px] bg-[var(--ec-surface)]/92 backdrop-blur-md border-b border-[var(--ec-border)] px-4 sm:px-7 flex items-center justify-between gap-3 no-print shadow-[0_1px_10px_rgba(17,24,45,0.04)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 -ml-1 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[9px] hover:bg-[var(--ec-surface)]"
+              className="lg:hidden p-2 -ml-1 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[10px] hover:bg-[var(--ec-surface-muted)]"
               aria-label="Open navigation menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
               {institution?.logoUrl ? (
                 <img
                   src={institution.logoUrl}
                   alt={institution.name}
                   referrerPolicy="no-referrer"
-                  className="w-8 h-8 rounded-[8px] object-cover border border-[var(--ec-border-strong)] shrink-0"
+                  className="w-9 h-9 rounded-[10px] object-cover border border-[var(--ec-border-strong)] shrink-0"
                 />
               ) : (
-                <div className="hidden sm:flex w-8 h-8 rounded-[9px] bg-gradient-to-br from-[#3867F4] to-[#6554E8] text-white shadow-sm shadow-[#3867F4]/25 items-center justify-center shrink-0">
-                  <Building2 className="w-4 h-4" />
+                <div className="hidden sm:flex w-9 h-9 rounded-[10px] bg-gradient-to-br from-[#4361EE] to-[#8054E9] text-white shadow-sm shadow-[#4361EE]/25 items-center justify-center shrink-0">
+                  <Building2 className="w-4.5 h-4.5" />
                 </div>
               )}
               <div className="min-w-0">
                 {institutions.length > 1 ? (
-                  <select
-                    value={institution?.id || ''}
-                    onChange={(e) => switchInstitution(e.target.value)}
-                    aria-label="Switch institution"
-                    className="text-[14px] font-semibold text-[var(--ec-text-primary)] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[8px] px-2.5 py-1 max-w-[185px] sm:max-w-xs truncate focus:outline-none focus:border-[var(--ec-primary)]"
-                  >
-                    {institutions.map((inst) => (
-                      <option key={inst.id} value={inst.id}>
-                        {inst.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="flex items-center gap-2">
+                    <select
+                      value={institution?.id || ''}
+                      onChange={(e) => switchInstitution(e.target.value)}
+                      aria-label="Switch institution"
+                      className="text-[15px] font-semibold text-[var(--ec-text-primary)] bg-[var(--ec-surface-elevated)] border border-[var(--ec-border-strong)] rounded-[9px] px-2.5 py-1 max-w-[195px] sm:max-w-xs truncate focus:outline-none focus:border-[var(--ec-primary)]"
+                    >
+                      {institutions.map((inst) => (
+                        <option key={inst.id} value={inst.id}>
+                          {inst.name}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="hidden xl:inline text-[var(--ec-text-muted)]">/</span>
+                    <span className="hidden xl:inline text-[14.5px] font-semibold text-[var(--ec-primary-text)] truncate">
+                      {activeNavItem.label}
+                    </span>
+                  </div>
                 ) : (
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.015em] leading-tight">
-                      <span className="truncate max-w-[160px] sm:max-w-[260px]">{institution?.name}</span>
-                      <span className="hidden lg:inline text-[var(--ec-text-muted)] font-normal">/</span>
-                      <span className="hidden lg:inline text-[13.5px] font-medium text-[var(--ec-text-secondary)] truncate">
+                  <nav aria-label="Breadcrumb" className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ec-text-primary)] tracking-[-0.01em] leading-tight">
+                      <span className="truncate max-w-[160px] sm:max-w-[230px]">{institution?.name}</span>
+                      <ChevronRight className="hidden lg:inline w-4 h-4 text-[var(--ec-text-muted)] shrink-0" />
+                      <span className="hidden lg:inline text-[14.5px] font-medium text-[var(--ec-text-secondary)] truncate">
+                        {activeNavItem.group}
+                      </span>
+                      <ChevronRight className="hidden lg:inline w-4 h-4 text-[var(--ec-text-muted)] shrink-0" />
+                      <span className="hidden lg:inline text-[14.5px] font-semibold text-[var(--ec-primary-text)] truncate">
                         {activeNavItem.label}
                       </span>
                     </div>
-                    <div className="hidden xl:block text-[11.5px] text-[var(--ec-text-muted)] truncate leading-tight mt-0.5">
-                      {greeting}, {firstName} · {activeNavItem.group}
+                    <div className="hidden xl:block text-[13px] text-[var(--ec-text-muted)] truncate leading-tight mt-0.5">
+                      {greeting}, {firstName}
                     </div>
-                  </div>
+                  </nav>
                 )}
               </div>
             </div>
 
             {academicYears.length > 0 && (
               <div className="hidden md:flex items-center gap-2 pl-3 border-l border-[var(--ec-border)] shrink-0">
-                <span className="text-[12px] font-medium text-[var(--ec-text-muted)] whitespace-nowrap">
+                <span className="text-[13px] font-semibold text-[var(--ec-text-muted)] whitespace-nowrap">
                   Session
                 </span>
                 <select
                   value={activeYearId}
                   onChange={(e) => setActiveYearId(e.target.value)}
                   aria-label="Select academic year"
-                  className="text-[13px] font-medium text-[var(--ec-text-primary)] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[8px] px-2.5 py-1 focus:outline-none focus:border-[var(--ec-primary)]"
+                  className="text-[14px] font-semibold text-[var(--ec-text-primary)] bg-[var(--ec-surface-elevated)] border border-[var(--ec-border-strong)] rounded-[9px] px-2.5 py-1.5 focus:outline-none focus:border-[var(--ec-primary)]"
                 >
                   <option value="">All Years</option>
                   {academicYears.map((y) => (
@@ -731,24 +748,24 @@ export function Layout({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             {/* Global Command Search */}
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center justify-between gap-2.5 px-3 py-1.5 sm:min-w-[175px] text-[13px] text-[var(--ec-text-secondary)] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[9px] hover:border-[var(--ec-text-muted)] transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-between gap-2.5 px-3.5 py-2 sm:min-w-[185px] text-[14px] text-[var(--ec-text-secondary)] bg-[var(--ec-surface-elevated)] border border-[var(--ec-border-strong)] rounded-[10px] hover:border-[var(--ec-primary-border)] transition-colors whitespace-nowrap shrink-0"
               aria-label="Global search"
             >
               <span className="inline-flex items-center gap-2">
-                <Search className="w-3.5 h-3.5 text-[var(--ec-text-muted)]" />
+                <Search className="w-4 h-4 text-[var(--ec-primary)]" />
                 <span className="hidden sm:inline font-medium">Search...</span>
               </span>
-              <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10.5px] font-mono font-medium text-[var(--ec-text-muted)] bg-[var(--ec-surface-muted)] border border-[var(--ec-border)] rounded-[4px]">
+              <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[11.5px] font-mono font-semibold text-[var(--ec-text-muted)] bg-[var(--ec-surface)] border border-[var(--ec-border)] rounded-[5px]">
                 Ctrl+K
               </kbd>
             </button>
 
-            {/* Quick Actions Menu */}
+            {/* Quick Actions Menu with Gradient */}
             {quickActions.length > 0 && (
               <Dropdown
                 align="right"
@@ -756,21 +773,21 @@ export function Layout({
                   <button
                     type="button"
                     onClick={toggle}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[13px] font-medium text-[var(--ec-text-primary)] bg-[var(--ec-surface)] border border-[var(--ec-border-strong)] rounded-[9px] hover:bg-[var(--ec-surface-elevated)] transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-[14.5px] font-semibold text-white rounded-[10px] bg-gradient-to-r from-[#4361EE] via-[#5B55E7] to-[#8054E9] hover:from-[#3451D1] hover:to-[#6E42D9] shadow-sm shadow-[#4361EE]/30 transition-all whitespace-nowrap shrink-0"
                     aria-label="Quick actions"
                   >
-                    <Plus className="w-3.5 h-3.5 text-[var(--ec-primary)]" />
+                    <Plus className="w-4 h-4 text-white" />
                     <span className="hidden md:inline">Quick Action</span>
                   </button>
                 )}
               >
                 {(close) => (
-                  <div className="w-64 p-1.5">
-                    <div className="px-2.5 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">
-                      <Zap className="w-3 h-3 text-[var(--ec-primary)]" />
+                  <div className="w-68 p-2">
+                    <div className="px-2.5 py-1.5 flex items-center gap-1.5 text-[12.5px] font-bold uppercase tracking-[0.06em] text-[var(--ec-text-muted)]">
+                      <Zap className="w-3.5 h-3.5 text-[var(--ec-primary)]" />
                       Quick Shortcuts
                     </div>
-                    <div className="space-y-0.5 mt-0.5">
+                    <div className="space-y-1 mt-1">
                       {quickActions.map((qa) => {
                         const QaIcon = qa.icon;
                         const qaTokens = ACCENT_TOKENS[MODULE_ACCENTS[qa.module] || 'indigo'];
@@ -782,16 +799,16 @@ export function Layout({
                               setActiveModule(qa.module);
                               close();
                             }}
-                            className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[8px] text-left hover:bg-[var(--ec-surface-elevated)] transition-colors"
+                            className="w-full flex items-center gap-3 px-2.5 py-2 rounded-[9px] text-left hover:bg-[var(--ec-surface-elevated)] transition-colors"
                           >
-                            <div className={`w-7 h-7 rounded-[8px] border ${qaTokens.iconBox} flex items-center justify-center shrink-0`}>
-                              <QaIcon className="w-3.5 h-3.5" />
+                            <div className={`w-8 h-8 rounded-[8px] border ${qaTokens.iconBox} flex items-center justify-center shrink-0`}>
+                              <QaIcon className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="text-[13px] font-medium text-[var(--ec-text-primary)] leading-tight">
+                              <div className="text-[14.5px] font-semibold text-[var(--ec-text-primary)] leading-tight">
                                 {qa.label}
                               </div>
-                              <div className="text-[11.5px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
+                              <div className="text-[13px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
                                 {qa.desc}
                               </div>
                             </div>
@@ -806,36 +823,36 @@ export function Layout({
 
             {/* Working Theme Selector (Light / Dark) */}
             <div
-              className="hidden sm:inline-flex items-center p-0.5 rounded-[9px] bg-[var(--ec-surface-muted)] border border-[var(--ec-border)] shrink-0"
+              className="hidden sm:inline-flex items-center p-0.5 rounded-[10px] bg-[var(--ec-surface-muted)] border border-[var(--ec-border)] shrink-0"
               role="group"
               aria-label="Theme selector"
             >
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-[7px] text-[12px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] text-[13.5px] font-semibold transition-colors ${
                   theme === 'light'
                     ? 'bg-[var(--ec-surface)] text-[var(--ec-text-primary)] shadow-xs border border-[var(--ec-border)]'
                     : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
                 }`}
                 aria-pressed={theme === 'light'}
-                title="Light SaaS Theme"
+                title="Light Enterprise Theme"
               >
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <Sun className="w-4 h-4 text-[#F59E0B]" />
                 <span className="hidden xl:inline">Light</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-[7px] text-[12px] font-medium transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] text-[13.5px] font-semibold transition-colors ${
                   theme === 'dark'
                     ? 'bg-[var(--ec-surface)] text-[var(--ec-text-primary)] shadow-xs border border-[var(--ec-border)]'
                     : 'text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)] border border-transparent'
                 }`}
                 aria-pressed={theme === 'dark'}
-                title="Midnight Navy Dark Theme"
+                title="Deep Navy Dark Theme"
               >
-                <Moon className="w-3.5 h-3.5 text-[#38BDF8]" />
+                <Moon className="w-4 h-4 text-[#06B6D4]" />
                 <span className="hidden xl:inline">Dark</span>
               </button>
             </div>
@@ -843,13 +860,13 @@ export function Layout({
             <button
               type="button"
               onClick={toggleTheme}
-              className="sm:hidden p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[9px] border border-[var(--ec-border)] bg-[var(--ec-surface)]"
+              className="sm:hidden p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[10px] border border-[var(--ec-border)] bg-[var(--ec-surface)]"
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             >
               {theme === 'dark' ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="w-4.5 h-4.5 text-[#F59E0B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#3867F4]" />
+                <Moon className="w-4.5 h-4.5 text-[#4361EE]" />
               )}
             </button>
 
@@ -860,12 +877,12 @@ export function Layout({
                 <button
                   type="button"
                   onClick={toggle}
-                  className="relative p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[9px] border border-transparent hover:border-[var(--ec-border)] hover:bg-[var(--ec-surface)] transition-colors shrink-0"
+                  className="relative p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[10px] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] hover:border-[var(--ec-primary-border)] transition-colors shrink-0"
                   aria-label="Notifications"
                 >
                   <Bell className="w-[18px] h-[18px]" />
                   {unreadCount > 0 && (
-                    <span className="absolute top-0.5 right-0.5 min-w-[17px] h-[17px] px-1 text-[10px] font-bold bg-gradient-to-r from-[#F97370] to-[#EC4899] text-white rounded-full flex items-center justify-center tabular-nums shadow-sm">
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 text-[11px] font-bold bg-gradient-to-r from-[#F05D78] to-[#8054E9] text-white rounded-full flex items-center justify-center tabular-nums shadow-sm">
                       {unreadCount}
                     </span>
                   )}
@@ -873,14 +890,14 @@ export function Layout({
               )}
             >
               {(close) => (
-                <div className="w-80 sm:w-96 overflow-hidden rounded-[12px]">
+                <div className="w-80 sm:w-96 overflow-hidden rounded-[14px]">
                   <div className="px-4 py-3 border-b border-[var(--ec-border)] flex items-center justify-between bg-[var(--ec-surface-elevated)]">
                     <div className="flex items-center gap-2">
-                      <span className="text-[14px] font-semibold text-[var(--ec-text-primary)]">
+                      <span className="text-[15px] font-semibold text-[var(--ec-text-primary)]">
                         Notifications
                       </span>
                       {unreadCount > 0 && (
-                        <span className="text-[11.5px] font-mono font-semibold text-[var(--ec-primary)] tabular-nums">
+                        <span className="text-[13px] font-mono font-semibold text-[var(--ec-primary)] tabular-nums">
                           {unreadCount} new
                         </span>
                       )}
@@ -890,7 +907,7 @@ export function Layout({
                         <button
                           type="button"
                           onClick={markAllNotifsRead}
-                          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--ec-primary)] hover:underline"
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--ec-primary)] hover:underline"
                         >
                           <CheckCheck className="w-3.5 h-3.5" />
                           Mark all read
@@ -899,7 +916,7 @@ export function Layout({
                       <button
                         type="button"
                         onClick={close}
-                        className="text-[12.5px] font-medium text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)]"
+                        className="text-[13px] font-medium text-[var(--ec-text-muted)] hover:text-[var(--ec-text-primary)]"
                       >
                         Close
                       </button>
@@ -909,10 +926,10 @@ export function Layout({
                     {notifications.length === 0 ? (
                       <div className="px-6 py-10 text-center">
                         <Bell className="w-7 h-7 text-[var(--ec-text-muted)] mx-auto mb-2 opacity-60" />
-                        <p className="text-[14px] font-medium text-[var(--ec-text-primary)]">
+                        <p className="text-[15px] font-semibold text-[var(--ec-text-primary)]">
                           All caught up
                         </p>
-                        <p className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5">
+                        <p className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5">
                           Institutional alerts and updates will appear here.
                         </p>
                       </div>
@@ -927,21 +944,21 @@ export function Layout({
                             close();
                           }}
                           className={`w-full text-left px-4 py-3.5 hover:bg-[var(--ec-surface-elevated)] transition-colors ${
-                            n.isRead ? 'opacity-75' : 'bg-indigo-500/8'
+                            n.isRead ? 'opacity-75' : 'bg-[#4361EE]/10'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-[13.5px] font-semibold text-[var(--ec-text-primary)]">
+                            <div className="text-[14.5px] font-semibold text-[var(--ec-text-primary)]">
                               {n.title}
                             </div>
                             {!n.isRead && (
                               <span className="w-2 h-2 rounded-full bg-[var(--ec-primary)] mt-1.5 shrink-0" />
                             )}
                           </div>
-                          <div className="text-[13px] text-[var(--ec-text-secondary)] mt-0.5 line-clamp-2">
+                          <div className="text-[13.5px] text-[var(--ec-text-secondary)] mt-0.5 line-clamp-2">
                             {n.message}
                           </div>
-                          <div className="text-[11.5px] text-[var(--ec-text-muted)] mt-1.5">
+                          <div className="text-[12.5px] text-[var(--ec-text-muted)] mt-1.5">
                             {formatDateTime(n.createdAt)}
                           </div>
                         </button>
@@ -955,7 +972,7 @@ export function Layout({
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="hidden sm:inline-flex p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[9px] border border-transparent hover:border-[var(--ec-border)] hover:bg-[var(--ec-surface)] transition-colors shrink-0"
+              className="hidden sm:inline-flex p-2 text-[var(--ec-text-secondary)] hover:text-[var(--ec-text-primary)] rounded-[10px] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] hover:border-[var(--ec-primary-border)] transition-colors shrink-0"
               aria-label="Help"
               title="System Reference"
             >
@@ -969,31 +986,31 @@ export function Layout({
                 <button
                   type="button"
                   onClick={toggle}
-                  className="hidden sm:flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-[9px] border border-[var(--ec-border)] bg-[var(--ec-surface)] hover:border-[var(--ec-border-strong)] transition-colors text-left shrink-0"
+                  className="hidden sm:flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-[10px] border border-[var(--ec-border)] bg-[var(--ec-surface-elevated)] hover:border-[var(--ec-primary-border)] transition-colors text-left shrink-0"
                 >
                   <Avatar src={userAccount?.photoUrl} name={userAccount?.displayName} size="sm" />
                   <div className="hidden md:block">
-                    <div className="text-[13px] font-semibold text-[var(--ec-text-primary)] leading-tight max-w-[125px] truncate">
+                    <div className="text-[14px] font-semibold text-[var(--ec-text-primary)] leading-tight max-w-[130px] truncate">
                       {userAccount?.displayName}
                     </div>
-                    <div className="text-[11px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
+                    <div className="text-[12.5px] text-[var(--ec-text-muted)] leading-tight mt-0.5">
                       {member ? ROLE_LABELS[member.role] : ''}
                     </div>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-[var(--ec-text-muted)] shrink-0" />
+                  <ChevronDown className="w-4 h-4 text-[var(--ec-text-muted)] shrink-0" />
                 </button>
               )}
             >
               {(close) => (
-                <div className="w-60 p-1.5">
+                <div className="w-64 p-2">
                   <div className="px-3 py-2.5 border-b border-[var(--ec-border)] mb-1">
-                    <div className="text-[14px] font-semibold text-[var(--ec-text-primary)] truncate">
+                    <div className="text-[15px] font-semibold text-[var(--ec-text-primary)] truncate">
                       {userAccount?.displayName}
                     </div>
-                    <div className="text-[12.5px] text-[var(--ec-text-secondary)] truncate">
+                    <div className="text-[13.5px] text-[var(--ec-text-secondary)] truncate">
                       {userAccount?.email}
                     </div>
-                    <div className="text-[11.5px] font-medium text-[var(--ec-primary)] mt-1">
+                    <div className="text-[13px] font-semibold text-[var(--ec-primary-text)] mt-1">
                       {member ? ROLE_LABELS[member.role] : ''}
                     </div>
                   </div>
@@ -1003,7 +1020,7 @@ export function Layout({
                       close();
                       onOpenProfile();
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-[13.5px] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-elevated)] rounded-[8px] text-left"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-[14.5px] text-[var(--ec-text-primary)] hover:bg-[var(--ec-surface-elevated)] rounded-[9px] text-left"
                   >
                     <UserCog className="w-4 h-4 text-[var(--ec-text-muted)]" />
                     <span>Account &amp; Preferences</span>
@@ -1100,7 +1117,7 @@ export function Layout({
                       {res.subtitle}
                     </div>
                   </div>
-                  <span className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-500/10 border border-indigo-500/25 px-2.5 py-1 rounded-[6px] shrink-0">
+                  <span className="text-[13px] font-semibold text-[#4361EE] dark:text-[#9CB4FF] bg-[#4361EE]/12 border border-[#4361EE]/30 px-2.5 py-1 rounded-[6px] shrink-0">
                     {res.category}
                   </span>
                 </button>
